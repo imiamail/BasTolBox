@@ -2221,4 +2221,145 @@ if(!homeActive&&c<6){const lesson=host.querySelector('details.lesson');if(lesson
  if(!homeActive&&c<5)refresh();
 })();
 </script>
+
+<script>
+function clearBendPanel(index,fields,sheets,rows,valid,parse,tr,fmt,esc){
+ const t=tr,e=esc;
+ const field=p=>fields.find(o=>o.l.startsWith(p));
+ const n=(p,f=0)=>{const o=field(p),v=o?parse(o.v,o.mode):NaN;return Number.isFinite(v)?v:f};
+ const q=(p,f=1)=>Math.max(1e-9,n(p,f));
+ const rads=a=>a*Math.PI/180;
+ const val=k=>String(rows.find(([l])=>l.split("|")[0]===k)?.[1]??"").split(" · ")[0];
+ const angle=[10,22.5,30,45,60][Number(field("Bend angle")?.v)]||30;
+ const safeFmt=v=>Number.isFinite(v)?fmt(v):"—";
+ const label=(x,y,s,anchor="middle",color="#243745",size=13)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="650">${e(String(s))}</text>`;
+ const line=(x,y,x2,y2,color="#81929e",dash="")=>`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.35" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+ const poly=(p,color="#344655",w=9)=>`<polyline points="${p.map(([x,y])=>`${x},${y}`).join(" ")}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const tube=p=>poly(p)+poly(p,"#b9c9d2",5);
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#ab0734" stroke="#fff" stroke-width="1.5"/>`;
+ const dim=(x,y,x2,y2,k)=>{const a=Math.atan2(y2-y,x2-x),tick=(u,v)=>line(u-5*Math.sin(a),v+5*Math.cos(a),u+5*Math.sin(a),v-5*Math.cos(a),"#126c84");return line(x,y,x2,y2,"#126c84")+tick(x,y)+tick(x2,y2)+label((x+x2)/2+(Math.abs(x-x2)<1?8:0),(y+y2)/2-7,k,Math.abs(x-x2)<1?"start":"middle","#126c84",12)};
+ const svg=(art,h=210)=>`<svg viewBox="0 0 360 ${h}" role="img" aria-label="${e(t("Technical bend drawing","Технический чертёж изгиба","Технічне креслення згину"))}" xmlns="http://www.w3.org/2000/svg">${art}</svg>`;
+ const p=s=>`<p>${e(s)}</p>`;
+ const heading=(num,title)=>`<h4><span>${num}</span>${e(title)}</h4>`;
+ const legend=items=>`<dl class="cb-legend">${items.map(([k,l,v])=>`<div><dt><b>${e(k)}</b> ${e(l)}</dt><dd>${e(v)}</dd></div>`).join("")}</dl>`;
+ const result=(title,art,items,caption,h=210)=>`<div class="cb-drawing"><h5>${e(title)}</h5>${svg(art,h)}${legend(items)}${p(caption)}</div>`;
+ const dims=[];const add=(k,l,v)=>dims.push([k,l,safeFmt(v)]);
+ const hName=t("Rise / offset","Подъём / смещение","Підйом / зміщення");
+ const dName=t("Run to far bend / obstacle","До дальнего изгиба / препятствия","До дальнього згину / перешкоди");
+ const finish=t("Finished shape · schematic","Готовая форма · схема","Готова форма · схема");
+ const caution=t("Illustrated target geometry, not a full-size bending template. Actual radius, springback and clearance depend on the shoe.","Целевая геометрия, не шаблон в натуральную величину. Реальный радиус, пружинение и зазоры зависят от башмака.","Цільова геометрія, не шаблон у натуральну величину. Реальний радіус, пружинення та зазори залежать від башмака.");
+ if(!valid)return `<div class="cb-panel">${heading("01",t("Correct the inputs first","Сначала исправь параметры","Спочатку виправ параметри"))}${p(t("No working marks are available for this combination. See the highlighted fields and error message.","Для этой комбинации нет корректных рабочих меток. Посмотри выделенные поля и сообщение об ошибке.","Для цієї комбінації немає коректних робочих міток. Переглянь виділені поля та повідомлення про помилку."))}</div>`;
+ let art="",extra="",caption=caution;
+ // Target shape uses separate drawing dimensions; the pencil marks are never used as tangent points.
+ if([0,3].includes(index)){
+   const H=q("Stub height"),W=index===3?q("Outside span"):H;
+   const height=110,width=index===3?Math.max(65,Math.min(240,110*W/H)):225,x=55,y=155;
+   const end=x+width;
+   art=tube(index===3?[[x,y-height],[x,y-18],[x+18,y],[end-18,y],[end,y-18],[end,y-85]]:[[x,y-height],[x,y-18],[x+18,y],[end,y]]);
+   art+=line(x-5,y-height,19,y-height)+line(x+18,y+5,19,y+5)+dim(22,y-height,22,y+5,"H")+label(x+24,y-37,"90°","start","#ab0734");
+   add("H",t("Finished outside stub height","Наружная высота готового Stub-Up","Зовнішня висота готового Stub-Up"),H);
+   if(index===3){art+=line(x-5,25,x-5,165,"#81929e","4 4")+line(end+5,25,end+5,165,"#81929e","4 4")+dim(x-5,25,end+5,25,"W")+label(end-18,y-38,"90°","end","#ab0734");add("W",t("Outside-to-outside width","Ширина между наружными спинками","Ширина між зовнішніми спинками"),W);caption+=" "+t("The second leg length is not specified; trim or measure it separately.","Длина второго плеча не задана; измерь или обрежь его отдельно.","Довжину другого плеча не задано; виміряй або обріж його окремо.");}
+   if(val("Take-up"))dims.push(["T",t("Bender take-up","Вычет трубогиба","Віднімання трубогиба"),val("Take-up")]);
+ }else if([1,2,4,5,6,9].includes(index)){
+   const saddle=index===4||index===5,three=index===4,a=three?(Number(field("Centre angle")?.v)===1?30:22.5):angle,H=three?q("Rise"):q("Offset height"),side=index===6?Math.max(0,n("Side shift")):0,hh=index===6?Math.hypot(H,side):H,D=three?q("To obstacle centre"):q("To far bend");
+   const idealRun=hh/Math.tan(rads(a)),flat=index===5?Math.max(idealRun*.4,hh*.5):0;
+   // Keep a legible drawing even for very small offsets or unusually large lead-ins.
+   const scale=Math.min(108/hh,(saddle?204:166)/(idealRun*(saddle?2:1)+flat));
+   const rise=hh*scale,run=idealRun*scale,plate=flat*scale,y=151,top=y-rise;
+   const left=saddle?180-run-plate/2:75,right=left+run;
+   const apex=right,far=index===5?right+plate:apex,end=saddle?far+run:right;
+   const pts=three?[[27,y],[left,y],[apex,top],[end,y],[333,y]]:index===5?[[25,y],[left,y],[right,top],[far,top],[end,y],[335,y]]:[[25,y],[left,y],[right,top],[300,top]];
+   art=line(20,y,340,y,"#81929e","5 4")+tube(pts);
+   if(index===9){const spacing=q("Center spacing"),dy=Math.min(26,Math.max(10,spacing*scale));art+=tube(pts.map(([x,y])=>[x,y-dy]));add("C",t("Pipe centre spacing","Шаг осей труб","Крок осей труб"),spacing);}
+   art+=line(305,top,342,top,"#81929e","4 4")+dim(326,top,326,y,index===6?"Hₜ":"H");
+   add(index===6?"Hₜ":"H",index===6?t("True diagonal offset","Полное диагональное смещение","Повне діагональне зміщення"):hName,hh);
+   if(index!==6){const target=three?apex:right;art+=line(25,28,25,y,"#81929e","4 4")+line(target,28,target,top-4,"#81929e","4 4")+dim(25,25,target,25,"D");add("D",three?t("To obstacle centre","До центра препятствия","До центру перешкоди"):dName,D)}
+   const bends=three?[[left,y,a],[apex,top,2*a],[end,y,a]]:index===5?[[left,y,a],[right,top,a],[far,top,a],[end,y,a]]:[[left,y,a],[right,top,a]];
+   bends.forEach(([x,yy,aa],i)=>{art+=dot(x,yy)+label(x,yy===y?yy+20:Math.max(46,yy-12),`${aa}°`,"middle","#ab0734",11)});
+   if(index===5){add("W",t("Spacing between upper pencil marks (not finished flat)","Между верхними метками (не готовая полка)","Між верхніми мітками (не готова полиця)"),q("Top mark spacing"))}
+   if(index===6){
+    const s=side,sc=Math.min(95/H,200/Math.max(s,1e-9)),xx=65,yy=150,ex=xx+s*sc,ey=yy-H*sc;
+    const endArt=line(xx,yy,xx,30,"#81929e","4 4")+line(xx,yy,320,yy,"#81929e","4 4")+line(xx,ey,ex,ey,"#81929e","4 4")+line(ex,ey,ex,yy,"#81929e","4 4")+line(xx,yy,ex,ey,"#ab0734")+dot(xx,yy)+dot(ex,ey)+dim(38,ey,38,yy,"H")+(s>0?dim(xx,ey-17,ex,ey-17,"S"):"")+label(ex+10,ey+17,"Hₜ","start","#ab0734");
+    extra=result(t("End view · roll from vertical","Вид с торца · поворот от вертикали","Вид з торця · поворот від вертикалі"),endArt,[["H",t("Vertical rise","Вертикальный подъём","Вертикальний підйом"),safeFmt(H)],["S",t("Right shift","Смещение вправо","Зміщення праворуч"),safeFmt(s)],["α",t("Roll from up","Поворот от вертикали","Поворот від вертикалі"),val("Roll right from up")]],t("Set the bend plane before making the offset. Both bends stay in that same plane.","Задай плоскость изгиба перед гибкой. Оба изгиба остаются в одной плоскости.","Задай площину згину перед згинанням. Обидва згини залишаються в одній площині."),175);
+    caption+=" "+t("The profile is shown in the diagonal bend plane; D is the run entered in the calculator.","Профиль показан в диагональной плоскости; D — расстояние, введённое в калькулятор.","Профіль показано в діагональній площині; D — відстань, введена в калькулятор.");
+    add("D",dName,D);
+   }
+   if(index===9)caption+=" "+t("Pipe spacing in the sketch is illustrative; use the calculated stagger and separate mark tables.","Расстояние между трубами на рисунке условное; используй расчётный сдвиг и отдельные таблицы меток.","Відстань між трубами на рисунку умовна; використовуй розрахований зсув та окремі таблиці міток.");
+ }else if(index===7||index===8){
+   const H=q("Kick rise"),R=q("Centre radius"),D=q("End to arc start"),a=q("Kick °",30),b=rads(a),L=Math.max(0,(H-R*(1-Math.cos(b)))/Math.sin(b)),run=D+R*Math.sin(b)+L*Math.cos(b),k=Math.min(260/run,105/H),x=36,y=155;
+   const map=([u,v])=>[x+u*k,y-v*k],curve=Array.from({length:25},(_,i)=>[D+R*Math.sin(b*i/24),R*(1-Math.cos(b*i/24))]);
+   art=tube([[0,0],...curve,[run,H]].map(map))+line(x,y,325,y,"#81929e","4 4")+line(x+run*k,y-H*k,335,y-H*k,"#81929e","4 4")+dim(330,y-H*k,330,y,"H")+dim(x,y+23,x+D*k,y+23,"D")+label(x+D*k+6,y-12,a+"°","start","#ab0734")+dot(...map(curve[0]))+dot(...map(curve.at(-1)));
+   add("H",t("Kick rise at end","Подъём конца Kick","Підйом кінця Kick"),H);add("D",t("Free end to arc start","От свободного торца до начала дуги","Від вільного торця до початку дуги"),D);add("R",t("Actual shoe centreline radius","Реальный радиус башмака по оси","Дійсний радіус башмака по осі"),R);add("L",t("Straight extension after arc","Прямая после дуги","Пряма після дуги"),L);
+   if(index===8){extra=result(t("Initial 90° · separate operation","Первый изгиб 90° · отдельная операция","Перший згин 90° · окрема операція"),tube([[70,35],[70,110],[90,132],[315,132]])+dim(35,35,35,137,"H")+label(100,95,"90°","start","#ab0734"),[["H",t("Initial stub height","Высота первого Stub-Up","Висота першого Stub-Up"),safeFmt(q("Stub height"))]],t("The kick drawing above shows its own reference end. Confirm which leg and plane need the kick; they are not specified by this calculator.","Схема Kick выше имеет свою базу измерения. На каком плече и в какой плоскости нужен Kick, калькулятор не задаёт — проверь по месту.","Схема Kick вище має власну базу вимірювання. На якому плечі й у якій площині потрібен Kick, калькулятор не задає — перевір на місці."),160);}
+ }else if(index>=10&&index<=12){
+   const R=q("Centre radius"),A=q("Sweep °",90),C=q("Centre spacing"),count=index===10?Math.min(24,Math.max(1,Math.trunc(q("Pipes")))):1,hits=index===11?Math.max(1,Math.min(60,Math.trunc(q("Hits")))):40,b=rads(A),rr=R+(count-1)*C,k=100/rr,ox=140,oy=128;
+   const map=([u,v])=>[ox+u*k,oy-v*k];
+   const shown=count>7?[0,1,2,count-2,count-1]:Array.from({length:count},(_,i)=>i);
+   for(const i of shown){const rad=R+i*C,pts=Array.from({length:hits+1},(_,s)=>{const a=b*s/hits;return map([rad*Math.sin(a),rad*Math.cos(a)])});art+=tube(pts)}
+   art+=dot(ox,oy)+line(ox,oy,ox,oy-R*k,"#126c84","4 4")+label(ox-11,oy-R*k/2,"R","end","#126c84")+line(ox,oy,ox+R*k*Math.sin(b),oy-R*k*Math.cos(b),"#81929e","4 4")+label(270,30,A+"°","middle","#ab0734");
+   add("R",t("Centreline radius","Радиус по оси","Радіус по осі"),R);dims.push(["θ",t("Total sweep","Общий угол","Загальний кут"),A+"°"]);
+   if(index===10){add("C",t("Centre spacing","Шаг осей","Крок осей"),C);dims.push(["N",t("Number of pipes","Количество труб","Кількість труб"),String(count)]);if(count>7)caption+=" "+t("Only selected inner and outer arcs are displayed; use the complete result table.","Показаны только некоторые внутренние и наружные дуги; используй полную таблицу результатов.","Показано лише деякі внутрішні й зовнішні дуги; використовуй повну таблицю результатів.");}
+   if(index===11){dims.push(["N",t("Number of hits","Количество изгибов","Кількість згинів"),String(hits)],["θ/N",t("Angle per hit","Угол каждого изгиба","Кут кожного згину"),val("Each hit")],["P",t("Mark pitch","Шаг меток","Крок міток"),val("Pitch")]);caption+=" "+t("Small bends have the same direction; the finished tube will not be a perfect circular arc.","Малые изгибы направлены одинаково; готовая труба не будет идеальной окружностью.","Малі згини спрямовані однаково; готова труба не буде ідеальним колом.");}
+   if(index===12){dims.push(["L",t("Centreline arc length","Длина дуги по оси","Довжина дуги по осі"),val("Arc 1")],["G",t("Gain","Экономия длины","Економія довжини"),val("Gain")]);const tx=R*Math.tan(b/2),end=[R*Math.sin(b),R*Math.cos(b)],v=[tx,R];if(Number.isFinite(tx)&&tx*k<180)art+=poly([map([0,R]),map(v),map(end)],"#81929e",1.5);}
+ }else if(index===13){
+   const total=Number.parseFloat(val("Total")),ratio=Math.max(0,Math.min(1,total/360));
+   art=`<rect x="25" y="65" width="310" height="24" rx="6" fill="#dce5ea"/><rect x="25" y="65" width="${310*ratio}" height="24" rx="6" fill="${total>360?"#ab0734":"#126c84"}"/>`+label(180,43,total+"° / 360°","middle",total>360?"#ab0734":"#126c84",20)+label(25,111,"0°","start")+label(335,111,"360°","end");
+   dims.push(["Σ",t("Total bends","Сумма изгибов","Сума згинів"),val("Total")],[total>360?"!":"Δ",total>360?t("Excess","Превышение","Перевищення"):t("Remaining","Остаток","Залишок"),val(total>360?"Excess":"Remaining")]);
+   caption=t("This is an angle budget, not a proposed conduit route. Include every bend and applicable fitting between pull points; confirm the applicable code.","Это сумма углов, а не схема трассы. Учитывай все изгибы и соответствующие фитинги между точками протяжки; проверь действующие нормы.","Це сума кутів, а не схема траси. Ураховуй усі згини та відповідні фітинги між точками протягування; перевір чинні норми.");
+ }
+ const baseName=s=>[t("Reference end","Базовый торец","Базовий торець"),t("Short end to be raised","Короткий торец, который поднимается","Короткий торець, який піднімається"),t("Outside back of first 90°","Наружная спинка первого 90°","Зовнішня спинка першого 90°"),t("Free end","Свободный торец","Вільний торець")][s.base]||"0″";
+ const custom=Number(field("Bender / EMT")?.v)===3;
+ const markBlock=(s,si)=>{
+   if(!s?.a?.length||s.a.some(v=>!Number.isFinite(v)||v<0))return "";
+   const max=Math.max(...s.a,1),m=s.a.length,base=30,extent=300;
+   let a=tube([[base,40],[330,40]])+line(base,24,base,55,"#126c84")+label(base,16,"0″","start","#126c84");
+   s.a.forEach((v,i)=>{const x=base+extent*v/max;a+=line(x,31,x,49,"#ab0734");if(m<=4&&i%2===0)a+=label(x,70,"M"+(i+1),"middle","#ab0734",11);if(m<=4&&i%2===1)a+=label(x,84,"M"+(i+1),"middle","#ab0734",11)});
+   const ids=s.a.map((v,i)=>({v,i}));
+   const table=`<table><thead><tr><th>${e(t("Mark","Метка","Мітка"))}</th><th>${e(t("From 0″","От 0″","Від 0″"))}</th><th>${e(t("Gap from previous","От предыдущей","Від попередньої"))}</th></tr></thead><tbody>${ids.map(({v,i})=>`<tr><th scope="row">M${i+1}</th><td>${e(safeFmt(v))}</td><td>${i?e(safeFmt(v-s.a[i-1])):"—"}</td></tr>`).join("")}</tbody></table>`;
+   let order=s.order||ids.map(o=>o.i);
+   if([1,2,6,9].includes(index))order=[1,0];
+   let steps="";
+   if(index!==5&&!custom&&[0,1,2,3,4,6,9,11].includes(index)){
+    const stepText=(i,k)=>{
+      if(index===0||(index===3&&si===0))return t("Arrow → mark. Hook toward the short end.","Arrow → метка. Крюк к короткому торцу.","Arrow → мітка. Гак до короткого торця.");
+      if(index===3&&si===1)return t("Star → mark. Hook toward free end, away from first 90°.","Star → метка. Крюк к свободному торцу, от первого 90°.","Star → мітка. Гак до вільного торця, від першого 90°.");
+      if([1,2,6,9].includes(index))return k===0?t("Arrow → far mark. Hook away from M1.","Arrow → дальняя метка. Крюк от M1.","Arrow → дальня мітка. Гак від M1."):t("Roll conduit 180° in the shoe; Arrow → near mark. Check parallel ends.","Поверни трубу в башмаке на 180°; Arrow → ближняя метка. Проверь параллельность концов.","Поверни трубу в башмаку на 180°; Arrow → ближня мітка. Перевір паралельність кінців.");
+      if(index===4)return i===1?t("Match the calibrated centre notch to M2, not Arrow.","Центральная риска нужного угла на M2, не Arrow.","Центральна позначка потрібного кута на M2, не Arrow."):t("Arrow → outer mark, hook toward centre. Follow the illustrated Klein procedure.","Arrow → боковая метка, крюк к центру. Следуй иллюстрированной инструкции Klein.","Arrow → бічна мітка, гак до центру. Дотримуйся ілюстрованої інструкції Klein.");
+      return t("Use the calibrated centre; same plane and direction.","Калиброванный центр; одна плоскость и направление.","Калібрований центр; одна площина й напрямок.");
+    };
+    if(index!==11)steps=`<div class="cb-steps">${order.map((i,k)=>{const a=s.angle[i]??s.angle[0];return `<div><b>${e(t("Bend","Изгиб","Згин"))} ${k+1} · M${i+1} · ${e(String(a))}°</b><strong>${e(safeFmt(s.a[i]))}</strong>${p(stepText(i,k))}</div>`}).join("")}</div>`;
+    else steps=p(stepText(0,0));
+   }else if(index===5)steps=p(t("Target bend directions along the tube: +θ, −θ, −θ, +θ. Confirm actual shoe setup and sequence on scrap.","Направления по трубе: +θ, −θ, −θ, +θ. Положение башмака и порядок проверь на обрезке.","Напрямки вздовж труби: +θ, −θ, −θ, +θ. Положення башмака та порядок перевір на обрізку."));
+   else steps=p(t("Use the calibrated index and procedure for your actual shoe. Do not infer hook orientation from the sketch.","Используй калиброванную риску и инструкцию именно своего башмака. Не определяй положение крюка по схеме.","Використовуй калібровану позначку та інструкцію саме свого башмака. Не визначай положення гака за схемою."));
+   return `<div class="cb-marks"><h5>${e(index===9?(si?"B · ":"A · "):sheets.length>1?`${si+1} · `:"")}${e(t("Marking datum:","База разметки:","База розмітки:"))} ${e(baseName(s))}</h5>${svg(a,95)}${p(t("Measure every mark from this 0″. The last column is a gap, not another absolute mark. The sketch is a straightened reference line.","Каждую метку отмеряй от этого 0″. Последняя колонка — промежуток, а не ещё одна абсолютная метка. На схеме условная развёрнутая линия.","Кожну мітку відміряй від цього 0″. Остання колонка — проміжок, а не ще одна абсолютна мітка. На схемі умовна розгорнута лінія."))}${table}${steps}</div>`;
+ };
+ const check=index===13?t("Check the total and available pull points.","Проверь сумму и доступные точки протяжки.","Перевір суму та доступні точки протягування."):t("Check actual dimensions, released angle, plane, shoe clearance, and absence of kinks before installing. Manufacturer pictures below may use a different angle or viewpoint.","Перед монтажом проверь реальные размеры, угол после снятия усилия, плоскость, зазор башмака и отсутствие заломов. Фото производителя ниже могут показывать другой угол или ракурс.","Перед монтажем перевір реальні розміри, кут після зняття зусилля, площину, зазор башмака й відсутність заломів. Фото виробника нижче можуть показувати інший кут або ракурс.");
+ return `<div class="cb-panel">${heading("01",t("Measure and understand the shape","Измерь и пойми готовую форму","Виміряй та зрозумій готову форму"))}${result(finish,art,dims,caption,index===13?125:205)}${extra}${sheets.length?heading("02",t("Mark and bend","Разметь и согни","Розміть і зігни"))+sheets.map(markBlock).join(""):""}${heading(sheets.length?"03":"02",t("Verify before installation","Проверь перед монтажом","Перевір перед монтажем"))}${p(check)}<a href="https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/ConduitBenderGuide.pdf" target="_blank" rel="noopener noreferrer">Klein Tools · Conduit Bender Guide ↗</a></div>`;
+}
+(function installClearBends(){
+ const style=document.createElement("style");
+ style.textContent=`.cb-panel{background:#fff;border:1px solid #d9dfe4;border-radius:14px;padding:14px;margin:0 0 14px;color:#263745;min-width:0}.cb-panel h4{font-size:16px;margin:14px 0 10px;display:flex;gap:8px;align-items:center;line-height:1.4}.cb-panel h4:first-child{margin-top:0}.cb-panel h4 span{font-size:12px;font-weight:800;background:#243745;color:white;padding:5px 7px;border-radius:6px;flex:none}.cb-panel h5{font-size:14px;line-height:1.5;margin:0 0 8px;color:#283b49}.cb-drawing,.cb-marks{border:1px solid #d9e1e6;border-radius:10px;padding:12px;margin:8px 0 12px;background:#f8fafb;min-width:0}.cb-panel svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;background:white;border:1px solid #e1e7eb;border-radius:8px}.cb-panel svg text{font-family:system-ui,sans-serif}.cb-panel p{font-size:13px;line-height:1.55;margin:8px 0;color:#465766;overflow-wrap:anywhere}.cb-legend{margin:8px 0 0}.cb-legend div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid #dce4e8;align-items:center}.cb-legend dt{font-size:13px;line-height:1.4}.cb-legend dt b{color:#126c84;display:inline-block;min-width:26px}.cb-legend dd{font:700 15px ui-monospace,monospace;margin:0;color:#243745;overflow-wrap:anywhere;max-width:140px;text-align:right}.cb-panel table{width:100%;border-collapse:collapse;table-layout:fixed;background:white;font-size:13px}.cb-panel th,.cb-panel td{padding:9px 4px;border-bottom:1px solid #dce4e8;text-align:start;overflow-wrap:anywhere}.cb-panel th:first-child{width:20%;color:#ab0734}.cb-panel td{font-variant-numeric:tabular-nums;font-weight:650}.cb-steps{display:grid;gap:8px;margin-top:12px}.cb-steps>div{border-left:3px solid #ab0734;border-radius:6px;padding:10px;background:white}.cb-steps b,.cb-steps strong{display:block;font-size:14px}.cb-steps strong{font:700 18px ui-monospace,monospace;color:#ab0734;margin-top:5px}.cb-steps p{margin-bottom:0}.cb-panel a{display:inline-block;padding:8px 0}.cb-original{margin:12px 0;border:1px solid #d9dfe4;border-radius:12px;background:white;padding:12px;min-width:0}.cb-original>summary{font-weight:700;color:#861039;padding:8px 0;cursor:pointer}.cb-original svg,.cb-original img{max-width:100%;height:auto}.cb-original table{width:100%;overflow-wrap:anywhere}.cb-original .em8,.cb-original .hb,.cb-original .stub-walk,.cb-original .dim-card{margin:10px 0}.cb-panel,.cb-original{direction:ltr} @media(max-width:720px){.cb-panel{padding:10px}.cb-drawing,.cb-marks{padding:8px}.cb-panel h4{font-size:15px}.cb-legend dd{font-size:14px;max-width:115px}.cb-panel th,.cb-panel td{font-size:12px}.cb-original{padding:9px}}`;
+ document.head.append(style);
+ let openExamples=false,lastTool=-1;
+ function refresh(){
+  const out=$("out");if(!out||homeActive||c!==0)return;
+  if(lastTool!==j){openExamples=false;lastTool=j}
+  const old=out.querySelector(":scope > .cb-original");if(old)openExamples=old.open;
+  out.querySelector(":scope > .cb-panel")?.remove();
+  const oldLive=out.querySelector(":scope > .emt-live");if(oldLive)oldLive.remove();
+  try{
+   const html=clearBendPanel(j,inputs,sheets,rows,valid,parse,tr,frac,htmlText);
+   const error=out.querySelector(":scope > .validation-report");
+   if(error)error.insertAdjacentHTML("afterend",html);else out.insertAdjacentHTML("afterbegin",html);
+   if(valid&&!old){
+    const examples=Array.from(out.children).filter(el=>el.matches(".em8,.hb,.stub-walk,.dim-card"));
+    if(examples.length){const detail=document.createElement("details");detail.className="cb-original";detail.open=openExamples;const summary=document.createElement("summary");summary.textContent=tr("Detailed original walkthrough · bender photographs and examples","Подробное руководство · фото трубогиба и примеры","Докладний посібник · фото трубогиба та приклади");detail.append(summary);detail.addEventListener("toggle",()=>{openExamples=detail.open});examples[0].before(detail);for(const node of examples)detail.append(node);}
+   }
+  }catch(err){console.error("EMT illustrated panel",err)}
+ }
+ const prev=render;render=function(build){prev(build);refresh()};
+ const oldGuide=showFieldGuide;showFieldGuide=function(){oldGuide();refresh()};
+ if(!homeActive&&c===0)refresh();
+})();
+</script>
 </html>
