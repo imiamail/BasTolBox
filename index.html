@@ -1790,6 +1790,9 @@ document.head.append(css);
 // Idealized centreline preview, separate from calibrated marks and manufacturer drawings.
 function emtLiveDrawing(index,fields,isValid,parseValue,tr,esc){
  const get=p=>fields.find(o=>o.l.startsWith(p));
+ const badInput=fields.some(o=>!o.opts&&o.mode!=='list'&&(!Number.isFinite(parseValue(o.v))|| (o.mode==='inch'&&parseValue(o.v)<0)));
+ if(badInput)return '<svg viewBox="0 0 360 72" role="img"><text x="180" y="37" font-size="13" text-anchor="middle" fill="#711632">'+esc(tr('Enter valid dimensions to see the shape','Введи корректные размеры для схемы','Введи коректні розміри для схеми'))+'</text></svg>';
+
  const n=(p,f=0)=>{const o=get(p),v=o?parseValue(o.v):NaN;return Number.isFinite(v)&&Math.abs(v)<=1e12?v:f};
  const pos=(p,f=1)=>Math.max(1e-6,n(p,f)),rad=a=>a*Math.PI/180;
  const theta=[10,22.5,30,45,60][Number(get('Bend angle')?.v)]||30;
@@ -1797,7 +1800,7 @@ function emtLiveDrawing(index,fields,isValid,parseValue,tr,esc){
  const stub=pos('Stub height'),span=pos('Outside span'),r=pos('Centre radius'),sweep=Math.max(.01,Math.min(179.9,n('Sweep °',90))),kick=Math.max(.01,Math.min(89.9,n('Kick °',30)));
  const p=[],axes=[],add=a=>p.push(a);
  let labels=[],angle='';
- const dim=(short,prefix)=>{const o=get(prefix);if(o)labels.push(short+' = '+(o.v.trim()?o.v:'—')+(o.mode==='inch'?'″':'') )};
+ const dim=(short,prefix)=>{const o=get(prefix);if(o)labels.push(short+' = '+(String(o.v).trim()?String(o.v).slice(0,32):'—')+(o.mode==='inch'?'″':'') )};
  if([1,2,5,6,9].includes(index)){
   const run=rise/Math.tan(rad(theta)),x=d-run,tail=Math.max(run*.18,rise*.3,d*.12,.1),flat=index===5?pos('Top mark spacing'):0,start=Math.min(0,x-tail),end=index===5?d+flat+run+tail:d+tail;
   add(index===5?[[start,0],[x,0],[d,rise],[d+flat,rise],[d+flat+run,0],[end,0]]:[[start,0],[x,0],[d,rise],[end,rise]]);
@@ -1869,15 +1872,21 @@ function sync(){
  panel.append(liveTable());
  if(c===0&&valid)for(const node of Array.from(out.children))if(node.matches('.em8,.hb,.stub-walk'))panel.append(node);
 }
+let selecting=false;
 const baseRender=render;
-render=function(build){baseRender(build);sync()};
+render=function(build){baseRender(build);if(!selecting)sync()};
 const baseGuide=showFieldGuide;
 showFieldGuide=function(){
- const prior=host.querySelector('details.lesson'),open=prior?.dataset.liveTool===c+'-'+j&&prior.open;
+ const prior=host.querySelector('details.lesson'),same=prior?.dataset.liveTool===c+'-'+j,open=same&&prior.open;
+ const existing=same&&!selecting?Array.from(prior.querySelector('.lesson-worked')?.children||[]).filter(n=>n.matches('.em8,.hb,.stub-walk')):[];
  baseGuide();
  const lesson=host.querySelector('details.lesson');if(lesson){lesson.dataset.liveTool=c+'-'+j;lesson.open=!!open}
+ if(valid&&c===0&&!Array.from(out.children).some(n=>n.matches('.em8,.hb,.stub-walk')))for(const node of existing)out.append(node);
  sync();
 };
+const baseSelect=selectCat;
+selectCat=function(...args){const prev=selecting;selecting=true;try{return baseSelect(...args)}finally{selecting=prev}};
+
 if(!homeActive&&c<6){const lesson=host.querySelector('details.lesson');if(lesson)lesson.dataset.liveTool=c+'-'+j;sync()}
 })();
 </script>
