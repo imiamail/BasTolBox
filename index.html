@@ -1180,4 +1180,69 @@ if(c===4&&j>=1&&j<=3&&!homeActive)render(true);
   };
   if(!homeActive&&c<6)render(true);
 })();
+</script><script>
+/* BAS Toolbox V7: streamlined home and official contacts */
+(function homeAndContactsV7(){
+  let contactsActive=false;
+  const lang=(en,ru,uk)=>language==="ru"?ru:language==="uk"?uk:(messages[en]||en);
+  const e=htmlText;
+  const style=document.createElement("style");
+  style.textContent=`#nav .nav-contacts svg{stroke-width:1.8}.bas-intro,.bas-contacts{margin:14px 0}.bas-intro h2,.bas-contacts h2{font-size:clamp(19px,3vw,24px);margin:0 0 8px;color:#243342}.bas-intro p,.bas-contacts p{line-height:1.55;margin:7px 0}.bas-intro-lead{font-size:15px;color:#45576a}.bas-learning-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.bas-learning-flow div{border:1px solid #dce4ed;border-radius:10px;padding:13px;background:#f7f9fc;min-width:0}.bas-learning-flow small{color:#98143c;font-weight:750}.bas-learning-flow b{display:block;margin:5px 0;font-size:15px}.bas-learning-flow p{font-size:13px;margin:0;color:#45576a}.bas-learning-steps{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin:0;padding:0;list-style:none;counter-reset:bassteps}.bas-learning-steps li{counter-increment:bassteps;display:flex;gap:10px;padding:12px 0;border-top:1px solid #e1e7ee;align-items:flex-start;font-size:14px}.bas-learning-steps li::before{content:counter(bassteps,decimal-leading-zero);font:700 13px ui-monospace,monospace;color:#98143c;flex:none;padding-top:2px}.bas-learning-steps li b{display:block;margin:0 0 4px}.bas-gloss{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bas-gloss span{background:#edf2f7;border:1px solid #dce4ed;padding:7px 10px;border-radius:7px;font-size:12px}.bas-contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.bas-contact-item{min-width:0;background:#f7f9fc;border:1px solid #dce4ed;border-radius:9px;padding:14px}.bas-contact-item small{font-size:12px;color:#536579}.bas-contact-item a,.bas-contact-item strong{display:block;margin-top:5px;font-size:16px;font-weight:700;overflow-wrap:anywhere}.bas-contact-item a{color:#98143c;text-decoration:none}.bas-contact-item a:hover{text-decoration:underline}.bas-contact-note{font-size:12px;color:#536579;margin-top:15px!important}.bas-contact-note a{color:#98143c}.bas-contacts .bas-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#98143c;color:#fff!important;padding:10px 15px;border-radius:8px;text-decoration:none;font-weight:700;margin:10px 8px 0 0}.bas-intro .bas-training-warning{font-size:12px;background:#fff9ed;border-inline-start:3px solid #bc841f;padding:9px 12px;color:#435366;border-radius:5px} @media(min-width:721px){nav#nav{grid-template-columns:repeat(10,minmax(0,1fr))}} @media(max-width:720px){nav#nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bas-learning-steps,.bas-contact-grid{grid-template-columns:1fr}.bas-learning-flow{gap:6px}.bas-learning-flow div{padding:9px}.bas-learning-flow b{font-size:13px}.bas-learning-flow p{font-size:12px}}`;
+  document.head.append(style);
+  const L=(a)=>e(lang(...a));
+  const homeCopy={
+    welcome:["Electrician & BAS Toolbox","Electrician & BAS Toolbox","Electrician & BAS Toolbox"],
+    sub:["Practical field companion for electrical work, conduit bending and building automation.","Рабочий помощник по электрике, гибке EMT и автоматике зданий.","Робочий помічник з електрики, згинання EMT та автоматики будівель."],
+    title:["Getting started in BAS Controls","Первые шаги в BAS Controls","Перші кроки в BAS Controls"],
+    intro:["Building Automation Systems (BAS) connects sensors, controllers and equipment to monitor and control HVAC, lighting and other building systems. The goal is reliable operation, comfort and energy efficiency.","Building Automation Systems (BAS) — это автоматика зданий. Датчики, контроллеры и оборудование вместе управляют вентиляцией, отоплением, охлаждением и другими системами здания. Цель — надёжная работа, комфорт и экономия энергии.","Building Automation Systems (BAS) — це автоматика будівель. Датчики, контролери й обладнання керують вентиляцією, опаленням, охолодженням та іншими системами. Мета — надійність, комфорт і економія енергії."],
+    learn:["What to learn first","Что изучать в первую очередь","Що вивчати насамперед"],
+    terms:["Essential field vocabulary","Основные обозначения на объекте","Основні позначення на об'єкті"],
+    warning:["Independent learning aid, not official company training. Follow approved drawings, the equipment manual, site safety rules and your supervisor's instructions. Do not energize or commission equipment without authorization.","Независимый учебный помощник, не официальная программа компании. Работай по утверждённым чертежам, документации оборудования, правилам безопасности и указаниям руководителя. Не подавай питание и не запускай оборудование без разрешения.","Незалежний навчальний помічник, не офіційна програма компанії. Дотримуйся затверджених креслень, документації обладнання, правил безпеки та вказівок керівника. Не подавай живлення й не запускай обладнання без дозволу."]
+  };
+  const flow=[
+    [["01 · INPUT","01 · ВХОД","01 · ВХІД"],["Sensor","Датчик","Датчик"],["Temperature, pressure, status","Температура, давление, состояние","Температура, тиск, стан"]],
+    [["02 · LOGIC","02 · ЛОГИКА","02 · ЛОГІКА"],["Controller","Контроллер","Контролер"],["Compares value with setpoint","Сравнивает значение с уставкой","Порівнює значення із заданим"]],
+    [["03 · OUTPUT","03 · ВЫХОД","03 · ВИХІД"],["Equipment","Оборудование","Обладнання"],["Valve, damper, fan","Клапан, заслонка, вентилятор","Клапан, заслінка, вентилятор"]]
+  ];
+  const lessons=[
+    [["Read the drawings","Читай чертежи","Читай креслення"],["Find the floor, room, device tag, cable schedule and termination detail.","Найди этаж, помещение, тег устройства, кабельный журнал и схему подключения.","Знайди поверх, кімнату, тег пристрою, кабельний журнал і схему підключення."]],
+    [["Identify equipment","Разберись в оборудовании","Розберися в обладнанні"],["Recognize thermostats, FCUs, ERVs, VAVs, sensors and actuators.","Научись различать термостаты, FCU, ERV, VAV, датчики и приводы.","Навчися розрізняти термостати, FCU, ERV, VAV, датчики та приводи."]],
+    [["Install pathways","Прокладывай трассы","Прокладай траси"],["Measure, bend EMT, install boxes and approved flexible conduit; verify routing and supports.","Измеряй, гни EMT, устанавливай боксы и разрешённый флекс; проверяй маршрут и крепления.","Вимірюй, згинай EMT, встановлюй бокси й дозволений флекс; перевіряй маршрут і кріплення."]],
+    [["Pull and label cables","Протягивай и маркируй кабели","Протягуй та маркуй кабелі"],["Check cable type and both ends against the drawings; never rely on colour alone.","Сверяй тип кабеля и оба конца с чертежом; не ориентируйся только на цвет жил.","Звіряй тип кабелю й обидва кінці з кресленням; не орієнтуйся лише на колір жил."]],
+    [["Learn signals","Изучи сигналы","Вивчи сигнали"],["Understand 24 VAC, 0–10 V, 2–10 V, 4–20 mA, dry contacts and communication buses.","Разберись в 24 VAC, 0–10 В, 2–10 В, 4–20 мА, сухих контактах и шинах связи.","Розберися у 24 VAC, 0–10 В, 2–10 В, 4–20 мА, сухих контактах і шинах зв'язку."]],
+    [["Verify before handover","Проверяй перед сдачей","Перевіряй перед здачею"],["Under supervision, check labels, approved connections, continuity where appropriate and document discrepancies.","Под руководством ответственного проверь маркировку, утверждённые подключения, целостность цепей где применимо и запиши несоответствия.","Під керівництвом відповідального перевір маркування, затверджені підключення, цілісність кіл де доречно та запиши невідповідності."]]
+  ];
+  const terms=[["FCU","Fan Coil Unit","Фанкойл","Фанкойл"],["ERV","Energy Recovery Ventilator","Рекуператор","Рекуператор"],["VAV","Variable Air Volume","Переменный расход воздуха","Змінна витрата повітря"],["AHU","Air Handling Unit","Вентустановка","Вентустановка"],["AI / AO","Analog input / output","Аналоговый вход / выход","Аналоговий вхід / вихід"],["DI / DO","Digital input / output","Цифровой вход / выход","Цифровий вхід / вихід"]];
+  function intro(){
+    return `<div class="home-hero"><h1>${L(homeCopy.welcome)}</h1><p>${L(homeCopy.sub)}</p></div><article class="bas-intro"><h2>${L(homeCopy.title)}</h2><p class="bas-intro-lead">${L(homeCopy.intro)}</p><div class="bas-learning-flow">${flow.map(a=>`<div><small>${L(a[0])}</small><b>${L(a[1])}</b><p>${L(a[2])}</p></div>`).join("")}</div><h3>${L(homeCopy.learn)}</h3><ol class="bas-learning-steps">${lessons.map(a=>`<li><div><b>${L(a[0])}</b>${L(a[1])}</div></li>`).join("")}</ol><h3 style="margin-top:15px">${L(homeCopy.terms)}</h3><div class="bas-gloss">${terms.map(([a,en,ru,uk])=>`<span><b>${e(a)}</b> · ${e(lang(en,ru,uk))}</span>`).join("")}</div><p class="bas-training-warning">${L(homeCopy.warning)}</p></article>`;
+  }
+  const item=(label,body)=>`<div class="bas-contact-item"><small>${L(label)}</small>${body}</div>`;
+  const link=(href,label)=>`<a href="${e(href)}">${e(label)}</a>`;
+  function contacts(){
+    return `<div class="home-hero"><h1>${L(["Contacts","Контакты","Контакти"])}</h1><p>Building Automation Systems &amp; Electrical · Calgary, Alberta</p></div><article class="bas-contacts"><h2>BAS Controls</h2><p>${L(["Official company contact information","Официальные контакты компании","Офіційні контакти компанії"])}</p><div class="bas-contact-grid">${item(["Office / emergency after hours","Офис / аварийное обслуживание вне рабочих часов","Офіс / аварійне обслуговування поза робочим часом"],link("tel:+14032946811","403-294-6811"))}${item(["General service email","Общая почта службы сервиса","Загальна пошта служби сервісу"],link("mailto:service@bascontrols.ca","service@bascontrols.ca"))}${item(["Service requests","Запросы на обслуживание","Запити на обслуговування"],link("mailto:servicerequest@bascontrols.ca","servicerequest@bascontrols.ca"))}${item(["Office hours","Рабочее время","Робочий час"],`<strong>${L(["Mon–Fri · 7:00–16:00","Пн–Пт · 7:00–16:00","Пн–Пт · 7:00–16:00"])}</strong><p>${L(["Closed weekends","Сб–Вс · закрыто","Сб–Нд · зачинено"])}</p>`)}${item(["Office address","Адрес офиса","Адреса офісу"],`<strong>Bay 5, 285059 Frontier Road SE<br>Calgary, AB, Canada</strong>`)}${item(["Official website","Официальный сайт","Офіційний сайт"],link("https://www.bascontrols.ca/","bascontrols.ca"))}</div><a class="bas-action" href="tel:+14032946811">${L(["Call BAS","Позвонить в BAS","Зателефонувати в BAS"])}</a><a class="bas-action" href="mailto:service@bascontrols.ca">${L(["Email BAS","Написать в BAS","Написати в BAS"])}</a><p class="bas-contact-note">${L(["Sources:","Источники:","Джерела:"])} <a href="https://www.bascontrols.ca/contact/" target="_blank" rel="noopener">Contact</a> · <a href="https://www.bascontrols.ca/about/" target="_blank" rel="noopener">About us</a> · ${L(["Checked December 13, 2026. The two official pages disagree on the postal code; it is omitted.","Проверено 13 декабря 2026. Почтовые индексы на двух официальных страницах различаются, поэтому индекс не указан.","Перевірено 13 грудня 2026. Поштові індекси на двох офіційних сторінках відрізняються, тому індекс не вказано."])}</p></article>`;
+  }
+  const oldNav=drawNav,oldHome=showHome,oldCat=selectCat;
+  drawNav=function(){
+    oldNav();
+    const b=document.createElement("button");
+    b.type="button";b.className="nav-contacts"+(contactsActive?" on":"");
+    b.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 16c0-4 8-4 8 0M8 19h8"/></svg>'+L(["Contacts","Контакты","Контакти"]);
+    if(contactsActive)b.setAttribute("aria-current","page");
+    b.onclick=()=>{contactsActive=true;showHome(false);window.scrollTo(0,0)};
+    $("nav").append(b);
+  };
+  showHome=function(changeHash=false){
+    if(changeHash)contactsActive=false;
+    oldHome(changeHash);
+    $("home-pane").innerHTML=contactsActive?contacts():intro();
+    document.body.classList.toggle("contacts-active",contactsActive);
+    $("home-logo").setAttribute("aria-label",lang("Home","Главная","Головна"));
+  };
+  selectCat=function(...args){
+    contactsActive=false;
+    document.body.classList.remove("contacts-active");
+    return oldCat(...args);
+  };
+  if(homeActive)showHome(false);else drawNav();
+})();
 </script></html>
