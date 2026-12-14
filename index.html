@@ -171,7 +171,7 @@ function benderEditor(){
  const sizes=['½″','¾″','1″','1¼″','1½″','2″'];
  $('field-content').innerHTML='<h3>'+fieldLabel(61)+'</h3><label>'+T('Bender / EMT|Трубогиб и диаметр')+'<select id="profile-model">'+models.map((s,i)=>'<option value="'+i+'" '+(i===profile.model?'selected':'')+'>'+htmlText(plain(s))+'</option>').join('')+'</select></label><div id="custom-profile" '+(profile.model===3?'':'hidden')+'><label>'+T('Bender / EMT|Трубогиб и диаметр')+'<input id="custom-brand" maxlength="60" value="'+htmlText(profile.name||'')+'"></label><label>'+T('EMT size|Диаметр')+'<select id="custom-size">'+sizes.map((v,i)=>'<option value="'+i+'" '+(i===profile.size?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><label>'+fieldLabel(62)+'<input id="profile-deduct" value="'+htmlText(profile.measured??'')+'"></label><p>'+fieldLabel(63)+'</p><button id="store-profile">'+fieldLabel(64)+'</button><p id="profile-status" role="status"></p>';
  $('profile-model').onchange=()=>{$('custom-profile').hidden=Number($('profile-model').value)!==3;$('profile-deduct').value=''};
- $('store-profile').onclick=()=>{const model=Number($('profile-model').value),raw=$('profile-deduct').value.trim(),measured=raw?parse(raw):null;
+ $('store-profile').onclick=()=>{const model=Number($('profile-model').value),raw=$('profile-deduct').value.trim(),measured=raw?parse(raw,'inch'):null;
  if((model===3||raw)&&!(Number.isFinite(measured)&&measured>0)){$('profile-status').textContent=messages[fieldText[69]]||fieldText[69];return}
  db.bender={model,measured,size:model===3?Number($('custom-size').value):model,name:model===3?$('custom-brand').value.trim():''};for(const mode of [0,1,2,3,4,5,6,8,9]){const item=db['0-'+mode];if(item&&model===3){delete db['0-'+mode];continue}if(item&&+item.f0!==model){if(model===3||+item.f0===3)delete db['0-'+mode];else item.f0=String(model)}}
  save();$('profile-status').textContent=local?(messages[fieldText[65]]||fieldText[65]):word('Storage unavailable','Хранилище недоступно')};
@@ -659,9 +659,9 @@ function showFieldGuide(){
 }
 
 function stubWalkthrough() {
-  const h = parse(inputs.find(input => input.l.startsWith('Stub height')).v);
+  const h = parse(inputs.find(input => input.l.startsWith('Stub height')).v,'inch');
   const takeup = inputs[0].v === '3'
-    ? parse(inputs.find(input => input.l.startsWith('Take-up')).v)
+    ? parse(inputs.find(input => input.l.startsWith('Take-up')).v,'inch')
     : profileTakeup(Number(inputs[0].v));
   const mark = h - takeup;
   const tick = 268 - Math.min(175,Math.max(60,160*mark/h));
@@ -781,14 +781,31 @@ try{db=JSON.parse(localStorage.fieldPro||'{}');$('prec').value=db.prec||'1/16'}c
 function save(){try{db.prec=$('prec').value;localStorage.fieldPro=JSON.stringify(db)}catch{local=false}}
 const {sin,cos,tan,atan2,hypot,PI,min,max,abs,round,sqrt,log,exp}=Math,rad=PI/180,sum=a=>a.reduce((x,y)=>x+y,0),num=x=>+x.toFixed(5),gcd=(a,b)=>b?gcd(b,a%b):a
 function frac(x){let d=+$('prec').value.slice(2),n=round(abs(x)*d),r=n%d,g=gcd(r,d);return (x<0&&n?'-':'')+([Math.floor(n/d)||'',r?r/g+'/'+d/g:''].join(' ').trim()||'0')+'″'}
-function parse(value){
- const vulgar={'¼':'1/4','½':'1/2','¾':'3/4','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅓':'1/3','⅔':'2/3'};
- const s=normalizeNumber(value).trim().replace(/[″"]$/,'').trim().replace(/[¼½¾⅛⅜⅝⅞⅓⅔]/g,c=>' '+vulgar[c]).trim().replace(/^([+-])\s+/,'$1').replace(',','.');
- const m=s.match(/^([+-]?)(?:(\d+)(?:\s+|-))?(\d+)\/(\d+)$/);
- if(m)return +m[4]?(m[1]==='-'?-1:1)*(Number(m[2]||0)+m[3]/m[4]):NaN;
- return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN;
+function parse(value,mode=''){
+ const vulgar={'¼':'1/4','½':'1/2','¾':'3/4','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅓':'1/3','⅔':'2/3','⅙':'1/6','⅚':'5/6','⅕':'1/5','⅖':'2/5','⅗':'3/5','⅘':'4/5','⅐':'1/7','⅑':'1/9','⅒':'1/10'};
+ let s=normalizeNumber(value).trim().replace(/[¼½¾⅛⅜⅝⅞⅓⅔⅙⅚⅕⅖⅗⅘⅐⅑⅒]/g,c=>' '+vulgar[c]).trim().replace(/^([+-])\s+/,'$1');
+ let factor=1;
+ const unit=s.match(/\s*(mm|мм|cm|см|m|м|inches|inch|in|дюйма|дюймов|дюйм|дюйми|дюймів|″|”|")$/i);
+ if(unit){
+  if(mode!=='inch'&&mode!=='metre')return NaN;
+  const u=unit[1].toLowerCase();
+  const mm=/^(mm|мм)$/.test(u)?1:/^(cm|см)$/.test(u)?10:/^(m|м)$/.test(u)?1000:25.4;
+  factor=mm/(mode==='metre'?1000:25.4);
+  s=s.slice(0,unit.index).trim();
+ }
+ s=s.replace(/\s*\/\s*/g,'/');
+ const mixed=s.match(/^([+-]?)(?:(\d+)(?:\s+|\s*[-,.]\s*))?(\d+)\/(\d+)$/);
+ let n;
+ if(mixed)n=+mixed[4]?(mixed[1]==='-'?-1:1)*(Number(mixed[2]||0)+Number(mixed[3])/Number(mixed[4])):NaN;
+ else {s=s.replace(',','.');n=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN}
+ return Number.isFinite(n*factor)?n*factor:NaN;
 }
-function field(l,d=0,opts=null,mode=''){let id='f'+inputs.length,v=db[key][id]??String(d);inputs.push({id,l,v,opts,mode});if(opts)return +v;if(mode=='list')return v.trim().split(/[;\s]+/).map(parse);return parse(v)}
+function enteredDimension(o){
+ const v=String(o.v).trim();
+ if(!v)return '—';
+ return v+(o.mode==='inch'&&!/[a-zа-яіїє″”"]$/i.test(v)?'″':'');
+}
+function field(l,d=0,opts=null,mode=''){let id='f'+inputs.length,v=db[key][id]??String(d);inputs.push({id,l,v,opts,mode});if(opts)return +v;if(mode=='list')return v.trim().split(/[;\s]+/).map(parse);return parse(v,mode)}
 const F=field,S=(l,o,d)=>F(l,d,arr(o)),L=(l,d)=>F(l,d,null,'list'),I=(l,d)=>F(l,d,null,'inch'),pos=(...a)=>check(a.every(x=>isFinite(x)&&x>0)),count=x=>{check(Number.isInteger(x)&&x>0&&x<=1000);return x},
 check=(ok,msg='Check inputs and units. Use positive, valid dimensions. (Проверьте числа, единицы и размеры.)')=>{if(!ok)throw msg},
 R=(l,x,u='')=>{if(typeof x=='number'){check(isFinite(x));x=num(x)}rows.push([l,x+u])},D=(l,x)=>{check(isFinite(x));R(l,frac(x)+' · '+num(x)+'″')},money=(l,x)=>{check(isFinite(x));R(l,'$'+x.toFixed(2))},
@@ -866,7 +883,7 @@ let z=20+(x-base)*160;drawing+=path('M'+z+' 105v52',3,'#f66791')+txt(180,101,fra
 function electric(){
 let V=()=>F('Voltage V|Напряжение В',24),A=()=>F('Current A|Ток А',2)
 if(!j){let m=S('Find|Найти','Ω (Ом);A (А);V (В)'),v=m==2?0:V(),a=m==1?0:A(),r=m?F('Resistance Ω|Сопротивление Ом',12):0;if(m==2){pos(r);check(a>=0);v=a*r}else if(m==1){pos(r);check(v>=0);a=v/r}else{pos(a);check(v>=0);r=v/a}check([v,a,r].every(Number.isFinite));R('Voltage|Напряжение',v,' V');R('Current|Ток',a,' A');R('Resistance|Сопротивление',r,' Ω');R('Power|Мощность',a*v,' W');drawing=bar(a/(a+1),num(v)+' V = '+num(a)+' A × '+num(r)+' Ω')}
-if(j==1){let v=V(),a=A(),l=F('One way m|В одну сторону м',30),r=F('R at load Ω/km|При нагрузке Ом/км',''),p=S('Circuit|Цепь','DC / 1φ (пост. / 1 фаза);3φ (3 фазы)'),up=F('Upstream %|До участка %',0);guide='CEC 8-102 · PF=1, resistive, balanced. 3% feeder or branch, 5% total. Check exceptions. (Активная симметричная нагрузка. 3% на участок, 5% всего. Проверь исключения.)';pos(v,l,r);check(Number.isFinite(a)&&a>=0);check(Number.isFinite(up)&&up>=0&&up<=100);let z=(p?sqrt(3):2)*a*l*r/1000;check(z<=v);R('Drop|Падение',z,' V');R('Circuit|Участок',100*z/v,'%');R('Total|Всего',up+100*z/v,'%');R('At load|На нагрузке',v-z,' V');drawing=bar(z/v/.03,num(z/v*100)+'% / 3%')}
+if(j==1){let v=V(),a=A(),l=F('One way m|В одну сторону м',30,null,'metre'),r=F('R at load Ω/km|При нагрузке Ом/км',''),p=S('Circuit|Цепь','DC / 1φ (пост. / 1 фаза);3φ (3 фазы)'),up=F('Upstream %|До участка %',0);guide='CEC 8-102 · PF=1, resistive, balanced. 3% feeder or branch, 5% total. Check exceptions. (Активная симметричная нагрузка. 3% на участок, 5% всего. Проверь исключения.)';pos(v,l,r);check(Number.isFinite(a)&&a>=0);check(Number.isFinite(up)&&up>=0&&up<=100);let z=(p?sqrt(3):2)*a*l*r/1000;check(z<=v);R('Drop|Падение',z,' V');R('Circuit|Участок',100*z/v,'%');R('Total|Всего',up+100*z/v,'%');R('At load|На нагрузке',v-z,' V');drawing=bar(z/v/.03,num(z/v*100)+'% / 3%')}
 if(j==2){let a=F('Required ampacity A|Требуемый ток А',''),g=L('AWG list|Номера AWG','14 12 10 8 6'),b=L('Verified allowable A|Допустимые токи А',''),k=F('Correction factor|Коэффициент',''),t=L('Terminal limits A|Пределы клемм А','')
 guide='CEC 4-004, 4-006 · Enter matching rows from applicable table, combined factors and terminal limits, space separated. (Введи через пробел значения из нужной таблицы, общий коэффициент и пределы клемм.)'
 pos(a,k,...b,...t);check(g.length==b.length&&b.length==t.length&&g.every(x=>Number.isInteger(x)&&x>=0&&x<=40)&&k<=1);let q=g.map((x,i)=>[x,min(b[i]*k,t[i])]).sort((a,b)=>b[0]-a[0]);let pick=q.find(x=>x[1]>=a);R('Ampacity candidate only|Только по току',pick?'AWG '+pick[0]:'None (Нет)');q.forEach(([x,y])=>R('AWG '+x+'|Допустимый ток',y,' A'));note='No installation approval. Verify material, insulation, grouping, ambient, protection and drop. (Проверь материал, изоляцию, группировку, температуру, защиту и падение. Это не разрешение на монтаж.)'}
@@ -948,18 +965,18 @@ $('dlg').addEventListener('close',()=>{if(!$('dlg').open)$('dlg').classList.remo
 $('menu').onclick=menu
 function render(build){
 inputs=[];rows=[];drawing=guide=note='';valid=true
-try{[emt,measure,electric,bas,payroll,reference][c]();check(inputs.every(o=>o.opts||[o.v].every(v=>o.mode=='list'?v.trim().split(/[;\s]+/).every(x=>isFinite(parse(x))):isFinite(parse(v)))))}
+try{[emt,measure,electric,bas,payroll,reference][c]();check(inputs.every(o=>o.opts||[o.v].every(v=>o.mode=='list'?v.trim().split(/[;\s]+/).every(x=>isFinite(parse(x))):isFinite(parse(v,o.mode)))))}
 catch(e){valid=false;drawing='';rows=[];note=typeof e=='string'?e:'Check values (Проверь значения)';if(typeof e!='string')console.error(e)}
 const originalInstructions=[guide,note].filter(Boolean).map(englishSource).join(' ');
 note=translateText(note);guide=translateText(guide);rows=rows.map(([label,value])=>[label,translateValue(value)]);
 if(build||inputs.length>($('fields').childElementCount||0)&&$('fields').childElementCount!==undefined){
-$('fields').innerHTML=inputs.map(({id,l,opts,v,mode})=>'<label class="'+(c===0&&l.startsWith('Bender / EMT')?'span emt-model-field':mode=='list'||l.startsWith('Bender')?'span':'')+'">'+T(l)+(mode=='inch'?' (″)':'')+(opts?'<select class="'+(opts.some(x=>x.length>17)?'long':'')+'" id="'+id+'">'+opts.map((o,i)=>'<option value="'+i+'">'+plain(o)+'</option>').join('')+'</select>':'<input autocomplete="off" id="'+id+'" inputmode="'+(mode||c==3||c==1||j==3&&c==2?'text':'decimal')+'">')+'</label>').join('')
+$('fields').innerHTML=inputs.map(({id,l,opts,v,mode})=>'<label class="'+(c===0&&l.startsWith('Bender / EMT')?'span emt-model-field':mode=='list'||l.startsWith('Bender')?'span':'')+'">'+T(l)+(mode=='inch'?' (″ / cm / mm)':'')+(opts?'<select class="'+(opts.some(x=>x.length>17)?'long':'')+'" id="'+id+'">'+opts.map((o,i)=>'<option value="'+i+'">'+plain(o)+'</option>').join('')+'</select>':'<input autocomplete="off" id="'+id+'" inputmode="'+(mode||c==3||c==1||j==3&&c==2?'text':'decimal')+'">')+'</label>').join('')
 inputs.forEach(({id,v,opts,l})=>{let el=$(id);el.value=v;el[opts?'onchange':'oninput']=()=>{db[key][id]=el.value;if(opts&&!(c==0&&l.startsWith('Bend angle'))){let idx=+id.slice(1);Object.keys(db[key]).forEach(k=>{if(+k.slice(1)>idx)delete db[key][k]})}save();render(!!opts)}})
 $('prec').parentElement.style.display=c==5?'none':'flex'
 $('reset').style.display=c==5?'none':'block'
 }
 drawEMTSize();
-$('hint').innerText=guide+(inputs.some(o=>o.mode=='list')?' · '+word('Separate with spaces','Разделяй пробелами'):'')+(c==4?(local?' · '+word('Saved on device','Сохранено на устройстве'):' · '+word('Storage unavailable','Не сохраняется')):'')
+$('hint').innerText=guide+(inputs.some(o=>o.mode==='inch')?' · '+(language==='ru'?'Размеры: 7 5/8, 7,5/8, 7.625, 20 см, 200 мм. Без единицы — дюймы.':language==='uk'?'Розміри: 7 5/8, 7,5/8, 7.625, 20 см, 200 мм. Без одиниці — дюйми.':'Dimensions: 7 5/8, 7,5/8, 7.625, 20 cm, 200 mm. No unit = inches.'):'')+(inputs.some(o=>o.mode=='list')?' · '+word('Separate with spaces','Разделяй пробелами'):'')+(c==4?(local?' · '+word('Saved on device','Сохранено на устройстве'):' · '+word('Storage unavailable','Не сохраняется')):'')
 $('copy').disabled=!valid
 let brief=c==4&&j>=1&&j<=3?[rows[5],rows.at(-1)].filter(Boolean):c==1&&[5,7].includes(j)?[rows[1],rows[0]]:rows.slice(0,2)
 $('quick').innerHTML=c==5||!valid?'':brief.map(([l,v])=>'<div><small>'+plain(l)+'</small>'+htmlText(v.split(' · ')[0])+'</div>').join('')
@@ -1038,7 +1055,7 @@ if(c===4&&j>=1&&j<=3&&!homeActive)render(true);
   const fig=(s,cap,h=180)=>`<figure>${svg(s,h)}<figcaption>${esc(cap)}</figcaption></figure>`;
   const val=(prefix,def="—")=>{const x=rows.find(([k])=>k.split("|")[0]===prefix);return x?String(x[1]).split(" · ")[0]:def};
   const fieldVal=(prefix,def="—")=>{const x=inputs.find(x=>x.l.startsWith(prefix));return x?x.opts?plain(x.opts[Number(x.v)]??""):String(x.v):def};
-  const inputNum=(prefix,def=0)=>{const f=inputs.find(x=>x.l.startsWith(prefix));const n=f?parse(f.v):NaN;return Number.isFinite(n)?n:def};
+  const inputNum=(prefix,def=0)=>{const f=inputs.find(x=>x.l.startsWith(prefix));const n=f?parse(f.v,f.mode):NaN;return Number.isFinite(n)?n:def};
   const fdim=x=>Number.isFinite(x)?frac(x):"—";
   const panel=(title,body)=>`<div class="hb" dir="${document.documentElement.dir||"ltr"}"><header><small>ILLUSTRATED FIELD GUIDE</small><h3>${esc(title)}</h3></header><div class="hb-body">${body}</div></div>`;
   const warn=s=>`<p class="hb-warn">${esc(s)}</p>`;
@@ -1269,7 +1286,7 @@ if(c===4&&j>=1&&j<=3&&!homeActive)render(true);
  const svg=(art,h=190)=>`<svg viewBox="0 0 360 ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${e(tr("Dimension drawing","Размерный чертёж","Креслення розмірів"))}">${art}</svg>`;
  const fig=(art,caption,h=190)=>`<figure>${svg(art,h)}<figcaption>${e(caption)}</figcaption></figure>`;
  const f=x=>Number.isFinite(x)?frac(x):"—";
- const get=(prefix,def=0)=>{let x=inputs.find(o=>o.l.startsWith(prefix)),n=x?parse(x.v):NaN;return Number.isFinite(n)?n:def};
+ const get=(prefix,def=0)=>{let x=inputs.find(o=>o.l.startsWith(prefix)),n=x?parse(x.v,x.mode):NaN;return Number.isFinite(n)?n:def};
  const value=(prefix,def="—")=>{let x=rows.find(([k])=>k.split("|")[0]===prefix);return x?String(x[1]).split(" · ")[0]:def};
  const sec=(n,title,body)=>`<section class="em8-section"><div class="em8-heading"><span class="em8-num">${e(n)}</span><h4>${e(title)}</h4></div>${body}</section>`;
  const para=(s,cls="")=>`<p${cls?' class="'+cls+'"':""}>${e(s)}</p>`;
@@ -1815,17 +1832,17 @@ document.head.append(css);
 // Idealized centreline preview, separate from calibrated marks and manufacturer drawings.
 function emtLiveDrawing(index,fields,isValid,parseValue,tr,esc){
  const get=p=>fields.find(o=>o.l.startsWith(p));
- const badInput=fields.some(o=>!o.opts&&o.mode!=='list'&&(!Number.isFinite(parseValue(o.v))|| (o.mode==='inch'&&parseValue(o.v)<0)));
+ const badInput=fields.some(o=>!o.opts&&o.mode!=='list'&&(!Number.isFinite(parseValue(o.v,o.mode))|| (o.mode==='inch'&&parseValue(o.v,o.mode)<0)));
  if(badInput)return '<svg viewBox="0 0 360 72" role="img"><text x="180" y="37" font-size="13" text-anchor="middle" fill="#711632">'+esc(tr('Enter valid dimensions to see the shape','Введи корректные размеры для схемы','Введи коректні розміри для схеми'))+'</text></svg>';
 
- const n=(p,f=0)=>{const o=get(p),v=o?parseValue(o.v):NaN;return Number.isFinite(v)&&Math.abs(v)<=1e12?v:f};
+ const n=(p,f=0)=>{const o=get(p),v=o?parseValue(o.v,o.mode):NaN;return Number.isFinite(v)&&Math.abs(v)<=1e12?v:f};
  const pos=(p,f=1)=>Math.max(1e-6,n(p,f)),rad=a=>a*Math.PI/180;
  const theta=[10,22.5,30,45,60][Number(get('Bend angle')?.v)]||30;
  const h=pos('Offset height'),d=pos('To far bend'),side=Math.max(0,n('Side shift')),rise=index===6?Math.hypot(h,side):h;
  const stub=pos('Stub height'),span=pos('Outside span'),r=pos('Centre radius'),sweep=Math.max(.01,Math.min(179.9,n('Sweep °',90))),kick=Math.max(.01,Math.min(89.9,n('Kick °',30)));
  const p=[],axes=[],add=a=>p.push(a);
  let labels=[],angle='';
- const dim=(short,prefix)=>{const o=get(prefix);if(o)labels.push(short+' = '+(String(o.v).trim()?String(o.v).slice(0,32):'—')+(o.mode==='inch'?'″':'') )};
+ const dim=(short,prefix)=>{const o=get(prefix);if(o)labels.push(short+' = '+(String(o.v).trim()?enteredDimension(o).slice(0,32):'—') )};
  if([1,2,5,6,9].includes(index)){
   const run=rise/Math.tan(rad(theta)),x=d-run,tail=Math.max(run*.18,rise*.3,d*.12,.1),flat=index===5?pos('Top mark spacing'):0,start=Math.min(0,x-tail),end=index===5?d+flat+run+tail:d+tail;
   add(index===5?[[start,0],[x,0],[d,rise],[d+flat,rise],[d+flat+run,0],[end,0]]:[[start,0],[x,0],[d,rise],[end,rise]]);
@@ -1877,7 +1894,7 @@ function errorHTML(){
 function liveTable(){
  const table=document.createElement('table'),body=table.createTBody();
  const add=(label,value)=>{const row=body.insertRow(),th=document.createElement('th');th.scope='row';th.textContent=label;row.append(th);row.insertCell().textContent=value};
- for(const o of inputs){const control=$(o.id),label=control?.closest('label');add(label?.firstChild?.textContent?.trim()||plain(o.l),o.opts?(control?.selectedOptions?.[0]?.textContent||plain(o.opts[Number(o.v)]||'')):String(o.v)+(o.mode==='inch'?'″':''))}
+ for(const o of inputs){const control=$(o.id),label=control?.closest('label');add(label?.firstChild?.textContent?.trim()||plain(o.l),o.opts?(control?.selectedOptions?.[0]?.textContent||plain(o.opts[Number(o.v)]||'')):enteredDimension(o))}
  if(valid)for(const [k,v] of rows)add(c===5&&j>=8?k:plain(k),v);
  return table;
 }
@@ -1929,12 +1946,12 @@ if(!homeActive&&c<6){const lesson=host.querySelector('details.lesson');if(lesson
  const tr=(en,ru,uk)=>language==='ru'?ru:language==='uk'?uk:en;
  // Independent explanations for existing calculation limits. Each issue names its related fields.
  function diagnoseEMT(index,fields,parseValue,t,takeup){
-  const issues=[],get=p=>fields.find(o=>o.l.startsWith(p)),n=p=>parseValue(get(p)?.v??''),sel=p=>Number(get(p)?.v),fmt=x=>Number.isFinite(x)?String(+x.toFixed(5))+'″':'—';
+  const issues=[],get=p=>fields.find(o=>o.l.startsWith(p)),n=p=>parseValue(get(p)?.v??'',get(p)?.mode),sel=p=>Number(get(p)?.v),fmt=x=>Number.isFinite(x)?String(+x.toFixed(5))+'″':'—';
   const add=(keys,en,ru,uk,mark=null)=>issues.push({ids:keys.map(get).filter(Boolean).map(o=>o.id),message:t(en,ru,uk),mark});
   const positive=p=>{const o=get(p);if(o&&Number.isFinite(n(p))&&n(p)<=0)add([p],'Enter a value greater than zero.','Значение должно быть больше нуля.','Значення має бути більше нуля.')};
   const nonnegative=p=>{if(get(p)&&n(p)<0)add([p],'Enter zero or a positive value.','Введи ноль или положительное значение.','Введи нуль або додатне значення.')};
   for(const o of fields)if(!o.opts){
-   const values=o.mode==='list'?String(o.v).trim().split(/[;\s]+/).map(parseValue):[parseValue(o.v)];
+   const values=o.mode==='list'?String(o.v).trim().split(/[;\s]+/).map(parseValue):[parseValue(o.v,o.mode)];
    if(values.some(v=>!Number.isFinite(v)))issues.push({ids:[o.id],message:t('Enter a valid number or fraction.','Введи корректное число или дробь.','Введи коректне число або дріб.')});
   }
   if([0,3,8].includes(index)){
@@ -1994,7 +2011,7 @@ if(!homeActive&&c<6){const lesson=host.querySelector('details.lesson');if(lesson
   const preview=out.querySelector('.emt-live');preview?.classList.remove('invalid-preview');
   if(homeActive||c>=5)return;
   let issues=c===0?diagnoseEMT(j,inputs,parse,tr,profileTakeup):[];
-  if(c!==0&&!valid)for(const o of inputs)if(!o.opts&&(o.mode==='list'?String(o.v).trim().split(/[;\s]+/).some(v=>!Number.isFinite(parse(v))):!Number.isFinite(parse(o.v))))issues.push({ids:[o.id],message:tr('Enter a valid number or fraction.','Введи корректное число или дробь.','Введи коректне число або дріб.')});
+  if(c!==0&&!valid)for(const o of inputs)if(!o.opts&&(o.mode==='list'?String(o.v).trim().split(/[;\s]+/).some(v=>!Number.isFinite(parse(v))):!Number.isFinite(parse(o.v,o.mode))))issues.push({ids:[o.id],message:tr('Enter a valid number or fraction.','Введи корректное число или дробь.','Введи коректне число або дріб.')});
   if(!valid&&!issues.length)issues.push({ids:[],message:note||tr('The input combination is outside the calculation limits.','Комбинация параметров выходит за пределы расчёта.','Комбінація параметрів виходить за межі розрахунку.')});
   if(!issues.length)return;
   const report=document.createElement('section');report.className='validation-report';report.setAttribute('role','status');
