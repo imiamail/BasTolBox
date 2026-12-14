@@ -1775,7 +1775,7 @@ const search=$("v11-search");if(search){const apply=()=>{const q=filter.trim().t
 }
 drawNav=function(){
 const nav=$("nav");$("startup-warning").hidden=true;
-nav.innerHTML=top.map(([id,label,path])=>`<button type="button" data-v11-nav="${id}" class="${page===id?"on":""}" ${page===id?'aria-current="page"':""}><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${esc(loc(label))}</button>`).join("");
+nav.innerHTML=top.filter(([id])=>id!=="work").map(([id,label,path])=>`<button type="button" data-v11-nav="${id}" class="${page===id?"on":""}" ${page===id?'aria-current="page"':""}><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${esc(loc(label))}</button>`).join("");
 nav.querySelectorAll("[data-v11-nav]").forEach(b=>b.onclick=()=>{const id=b.dataset.v11Nav;if(id==="emt"){page="emt";sub="";openTool(0,0,"emt")}else openPage(id)});
 const ap=document.createElement("button");ap.type="button";ap.dataset.apprenticeship="true";ap.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM6 10v6c3 3 9 3 12 0v-6M22 8v8"/></svg>'+esc(tr("Apprenticeship","Apprenticeship","Apprenticeship"));ap.onclick=()=>{location.href="apprenticeship.html?lang="+encodeURIComponent(language)};nav.append(ap);
 let sn=$("v11-subnav");if(!sn){sn=document.createElement("div");sn.id="v11-subnav";nav.after(sn)}
