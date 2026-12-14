@@ -1013,4 +1013,171 @@ function summary(){const o=$('out');if(!valid)return;const find=k=>rows.find(([l
 render=function(build){const active=c===4&&j>=1&&j<=3;document.body.classList.toggle('pay-calendar-active',active);if(active){sync()}else{$('pay-calendar')?.remove();$('reset').onclick=baseReset}baseRender(build);if(!active)return;let host=$('pay-calendar');if(!host){host=document.createElement('div');host.id='pay-calendar';host.className='paycal';$('fields').before(host);build=true}if(build)buildCalendar(host);applyFields();refreshCalendar();summary();$('hint').textContent=tr('Hours are stored on this device. Gross and net are estimates; verify with your pay statement and CRA PDOC.','Часы хранятся на этом устройстве. Зарплата ориентировочная; сверяй с расчётным листом и CRA PDOC.','Години зберігаються на цьому пристрої. Зарплата орієнтовна; звіряй з розрахунковим листом і CRA PDOC.');guide+=' · '+calState().start+' – '+shift(calState().start,13)+(period().payday?' · Payday: '+period().payday:'')};
 if(c===4&&j>=1&&j<=3&&!homeActive)render(true);
 })();
+</script><script>
+/* BAS Toolbox V6: illustrated field handbook */
+(function visualHandbookV6(){
+  const tr=(en,ru)=>language==="ru"?ru:(messages[en]||en);
+  const esc=htmlText;
+  const css=document.createElement("style");
+  css.textContent=`.hb{margin:14px 0;background:#fff;border:1px solid #cbd5df;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #182c4010}.hb header{padding:13px 15px;background:#243342;color:#fff;border:0;box-shadow:none;display:block}.hb header small{color:#cbd8e4;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.hb header h3{margin:4px 0 0;font-size:17px}.hb .hb-body{padding:13px}.hb figure{margin:0 0 12px;padding:0}.hb figure svg{width:100%;height:auto;display:block;background:#f7f9fc;border:1px solid #dce4ed;border-radius:9px}.hb figure figcaption{font-size:13px;color:#45576a;margin:7px 0 0;line-height:1.5}.hb p{margin:8px 0}.hb .hb-step{border-top:1px solid #dce4ed;padding:12px 0 0;margin-top:12px}.hb .hb-step h4{margin:0 0 9px;font-size:15px;color:#243342}.hb .hb-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}.hb .hb-values div{border:1px solid #dce4ed;background:#f7f9fc;padding:9px;border-radius:8px;min-width:0}.hb .hb-values small{font-size:11px}.hb .hb-values b{display:block;color:#98143c;font-size:16px;overflow-wrap:anywhere}.hb .hb-warn{font-size:12px;color:#435366;border-inline-start:3px solid #c48a21;padding:8px 10px;background:#fff9ed;border-radius:5px}.hb table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}.hb td,.hb th{text-align:start;padding:6px;border-bottom:1px solid #e1e7ee;overflow-wrap:anywhere}.hb .hb-legend{display:flex;flex-wrap:wrap;gap:7px;font-size:11px;color:#45576a}.hb .hb-legend span{display:flex;gap:4px;align-items:center}.hb .hb-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.hb .hb-formula{font:700 17px ui-monospace,monospace;padding:10px;background:#edf2f7;border-radius:8px;overflow-wrap:anywhere;color:#243342}.hb details{margin:8px 0}.hb summary{font-weight:700;color:#9a1740;cursor:pointer}.hb svg text{font-family:system-ui,-apple-system,sans-serif}.hb .hb-caption{font-size:12px;color:#536579}.hb a{color:#9a1740}.hb .hb-kicker{font-size:12px;font-weight:700;color:#9a1740}.hb [hidden]{display:none!important}@media(max-width:720px){.hb .hb-body{padding:10px}.hb header{padding:10px 12px}.hb .hb-values b{font-size:15px}}`;
+  document.head.append(css);
+  const P="#34485c",A="#b01747",B="#16738e",O="#a86612",G="#6b7c8e",L="#dce4ed";
+  const txt=(x,y,s,align="middle",size=12,col=P)=>`<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" fill="${col}" font-weight="650">${esc(s)}</text>`;
+  const ln=(x,y,x2,y2,col=P,w=2,dash="")=>`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="'+dash+'"':""} stroke-linecap="round"/>`;
+  const pt=(x,y,r=4,col=A)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
+  const rect=(x,y,w,h,fill="#e9eef4",stroke=P,r=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`;
+  const pth=(d,col=P,w=2)=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const tube=d=>pth(d,P,12)+pth(d,"#b3c3d0",8)+pth(d,"#edf3f7",2);
+  const ar=(x,y,x2,y2,col=B,both=false)=>{const a=Math.atan2(y2-y,x2-x),head=(u,v,t)=>pth(`M${u-6*Math.cos(t-.48)} ${v-6*Math.sin(t-.48)}L${u} ${v}L${u-6*Math.cos(t+.48)} ${v-6*Math.sin(t+.48)}`,col,1.6);return ln(x,y,x2,y2,col,1.5)+head(x2,y2,a)+(both?head(x,y,a+Math.PI):"")};
+  const dim=(x,x2,y,label)=>ar(x,y,x2,y,B,true)+txt((x+x2)/2,y-6,label,"middle",12,B);
+  const svg=(s,h=180)=>`<svg viewBox="0 0 360 ${h}" role="img" aria-label="${esc(tr("Technical illustration","Техническая иллюстрация"))}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  const fig=(s,cap,h=180)=>`<figure>${svg(s,h)}<figcaption>${esc(cap)}</figcaption></figure>`;
+  const val=(prefix,def="—")=>{const x=rows.find(([k])=>k.split("|")[0]===prefix);return x?String(x[1]).split(" · ")[0]:def};
+  const fieldVal=(prefix,def="—")=>{const x=inputs.find(x=>x.l.startsWith(prefix));return x?x.opts?plain(x.opts[Number(x.v)]??""):String(x.v):def};
+  const inputNum=(prefix,def=0)=>{const f=inputs.find(x=>x.l.startsWith(prefix));const n=f?parse(f.v):NaN;return Number.isFinite(n)?n:def};
+  const fdim=x=>Number.isFinite(x)?frac(x):"—";
+  const panel=(title,body)=>`<div class="hb" dir="${document.documentElement.dir||"ltr"}"><header><small>FIELD HANDBOOK · V6</small><h3>${esc(title)}</h3></header><div class="hb-body">${body}</div></div>`;
+  const warn=s=>`<p class="hb-warn">${esc(s)}</p>`;
+  const values=(arr)=>`<div class="hb-values">${arr.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
+  const formula=s=>`<div class="hb-formula" dir="ltr">${esc(s)}</div>`;
+  const step=(n,t,body)=>`<div class="hb-step"><h4>${n} · ${esc(t)}</h4>${body}</div>`;
+  const para=s=>`<p>${esc(s)}</p>`;
+  const manufacturer="https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/ConduitBenderGuide.pdf";
+  const commonBend=tr("Illustrations are schematic, not scale drawings. Verify the actual shoe, angle, minimum clearance and springback on a scrap piece.","Схемы условные, не в масштабе. Проверь риски, угол, минимальный шаг и пружинение на обрезке трубы.");
+  const baseNames=[["Reference end","Базовый торец"],["Short end","Короткий конец"],["Outside back of first 90°","Наружная спинка первого 90°"],["Free end","Свободный торец"]];
+  const origEmt=emt;
+  emt=function(){
+    origEmt();
+    if(!sheets.length)return;
+    const custom=Number(inputs.find(o=>o.l.startsWith("Bender / EMT"))?.v)===3;
+    if([1,2,6,9].includes(j)){
+      sheets.forEach(s=>{s.order=[1,0];s.roll=[180,0];s.hook=custom?[0,0]:[1,1]});
+      note="Klein layout: bend the far mark M2 first, then rotate 180° and bend M1. Verify shoe clearance. (Схема Klein: сначала дальняя метка M2, затем поворот 180° и изгиб M1. Проверь зазор башмака.)";
+      if(custom)note="Custom bender: dimensions are approximate. Confirm marking index and orientation in its manual. (Свой бендер: размеры ориентировочные. Проверь риски и ориентацию по его инструкции.)";
+    }
+    if(j===5){sheets.forEach(s=>{s.hook=[0,0,0,0];s.roll=[]});note="Four-point saddle: +θ, −θ, −θ, +θ along the conduit. Verify the marking method and physical clearance for your shoe. (Четыре изгиба: +θ, −θ, −θ, +θ вдоль трубы. Проверь метод разметки и зазор для своего башмака.)"}
+    if(j===4&&Number(inputs.find(o=>o.l.startsWith("Centre angle"))?.v)===1){sheets.forEach(s=>{s.hook=[0,0,0]});note+=" Verify a calibrated 60° centre index. (Проверь калиброванную центральную риску 60°.)"}
+  };
+  const drawShoe=(hook,mark,symbol,angle,roll)=>{
+    const flip=hook<0?-1:1;
+    const handle=roll?`<g transform="translate(180 82) scale(${flip} -1)">`:`<g transform="translate(180 82) scale(${flip} 1)">`;
+    const shoe=handle+pth("M-59 -7Q-51 -31 -22 -39Q3 -47 28 -27L48 -7V7H37V-3Q20 -25 0 -25Q-32 -25 -45 -7Z",P,6)+pth("M-15 -35L-35 -72",O,12)+pth("M48 -8V10H38",P,8)+`</g>`;
+    return tube("M23 82H337")+shoe+ln(180,63,180,101,A,3)+pt(180,82,4,A)+txt(180,117,mark+" = "+symbol,"middle",14,A)+txt(180,135,angle+"°","middle",13)+ar(180,105,180,88,A)+ar(hook<0?100:260,151,hook<0?35:325,151,B)+txt(hook<0?68:290,169,tr("HOOK","КРЮК"),"middle",11,B)+txt(25,17,tr("Alignment view","Совмещение"),"start",11,G);
+  };
+  const bendProfile=()=>{
+    const height=inputNum(j===4?"Rise":"Offset height",6),d=inputNum("To far bend",24),angle=sheets[0]?.angle?.[0]??inputNum("Kick °",30);
+    let art="",cap="",arr=[];
+    if(j===0||j===3||j===8){
+      const h=inputNum("Stub height",18);
+      art=tube(j===3?"M70 36V108Q70 131 93 131H267Q290 131 290 108V36":j===8?"M65 28V103Q65 126 90 126H190L285 75H330":"M74 27V110Q74 131 96 131H325")+ln(36,27,64,27,G)+ln(36,137,78,137,G)+ar(40,27,40,137,B,true)+txt(47,84,fdim(h),"start",12,B);
+      if(j===3){art+=ln(65,29,65,17,G)+ln(295,29,295,17,G)+dim(65,295,17,fdim(inputNum("Outside span",36)));cap=tr("Outside-to-outside width is measured after the first 90°.","Наружная ширина измеряется после первого изгиба 90°.");}else cap=tr("Measure finished outside height from the support surface to the end.","Измеряй высоту готового изгиба от опорной поверхности до торца.");
+      arr=[[tr("Stub height","Высота"),fdim(h)],[tr("Take-up","Вычет"),val("Take-up")]];
+    }else if([1,2,5,6,9,4].includes(j)){
+      const saddle=j===4||j===5;
+      art=rect(218,91,saddle?0:105,44,"#f1dbb9",O,0);
+      if(saddle)art=rect(j===4?155:142,j===4?77:78,j===4?50:76,57,"#f1dbb9",O,4);
+      art+=tube(j===4?"M20 137H77Q90 137 105 125L165 72Q180 61 195 72L255 125Q270 137 283 137H340":j===5?"M20 137H62Q75 137 85 125L130 69Q142 57 155 57H205Q218 57 230 69L275 125Q285 137 298 137H340":"M20 137H83Q99 137 114 122L180 65Q195 52 211 52H340");
+      if(j!==4&&j!==5)art+=ar(329,58,329,131,B,true)+txt(322,97,fdim(j===6?Math.hypot(height,inputNum("Side shift",0)):height),"end",12,B)+dim(20,215,26,fdim(d))+ln(20,29,20,128,G,1,"4 4")+ln(215,29,215,49,G,1,"4 4");
+      else art+=ar(180,60,180,137,B,true)+txt(187,99,fdim(height),"start",12,B);
+      art+=txt(20,165,"0″","start",11,G)+txt(340,165,tr("Finished shape","Готовая форма"),"end",11,G);
+      cap=saddle?tr("Allow clearance over the obstacle; the tails must return to the same line.","Оставь зазор над препятствием; концы трубы возвращаются на исходную линию."):tr("Rise is perpendicular to the straight run; both tails must be parallel.","Высота измеряется перпендикулярно трассе; оба конца должны быть параллельны.");
+      arr=[[tr("Between marks","Между метками"),val("Between bends",sheets[0]?.a?.length>1?fdim(sheets[0].a[1]-sheets[0].a[0]):"—")],[tr("Shrink","Укорочение"),val("Total shrink")]];
+    }else if(j===7){art=tube("M20 137H145Q160 137 176 124L321 48")+ln(145,137,325,137,G,1,"5 4")+ar(330,50,330,137,B,true)+txt(320,94,fdim(inputNum("Kick rise",6)),"end",12,B)+txt(180,159,angle+"°");cap=tr("Single kick: the centre-of-bend mark depends on the actual shoe.","Один изгиб: центральная метка зависит от конкретного башмака.");}
+    else if(j>=10&&j<=12){const sweep=inputNum("Sweep °",90),r=inputNum("Centre radius",18);art=pt(86,145,4,B)+ln(86,145,86,34,B,1,"4 4")+ar(86,145,190,145,B)+txt(135,138,"R = "+fdim(r),"middle",12,B);let count=j===10?Math.min(6,inputNum("Pipes",3)):1;for(let i=0;i<count;i++){let q=60+i*12;art+=tube(`M86 ${145-q} A${q} ${q} 0 ${sweep>180?1:0} 1 ${86+q*Math.sin(sweep*Math.PI/180)} ${145-q*Math.cos(sweep*Math.PI/180)}`)}art+=txt(270,55,"θ = "+sweep+"°")+txt(270,77,"L = Rθ");cap=tr("Use the centreline radius, not the outside radius. Compare against a full-size template.","Используй радиус по оси трубы, не внешний радиус. Сверь с шаблоном в натуральную величину.");}
+    else{art=tube("M25 130H70Q90 130 90 110V54Q90 35 110 35H190Q210 35 210 55V105Q210 125 230 125H335")+txt(180,165,val("Total"));cap=tr("Add the actual bend angles between pull points; include fittings.","Сложи фактические углы между точками протяжки, включая фитинги.");}
+    let result=fig(art,cap)+(arr.length?values(arr):"");
+    if(j===6){let v=inputNum("Offset height",6),side=inputNum("Side shift",4);result+=fig(ln(55,142,55,32,G)+ln(55,142,305,142,G)+ar(55,142,250,48,A)+ar(55,142,55,48,B,true)+ar(55,48,250,48,B,true)+txt(45,96,fdim(v),"end",12,B)+txt(155,41,fdim(side),"middle",12,B)+txt(185,112,val("True offset"),"middle",13,A)+txt(220,161,val("Roll right from up")),tr("End view: orient the bend plane toward the target before bending; roll angle is measured from vertical toward the right.","Вид с торца: сначала направь плоскость изгиба к цели; угол поворота считается от вертикали вправо."));}
+    return result;
+  };
+  function markLayout(s){
+    const right=!!s.right,origin=right?325:35,axis=right?-1:1,maximum=Math.max(...s.a,1),x=v=>origin+axis*(v/maximum)*245;
+    let art=tube("M24 82H336")+ln(origin,40,origin,119,G,2)+txt(origin,133,"0″","middle",12,B);
+    if(s.base===2){art=tube("M35 28V61Q35 82 55 82H336")+ln(origin,39,origin,119,G,2)+txt(origin,133,"0″","middle",12,B);}
+    const many=s.a.length>6,indices=many?[0,1,s.a.length-1]:s.a.map((_,i)=>i);
+    indices.forEach((id,i)=>{const pos=x(s.a[id]),name="M"+(s.start===2?2:id+1);art+=ln(pos,63,pos,104,A,2.5)+txt(pos,i%2?61:48,name,"middle",11,A);});
+    art+=dim(origin,x(maximum),23,fdim(maximum))+ar(origin,157,origin+axis*100,157,B)+txt(180,151,tr("Measure from zero","Мерь от нуля"),"middle",11,B);
+    const mname=id=>"M"+(s.start===2?2:id+1);
+    const table=`<table><thead><tr><th>${esc(tr("Mark","Метка"))}</th><th>${esc(tr("From 0″","От 0″"))}</th><th>${esc(tr("From previous","От предыдущей"))}</th></tr></thead><tbody>${s.a.map((v,i)=>`<tr><td>${mname(i)}</td><td>${fdim(v)}</td><td>${i?fdim(v-s.a[i-1]):"—"}</td></tr>`).join("")}</tbody></table>`;
+    return fig(art,tr("Keep the same zero reference. All dimensions in this table are measured on the straight tube unless noted.","Не меняй базу 0″. Размеры в таблице откладываются на прямой трубе, если не указано иначе."),176)+table;
+  }
+  dimensionSheets=function(){
+    if(c!==0||!valid)return "";
+    let body=bendProfile();
+    const custom=Number(inputs.find(o=>o.l.startsWith("Bender / EMT"))?.v)===3;
+    const basic=tr("Mark the conduit with a pencil. Line up the indicated index, not the edge of the shoe. Check the released bend with a level or angle finder.","Нанеси метку карандашом. Совмести указанную риску, а не край башмака. Проверь угол после снятия усилия.");
+    sheets.forEach((s,si)=>{
+      const bn=baseNames[s.base]||baseNames[0],base=tr(bn[0],bn[1]);
+      const isOffset=[1,2,6,9].includes(j),isFour=j===5;
+      body+=step(si+1,tr("Mark the tube","Разметь трубу")+(j===9?" · "+(si?"B":"A"):""),para(base+" = 0″. "+(s.right?tr("Measure to the left in this view.","На рисунке отмеряй влево."):tr("Measure to the right in this view.","На рисунке отмеряй вправо.")))+markLayout(s));
+      if(isOffset){const far=s.a[1],near=s.a[0];body+=formula("M2 = "+fdim(far)+"; M1 = M2 − "+fdim(far-near)+" = "+fdim(near));}
+      const ids=s.order||s.a.map((_,i)=>i);
+      if(isFour){body+=step("A–D",tr("Four bend directions","Четыре направления"),fig(tube("M20 126H83L140 62H220L277 126H340")+[83,140,220,277].map((x,i)=>pt(x,[126,62,62,126][i],4,A)+txt(x,[149,45,45,149][i],"M"+(i+1)+" "+["+" ,"−","−","+"][i]+s.angle[0]+"°","middle",11,A)).join(""),tr("Signs show the change of direction along the pipe, not a universal bending order or shoe index.","Знаки показывают изменение направления вдоль трубы, а не универсальный порядок гибки или риску башмака."))+warn(tr("Use the model's four-point saddle method or calibrate the shoe before transferring these approximate marks.","Используй инструкцию именно своего бендера для четырёх изгибов либо сначала проверь метки на обрезке.")));return;}
+      if(j===11){body+=step("1–"+ids.length,tr("Repeat equal bends","Повторяй одинаковые изгибы"),fig(tube("M20 130H80L114 126L146 115L176 97L201 74L220 45L230 20")+[80,114,146,176,201,220].map((x,i)=>pt(x,[130,126,115,97,74,45][i],3,A)).join("")+txt(290,91,s.angle[0].toFixed(2)+"°"),tr("All hits turn in one plane. Use a calibrated arc centre; the pitch must fit the shoe.","Все малые изгибы в одной плоскости. Используй калиброванный центр дуги; шаг должен подходить башмаку.")));return;}
+      ids.forEach((id,k)=>{
+        const mark="M"+(s.start===2?2:id+1),a=s.angle[id]??s.angle[0],sym=s.sym[id]??s.sym[0],hook=s.hook?.[id]||0,roll=!!s.roll?.[id];
+        const label=sym==="↑"?"Arrow ↑":sym==="★"?"Star ★":sym==="⌒"?(j===4?"Centre notch":"Calibrated centre"):"Index";
+        let text=mark+" = "+fdim(s.a[id])+" · "+a+"°";
+        if(roll)text+=" · "+tr("ROLL 180° FIRST","СНАЧАЛА ПОВОРОТ 180°");
+        let instr=roll?para(tr("Before this bend, rotate the conduit 180° about its axis; do not swap the measuring ends.","Перед этим изгибом поверни трубу на 180° вокруг её оси, не меняя базовый торец.")):"";
+        if(hook&&!custom){instr+=fig(drawShoe(hook,mark,label,a,roll),tr("Align the indicated shoe index with "+mark+". Hook points "+(hook<0?"left":"right")+" in this view.","Совмести указанную риску башмака с "+mark+". Крюк смотрит "+(hook<0?"влево":"вправо")+" на этом рисунке."));if(isOffset)instr+=para(k===0?tr("Bend the far mark first, hook away from the near mark.","Сначала дальняя метка; крюк направлен от ближней метки."):tr("Reposition to the near mark after rolling; keep both bends in the same plane.","После поворота перейди к ближней метке; оба изгиба должны быть в одной плоскости."));}
+        else{instr+=fig(tube("M25 85H335")+ln(180,52,180,112,A,3)+txt(180,39,mark,"middle",14,A)+txt(180,135,label,"middle",13)+txt(180,155,a+"°"),tr("Index is schematic. Check your model for the correct marking point and hook orientation.","Риска условная. Уточни место совмещения и направление крюка по инструкции своего бендера."));}
+        body+=step((s.start||1)+k,text,instr+para(basic));
+      });
+    });
+    return panel(tr("Bending · illustrated instructions","Гибка · пошаговые иллюстрации"),`<div class="hb-legend"><span><i class="hb-dot" style="background:${A};padding:0"></i>${esc(tr("Marks","Метки"))}</span><span><i class="hb-dot" style="background:${B};padding:0"></i>${esc(tr("Dimensions","Размеры"))}</span><span><i class="hb-dot" style="background:${O};padding:0"></i>${esc(tr("Obstacle / tool","Препятствие / инструмент"))}</span></div>`+body+warn(commonBend)+`<p><a href="${manufacturer}" target="_blank" rel="noopener">Klein Tools · ${esc(tr("Bender manual","Руководство бендера"))} ↗</a></p>`);
+  };
+  const content=[
+    [],
+    [["A ± B","Combine dimensions using the same unit.","Сложи или вычти размеры в одной единице."],["ft × 12 + in","Convert feet to inches before calculating.","Переведи футы в дюймы до расчёта."],["1 in = 25.4 mm","Convert with the exact 25.4 mm per inch factor.","Перевод по точному коэффициенту 25,4 мм на дюйм."],["Gap = (L − 2m − nw)/(n+1)","Equal clear gaps between items and margins.","Одинаковые свободные зазоры между деталями и отступами."],["Pitch = (L − 2m)/(n−1)","Measure from centre to centre, not from edges.","Мерь от центра до центра, не от краёв."],["c = √(a²+b²)","Measure both perpendicular sides.","Измерь две перпендикулярные стороны."],["θ = atan(b/a)","Angle is measured from the horizontal run.","Угол измеряется от горизонтальной линии."],["b = √(c²−a²)","The hypotenuse must be longer than the known leg.","Гипотенуза должна быть длиннее известного катета."],["L = n × (piece + kerf)","One cut allowance per piece; check stock layout.","Один припуск на рез на деталь; проверь раскрой."]],
+    [["V = I × R","Choose the unknown; the other two values determine it.","Выбери неизвестное; два других значения определяют его."],["ΔV = k × I × L × R / 1000","One-way length; k = 2 or √3 for supported circuit modes.","Длина в одну сторону; k = 2 или √3 по типу цепи."],["Iallow = min(Itable × k, Iterminal)","Only a candidate by ampacity; check protection and installation conditions.","Только предварительный подбор по току; проверь защиту и условия монтажа."],["A = πd²/4","Bare solid conductor diameter and area; insulation not included.","Диаметр и площадь голой моножилы; изоляция не учитывается."],["Fill = Σ(A × n)/Apipe × 100%","Use actual listed insulated conductor areas and conduit area.","Используй табличные площади жил с изоляцией и трубы."],["Remaining = capacity − counted allowances","Use applicable CEC table, box volume and device allowances.","Используй подходящую таблицу CEC, объём и вычеты под устройства."],["P = V × I","DC power example.","Пример мощности постоянного тока."],["P = V × I × PF","Single phase real power.","Активная мощность одной фазы."],["P = √3 × VLL × I × PF","Balanced three-phase load, line voltage.","Симметричная трёхфазная нагрузка, линейное напряжение."],["Req = R1 + R2 + …","One path; current flows through each resistor.","Один путь; ток течёт через каждый резистор."],["1/Req = 1/R1 + 1/R2 + …","Branches share the same voltage.","На параллельных ветвях одинаковое напряжение."],["I = ΣP / (V × PF)","Enter connected loads; verify code demand and protection separately.","Введи мощности; нормативную нагрузку и защиту проверь отдельно."],["Total = (route + 2 tails) × n","Add connection allowance at both ends of each conductor.","Добавь запас на подключение с обеих сторон каждой жилы."]],
+    [["0–10 V → 0–100%","Linear direct or reverse command; not actual feedback.","Линейная прямая или обратная команда, не фактическая обратная связь."],["2–10 V → 0–100%","The lower endpoint is 2 V, not zero.","Нижний предел — 2 В, а не ноль."],["4–20 mA → 0–100%","The live zero is 4 mA; verify device limits.","Живой ноль — 4 мА; проверь пределы устройства."],["f = (x − min)/(max − min)","Scale the selected signal range to the chosen output range.","Преобразуй выбранный диапазон сигнала в диапазон выхода."],["VA = Σ load VA","Compare total steady load to transformer rating.","Сравни суммарную установившуюся нагрузку с номиналом трансформатора."],["VA = 24 × Σ I","Add the secondary currents; check startup loads.","Сложи токи вторичной стороны; проверь пусковую нагрузку."],["NTC: T ↑ → R ↓","Resistance-to-temperature relation depends on the selected sensor curve.","Связь сопротивления с температурой зависит от характеристики датчика."],["°F = 1.8 × °C + 32","Three scales describe the same temperature.","Три шкалы описывают одну температуру."],["Command → actuator","Command is not proof of actual mechanical position.","Команда не доказывает фактическое положение привода."],["Angle = scaled command","Verify the actual damper linkage and direction.","Проверь тяги и направление заслонки."],["Position ≠ flow","Valve travel is not necessarily proportional to flow.","Ход клапана не обязательно пропорционален расходу."],["Q = A × v","Area times mean air velocity; use consistent units.","Площадь сечения × средняя скорость воздуха."],["1 kPa = 1000 Pa","Compare pressure units, not electrical signal units.","Сравни единицы давления, а не электрического сигнала."]],
+    [["Paid time = end − start − break","Enter paid time accurately, including midnight crossings.","Введи рабочее время и перерыв, включая переход через полночь."],["OT = max(daily excess, weekly excess)","Uses configured thresholds; verify actual employment agreement.","Используются заданные пороги; сверь условия работы."],["Gross = regular pay + OT + applicable extras","Enter hours by day in the two-week calendar.","Вводи часы по дням в двухнедельном календаре."],["Net ≈ gross − deductions","Estimate only; tax settings are year-specific.","Только оценка; налоговые параметры зависят от года."],["Net = before benefits − benefits","Check whether the deduction is actually post-tax.","Уточни, удерживается ли страховка после налогов."],["Due = receipts × coverage − paid","Keep the original parking receipts.","Сохраняй оригинальные чеки за парковку."],["Remaining = target − credited hours","Use officially credited apprenticeship hours.","Используй официально зачтённые часы apprenticeship."],["Progress = credited / required × 100%","Hours alone do not certify journeyman qualification.","Одни часы не подтверждают квалификацию journeyman."]]
+  ];
+  const box=(x,y,w,h,t,sub="")=>rect(x,y,w,h,"#e9f0f6",P,7)+txt(x+w/2,y+22,t,"middle",12)+txt(x+w/2,y+40,sub,"middle",11,B);
+  const flow=(labels)=>{let w=102,xs=[12,129,246];return labels.map((z,i)=>box(xs[i],52,w,58,z[0],z[1]||"")).join("")+ar(115,81,127,81,A)+ar(232,81,244,81,A)};
+  const ruler=()=>{let art=rect(20,51,320,53,"#f0e5c9",O,3);for(let i=0;i<=32;i++){let x=20+i*10;art+=ln(x,51,x,i%8===0?89:i%4===0?77:65,O,1);if(i%8===0)art+=txt(x,99,i/8,"middle",10,O)}return art+txt(180,130,val("Length"),"middle",17,A)+txt(180,151,tr("Illustrative ruler","Условная рулетка"),"middle",11,G)};
+  const dataDiagram=()=>{
+    let art="";
+    if(c===1){
+      if(j<3)art=ruler();
+      else if(j===3||j===4){let n=Math.min(8,Math.max(1,inputNum("Items",5)));art=ln(25,108,335,108,G,1)+dim(25,335,24,fdim(inputNum("Span",96)));for(let i=0;i<n;i++){let x=45+i*(270/Math.max(1,n-1));art+=rect(x-10,62,20,43,"#cbd8e5",P,2)+ln(x,55,x,118,A,1.5,"3 3");if(i)art+=ar(x-270/Math.max(1,n-1),45,x,45,B,true)}art+=txt(180,145,val(j===3?"Clear gap":"Pitch"),"middle",15,A);}
+      else if(j<=7){let a=inputNum("Run",12),b=j===7?Math.sqrt(Math.max(0,inputNum("Hypotenuse",15)**2-a*a)):inputNum("Rise",9);art=pth("M46 137H291V30Z",P,3)+pth("M273 137V119H291",G)+dim(46,291,161,fdim(a))+ar(319,30,319,137,B,true)+txt(310,83,fdim(b),"end",12,B)+txt(158,71,fdim(Math.hypot(a,b)),"middle",15,A)+txt(93,127,val("Angle"));}
+      else{art=rect(20,51,320,38,"#e6edf3",P,2);let n=Math.min(10,Math.max(1,inputNum("Quantity",5)));for(let i=0;i<n;i++){let x=20+i*320/n;art+=ln(x,51,x,89,A,2)+txt(x+160/n,75,i+1,"middle",10);}art+=txt(180,125,val("Length"),"middle",16,A)+txt(180,146,tr("Cut plan · schematic","Раскрой · условно"));}
+    }else if(c===2){
+      if(j===0){art=pth("M180 18L66 154H294Z",P,2)+ln(114,99,246,99,P)+ln(180,99,180,154,P)+txt(180,75,"V","middle",26,A)+txt(141,132,"I","middle",24,B)+txt(222,132,"R","middle",24,B);}
+      else if(j===1)art=flow([[tr("Source","Источник"),fieldVal("Voltage")],[tr("Cable","Кабель"),fieldVal("One way")+" m"],[tr("Load","Нагрузка"),val("At load")]])+txt(180,142,"ΔV = "+val("Drop"),"middle",15,A);
+      else if(j===2)art=flow([[tr("Table","Таблица"),tr("Ampacity","Ток")],[tr("Factors","Коэфф."),"× k"],[tr("Terminals","Клеммы"),"min"]])+txt(180,141,val("Ampacity candidate only"),"middle",15,A);
+      else if(j===3){[14,12,10,8,6].forEach((x,i)=>{let dia=.127*92**((36-x)/39);art+=pt(48+66*i,80,4+dia*3,"#b87539")+txt(48+66*i,121,"AWG "+x,"middle",11)});art+=txt(180,151,val("Solid diameter"),"middle",15,A);}
+      else if(j===4){art=`<circle cx="180" cy="78" r="59" fill="#e7eef5" stroke="${P}" stroke-width="5"/>`;for(let i=0;i<7;i++){let x=180+(i?34*Math.cos(i*Math.PI/3):0),y=78+(i?34*Math.sin(i*Math.PI/3):0);art+=pt(x,y,13,B)+pt(x,y,6,"#cc8645")}art+=txt(180,158,val("Fill")+" / "+val("Limit"),"middle",15,A);}
+      else if(j===5){art=rect(85,18,190,124,"#e6edf3",P,9)+rect(118,37,124,82,"#fff",G,3);for(let i=0;i<4;i++)art+=pth(`M${125+i*29} 35q-15 35 0 65`,i%2?A:B,3);art+=txt(180,163,val("Remaining"),"middle",16,A);}
+      else if(j===9||j===10){const rr=(x,y)=>pth(`M${x} ${y}l8 -8 10 16 10 -16 10 16 10 -8`,A,2);if(j===9){art=ln(20,83,63,83)+rr(63,83)+ln(111,83,140,83)+rr(140,83)+ln(188,83,218,83)+rr(218,83)+ln(266,83,340,83);art+=txt(87,58,"R1")+txt(164,58,"R2")+txt(242,58,"R3");}else{art=ln(52,32,52,135)+ln(308,32,308,135);for(let i=0;i<3;i++){let y=35+i*48;art+=ln(52,y,151,y)+rr(151,y)+ln(199,y,308,y)+txt(178,y-12,"R"+(i+1));}}art+=txt(180,163,"Req = "+val("Equivalent"),"middle",15,A);}
+      else if(j===12){art=rect(15,51,45,65,"#e8eff5",P)+rect(300,51,45,65,"#e8eff5",P);for(let i=0;i<4;i++)art+=ln(42,70+i*10,318,70+i*10,i%2?A:B,2);art+=dim(61,299,30,fdim(inputNum("Route",120)))+txt(180,145,val("Total"),"middle",16,A);}
+      else{art=flow([[tr("Supply","Питание"),val("Current",fieldVal("Voltage"))],[tr("Load","Нагрузка"),j===8?"3φ":j===7?"1φ":"P"],[tr("Power","Мощность"),val("Real power",val("Power"))]])+txt(180,147,val("Apparent"),"middle",15,A);}
+    }else if(c===3){
+      if(j<=3||j>=8&&j<=10){let f=parseFloat(val("Command","0"))/100;if(!Number.isFinite(f))f=0;art=ln(32,132,183,132,G)+ln(32,132,32,25,G)+pth(Number(inputs.find(x=>x.l.startsWith("Action"))?.v)===1?"M32 32L183 132":"M32 132L183 32",B,3);const reverse=Number(inputs.find(x=>x.l.startsWith("Action"))?.v)===1;art+=pt(32+151*(reverse?1-f:f),132-100*f,6,A)+txt(105,153,val("Signal"),"middle",12,B)+txt(24,20,"100%","start",10,G);if(j===9){art+=rect(218,35,105,95,"#e6edf3",P)+ln(270-42*Math.cos(f*Math.PI/2),82+42*Math.sin(f*Math.PI/2),270+42*Math.cos(f*Math.PI/2),82-42*Math.sin(f*Math.PI/2),A,7)+pt(270,82,5,P);}else if(j===10){art+=tube("M205 86H335")+pth("M240 67L296 105V67L240 105Z",P,3)+ln(268,86,268,35,B,4);}else{art+=`<circle cx="270" cy="80" r="40" fill="none" stroke="${L}" stroke-width="8"/>`+pth(`M270 80l${32*Math.cos((1-f)*Math.PI)} ${-32*Math.sin(f*Math.PI)}`,A,4)+pt(270,80,5,P);}art+=txt(270,154,val("Command"),"middle",15,A);}
+      else if(j===4||j===5){art=box(15,52,83,55,tr("Supply","Питание"),"AC")+ar(99,79,126,79,B)+pth("M128 35q-18 10 0 20q-18 10 0 20q-18 10 0 20q-18 10 0 20M162 35q18 10 0 20q18 10 0 20q18 10 0 20q18 10 0 20M142 32V117M148 32V117",P,2.5)+ar(180,79,216,79,B)+box(220,52,125,55,tr("Loads","Нагрузки"),val("Load"))+txt(180,151,val("Reserve"),"middle",16,A);}
+      else if(j===6){art=ln(40,142,320,142,G)+ln(40,142,40,25,G)+pth("M45 31C85 67 137 105 315 137",B,3)+txt(27,20,"Ω","start")+txt(324,158,"°C","end")+txt(230,32,val("Temperature"))+txt(230,53,val("Resistance"),"middle",14,A);}
+      else if(j===7){art=flow([["°C",val("Celsius")],["°F",val("Fahrenheit")],["K",val("Kelvin")]]);}
+      else if(j===11){art=rect(25,35,310,100,"#e7eef5",P,6);for(let i=0;i<3;i++)art+=ar(45,55+i*29,315,55+i*29,B);art+=txt(180,159,val("Flow"),"middle",15,A);}
+      else{art=`<circle cx="180" cy="83" r="59" fill="#e7eef5" stroke="${P}" stroke-width="3"/>`;for(let i=0;i<=8;i++){let a=Math.PI*(1+i/8);art+=ln(180+48*Math.cos(a),83+48*Math.sin(a),180+56*Math.cos(a),83+56*Math.sin(a),G,2)}art+=ln(180,83,208,52,A,3)+pt(180,83,4,P)+txt(180,117,tr("Pressure","Давление"))+txt(180,161,val("Pa (Па)",rows[0]?.[1]||"—"),"middle",15,A);}
+    }else if(c===4){
+      if(j===0){art=flow([[tr("Start","Начало"),fieldVal("Start")],[tr("Break","Перерыв"),fieldVal("Break")+" min"],[tr("End","Конец"),fieldVal("End")]])+txt(180,148,val("Paid hours"),"middle",15,A);}
+      else if(j<=3){art=flow([[tr("Hours","Часы"),val("Regular hours")+" h"],[tr("Gross","Начислено"),val("Gross")],[tr("Net","На руки"),val("Est. net")]])+txt(180,139,tr("OT","Сверхурочные")+": "+val("OT hours"),"middle",14,A);}
+      else if(j<=5){art=flow([[tr("Amount","Сумма"),rows[0]?.[1]||fieldVal("Before benefits")],[tr("Adjust","Вычет"),"−"],[tr("Result","Результат"),rows.at(-1)?.[1]||"—"]]);}
+      else{art=rect(20,68,320,23,"#e1e8ef",G,4);let p=parseFloat(val("Hours progress","0"));art+=rect(20,68,Math.max(0,Math.min(320,320*p/100)),23,A,A,4)+txt(180,120,val("Hours progress"),"middle",16,A);}
+    }
+    return art;
+  };
+  const baseRender=render;
+  render=function(build){
+    baseRender(build);
+    if(homeActive||!valid||c<1||c>4)return;
+    const data=content[c]?.[j];if(!data)return;
+    const host=$("out");if(!host)return;
+    const info=rows.slice(0,Math.min(4,rows.length)).map(([k,v])=>[plain(k),String(v)]);
+    const html=panel(tr("How it works · illustrated","Как это работает · иллюстрация"),fig(dataDiagram(),tr(data[1],data[2]))+formula(data[0])+values(info)+warn(tr("Educational schematic, not an installation drawing. Use the calculator's stated assumptions and verify actual requirements.","Учебная схема, не монтажный чертёж. Учитывай условия калькулятора и проверяй реальные требования.")));
+    host.insertAdjacentHTML("beforeend",html);
+  };
+  if(!homeActive&&c<6)render(true);
+})();
 </script></html>
