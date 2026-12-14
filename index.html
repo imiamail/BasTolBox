@@ -1890,4 +1890,100 @@ selectCat=function(...args){const prev=selecting;selecting=true;try{return baseS
 if(!homeActive&&c<6){const lesson=host.querySelector('details.lesson');if(lesson)lesson.dataset.liveTool=c+'-'+j;sync()}
 })();
 </script>
+
+<script>
+(function fieldValidationV13(){
+ const tr=(en,ru,uk)=>language==='ru'?ru:language==='uk'?uk:en;
+ // Independent explanations for existing calculation limits. Each issue names its related fields.
+ function diagnoseEMT(index,fields,parseValue,t,takeup){
+  const issues=[],get=p=>fields.find(o=>o.l.startsWith(p)),n=p=>parseValue(get(p)?.v??''),sel=p=>Number(get(p)?.v),fmt=x=>Number.isFinite(x)?String(+x.toFixed(5))+'″':'—';
+  const add=(keys,en,ru,uk,mark=null)=>issues.push({ids:keys.map(get).filter(Boolean).map(o=>o.id),message:t(en,ru,uk),mark});
+  const positive=p=>{const o=get(p);if(o&&Number.isFinite(n(p))&&n(p)<=0)add([p],'Enter a value greater than zero.','Значение должно быть больше нуля.','Значення має бути більше нуля.')};
+  const nonnegative=p=>{if(get(p)&&n(p)<0)add([p],'Enter zero or a positive value.','Введи ноль или положительное значение.','Введи нуль або додатне значення.')};
+  for(const o of fields)if(!o.opts){
+   const values=o.mode==='list'?String(o.v).trim().split(/[;\s]+/).map(parseValue):[parseValue(o.v)];
+   if(values.some(v=>!Number.isFinite(v)))issues.push({ids:[o.id],message:t('Enter a valid number or fraction.','Введи корректное число или дробь.','Введи коректне число або дріб.')});
+  }
+  if([0,3,8].includes(index)){
+   positive('Stub height');positive('Take-up');positive('Outside span');
+   const m=sel('Bender / EMT'),h=n('Stub height'),u=m===3?n('Take-up'):takeup(m);
+   if(u>0&&h>0&&h<=u)add(['Stub height','Take-up'],'Height must exceed the take-up of '+fmt(u)+'. Current mark: '+fmt(h-u)+'.','Высота должна быть больше вычета '+fmt(u)+'. Сейчас метка: '+fmt(h-u)+'.','Висота має бути більшою за відступ '+fmt(u)+'. Поточна мітка: '+fmt(h-u)+'.');
+  }
+  if([1,2,5,6,9].includes(index)){
+   for(const p of ['Offset height','To far bend','Multiplier','Shrink / inch','Top mark spacing','Center spacing'])positive(p);nonnegative('Side shift');
+   const a=sel('Bend angle'),angle=[10,22.5,30,45,60][a]*Math.PI/180,m=sel('Method'),h=n('Offset height'),d=n('To far bend'),side=index===6?n('Side shift'):0,p=index===9?n('Center spacing'):0;
+   const k=m===2?n('Multiplier'):m===1?1/Math.sin(angle):[6,2.6,2,1.4,1.2][a],s=m===2?n('Shrink / inch'):m===1?Math.tan(angle/2):[1,3,4,6,8][a]/16;
+   if(h>0&&d>0&&side>=0&&k>0&&s>0&&p>=0){
+    const y=Math.hypot(h,side),stagger=index===9?p*Math.tan(angle/2):0,m2=d+y*s-stagger,m1=m2-y*k,min=y*(k-s)+stagger;
+    if(m1<0)add(['To far bend','Offset height','Bend angle',...(index===6?['Side shift']:index===9?['Center spacing']:[]),'Multiplier','Shrink / inch'],
+     (index===9?'Upper pipe: ':'')+'M1 = '+fmt(m1)+' lies before the measuring end (0″). Run D must be at least '+fmt(min)+'; missing '+fmt(-m1)+'. Increase D, or reduce the offset/change the angle and recalculate. Check actual shoe clearance.',
+     (index===9?'Верхняя труба: ':'')+'Метка M1 = '+fmt(m1)+' находится до начала трубы (0″). Расстояние D должно быть не менее '+fmt(min)+'; не хватает '+fmt(-m1)+'. Увеличь D либо уменьши смещение/измени угол и пересчитай. Учти реальный зазор башмака.',
+     (index===9?'Верхня труба: ':'')+'Мітка M1 = '+fmt(m1)+' знаходиться до початку труби (0″). Відстань D має бути не меншою за '+fmt(min)+'; бракує '+fmt(-m1)+'. Збільш D або зменш зміщення/зміни кут і перерахуй. Врахуй зазор башмака.',
+     {m1,m2});
+   }
+  }
+  if(index===4){
+   positive('Rise');positive('To obstacle centre');
+   const h=n('Rise'),d=n('To obstacle centre'),a=sel('Centre angle'),m2=d+h*(a?.25:.1875),m1=m2-h*(a?2:2.5),min=h*((a?2:2.5)-(a?.25:.1875));
+   if(h>0&&d>0&&m1<0)add(['To obstacle centre','Rise','Centre angle'],'M1 = '+fmt(m1)+' before 0″. Distance to centre must be at least '+fmt(min)+'.','Метка M1 = '+fmt(m1)+' до 0″. Расстояние до центра должно быть не менее '+fmt(min)+'.','Мітка M1 = '+fmt(m1)+' до 0″. Відстань до центру має бути не меншою за '+fmt(min)+'.',{m1,m2});
+   if(sel('Bender / EMT')===3)add(['Bender / EMT'],'This calculator only supports the Klein saddle marking method. Select a supported model or consult your own shoe manual.','Этот расчёт разметки поддерживает только Klein. Выбери подходящую модель или используй инструкцию своего трубогиба.','Цей розрахунок розмітки підтримує лише Klein. Обери відповідну модель або інструкцію свого трубогиба.');
+  }
+  if(index===7||index===8){
+   for(const p of ['Kick rise','Kick °','Centre radius','End to arc start'])positive(p);
+   const a=n('Kick °'),r=n('Centre radius'),h=n('Kick rise'),y=r*(1-Math.cos(a*Math.PI/180));
+   if(a>=90)add(['Kick °'],'Kick angle must be below 90° and above 0°.','Угол дополнительного изгиба должен быть больше 0° и меньше 90°.','Кут додаткового згину має бути більшим за 0° та меншим за 90°.');
+   if(a>0&&a<90&&r>0&&h>0&&h<y)add(['Kick rise','Centre radius','Kick °'],'The bend arc alone rises '+fmt(y)+', greater than the requested rise. Increase rise or use an appropriate smaller radius/angle.','Только дуга поднимается на '+fmt(y)+', больше заданной высоты. Увеличь подъём или используй подходящий меньший радиус/угол.','Сама дуга піднімається на '+fmt(y)+', більше заданої висоти. Збільш підйом або використовуй відповідний менший радіус/кут.');
+  }
+  if(index>=10&&index<=12){
+   positive('Centre radius');positive('Sweep °');positive('Centre spacing');nonnegative('Lead');
+   if(n('Sweep °')>=180)add(['Sweep °'],'Sweep must be less than 180°.','Угол должен быть меньше 180°.','Кут має бути меншим за 180°.');
+   for(const [p,limit] of [['Pipes',24],['Hits',60]])if(get(p)&&Number.isFinite(n(p))&&(!Number.isInteger(n(p))||n(p)<1||n(p)>limit))add([p],'Enter a whole number from 1 to '+limit+'.','Введи целое число от 1 до '+limit+'.','Введи ціле число від 1 до '+limit+'.');
+  }
+  if(index===13){
+   const a=String(get('Bends °')?.v??'').trim().split(/[;\s]+/).map(parseValue);
+   if(a.some(v=>Number.isFinite(v)&&(v<=0||v>90)))add(['Bends °'],'Each angle must be greater than 0° and no more than 90°.','Каждый угол должен быть больше 0° и не более 90°.','Кожен кут має бути більшим за 0° та не більше 90°.');
+   if(a.every(v=>Number.isFinite(v)&&v>0&&v<=90)&&a.reduce((x,y)=>x+y,0)>360){const total=a.reduce((x,y)=>x+y,0);add(['Bends °'],'Total '+total+'° exceeds 360° by '+(total-360)+'°. Revise route or add an appropriate pull point.','Сумма '+total+'° превышает 360° на '+(total-360)+'°. Пересмотри трассу или добавь подходящую точку протяжки.','Сума '+total+'° перевищує 360° на '+(total-360)+'°. Переглянь трасу або додай відповідну точку протягування.')}
+  }
+  return issues;
+ }
+ const style=document.createElement('style');style.textContent='#fields label.field-invalid{color:#9d1238}#fields .field-invalid input,#fields .field-invalid select{border:2px solid #b3143e!important;background:#fff0f3!important}#fields .field-error-text{display:block;font-size:12px;line-height:1.45;color:#9d1238;margin:5px 0 0;font-weight:600;overflow-wrap:anywhere}.validation-report{padding:13px;margin:10px 0;border:1px solid #b3143e;border-left:5px solid #b3143e;border-radius:9px;background:#fff2f5;color:#76102d}.validation-report h4{margin:0 0 7px;font-size:16px}.validation-report p{margin:7px 0;font-size:13px;line-height:1.55}.validation-report svg{width:100%;height:auto;background:white;border-radius:6px;margin:6px 0}.validation-report button{padding:8px;margin:3px 4px 3px 0;color:#831131;border-color:#b3143e;font-size:12px}.emt-live.invalid-preview{border-color:#b3143e}.emt-live.invalid-preview>h3{color:#a11741}';document.head.append(style);
+ function markSVG(mark){
+  const {m1,m2}=mark,span=Math.max(1,m2-m1),x=v=>24+312*(v-m1)/span,zero=x(0);
+  if(![m1,m2,zero].every(Number.isFinite)||m1>=0||m2<0)return '';
+  const label=(v,y,s,anchor,col)=>'<text x="'+v+'" y="'+y+'" font-size="12" text-anchor="'+anchor+'" fill="'+col+'">'+htmlText(s)+'</text>';
+  return '<svg viewBox="0 0 360 106" role="img" aria-label="'+htmlText(tr('Negative first mark before the tube end','Первая метка до начала трубы','Перша мітка до початку труби'))+'"><path d="M24 51H'+zero+'" stroke="#b3143e" stroke-width="6" stroke-dasharray="6 4"/><path d="M'+zero+' 51H336" stroke="#34495c" stroke-width="9"/><path d="M24 34V69M'+zero+' 34V69M336 34V69" stroke="#b3143e" stroke-width="2"/>'+label(24,24,'M1 = '+(+m1.toFixed(5))+'″','start','#a11741')+label(zero,87,'0″','middle','#26394a')+label(336,24,'M2 = '+(+m2.toFixed(5))+'″','end','#26394a')+'</svg>';
+ }
+ function refresh(){
+  const form=$('fields'),out=$('out');if(!form||!out)return;
+  for(const label of form.querySelectorAll('.field-invalid')){label.classList.remove('field-invalid');const input=label.querySelector('input,select');input?.removeAttribute('aria-invalid');input?.removeAttribute('aria-describedby')}
+  for(const el of form.querySelectorAll('.field-error-text'))el.remove();
+  out.querySelector('.validation-report')?.remove();
+  const preview=out.querySelector('.emt-live');preview?.classList.remove('invalid-preview');
+  if(homeActive||c>=5)return;
+  let issues=c===0?diagnoseEMT(j,inputs,parse,tr,profileTakeup):[];
+  if(c!==0&&!valid)for(const o of inputs)if(!o.opts&&(o.mode==='list'?String(o.v).trim().split(/[;\s]+/).some(v=>!Number.isFinite(parse(v))):!Number.isFinite(parse(o.v))))issues.push({ids:[o.id],message:tr('Enter a valid number or fraction.','Введи корректное число или дробь.','Введи коректне число або дріб.')});
+  if(!valid&&!issues.length)issues.push({ids:[],message:note||tr('The input combination is outside the calculation limits.','Комбинация параметров выходит за пределы расчёта.','Комбінація параметрів виходить за межі розрахунку.')});
+  if(!issues.length)return;
+  const report=document.createElement('section');report.className='validation-report';report.setAttribute('role','status');
+  const heading=document.createElement('h4');heading.textContent=valid?tr('Limit exceeded','Превышен допустимый предел','Перевищено допустиму межу'):tr('Invalid calculation · what to fix','Расчёт невозможен · что исправить','Розрахунок неможливий · що виправити');report.append(heading);
+  preview?.classList.add('invalid-preview');
+  const byField=new Map();
+  for(const issue of issues){
+   const p=document.createElement('p');p.textContent=issue.message;report.append(p);
+   if(issue.mark)report.insertAdjacentHTML('beforeend',markSVG(issue.mark));
+   for(const id of issue.ids){const input=$(id),label=input?.closest('label');if(!input||!label||label.classList.contains('emt-model-field'))continue;const a=byField.get(id)||[];a.push(issue.message);byField.set(id,a)}
+  }
+  for(const [id,messages] of byField){
+   const input=$(id),label=input.closest('label');label.classList.add('field-invalid');input.setAttribute('aria-invalid','true');
+   const hint=document.createElement('small');hint.className='field-error-text';hint.id='validation-'+id;hint.textContent=messages.join(' ');label.append(hint);input.setAttribute('aria-describedby',hint.id);
+   const b=document.createElement('button');b.type='button';b.textContent=label.firstChild.textContent.trim();b.onclick=()=>{input.scrollIntoView({block:'center',behavior:'smooth'});input.focus({preventScroll:true})};report.append(b);
+  }
+  if(c===0&&j===4&&issues.some(i=>i.ids.includes(inputs.find(o=>o.l.startsWith('Bender / EMT'))?.id))){const size=$('emt-size-panel');if(size){const b=document.createElement('button');b.type='button';b.textContent=tr('Choose bender','Выбрать трубогиб','Обрати трубогиб');b.onclick=()=>size.scrollIntoView({block:'center',behavior:'smooth'});report.append(b)}}
+  out.prepend(report);
+ }
+ const prev=render;render=function(build){prev(build);refresh()};
+ const prevGuide=showFieldGuide;showFieldGuide=function(){prevGuide();refresh()};
+ if(!homeActive&&c<5)refresh();
+})();
+</script>
 </html>
