@@ -1895,7 +1895,17 @@ function sync(){
  }else{const svg=out.querySelector('#pic svg,.hb svg');if(svg)panel.append(svg.cloneNode(true))}
  if(!valid)panel.insertAdjacentHTML('beforeend',errorHTML());
  panel.append(liveTable());
- if(c===0&&valid)for(const node of Array.from(out.children))if(node.matches('.em8,.hb,.stub-walk'))panel.append(node);
+ // Keep the calculated, illustrated walkthrough in the visible results area.
+ // Never move it into the collapsible beginner guide.
+ if(c===0){
+  const walkthroughs=Array.from(out.children).filter(node=>node.matches('.em8,.hb,.stub-walk'));
+  const method=out.querySelector(':scope > details.method');
+  for(const node of walkthroughs){
+   if(!valid){node.remove();continue}
+   out.insertBefore(node,method||null);
+  }
+ }
+
 }
 let selecting=false;
 const baseRender=render;
@@ -1903,10 +1913,8 @@ render=function(build){baseRender(build);if(!selecting)sync()};
 const baseGuide=showFieldGuide;
 showFieldGuide=function(){
  const prior=host.querySelector('details.lesson'),same=prior?.dataset.liveTool===c+'-'+j,open=same&&prior.open;
- const existing=same&&!selecting?Array.from(prior.querySelector('.lesson-worked')?.children||[]).filter(n=>n.matches('.em8,.hb,.stub-walk')):[];
  baseGuide();
  const lesson=host.querySelector('details.lesson');if(lesson){lesson.dataset.liveTool=c+'-'+j;lesson.open=!!open}
- if(valid&&c===0&&!Array.from(out.children).some(n=>n.matches('.em8,.hb,.stub-walk')))for(const node of existing)out.append(node);
  sync();
 };
 const baseSelect=selectCat;
