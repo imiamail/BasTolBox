@@ -91,7 +91,7 @@ jobs:
               await p.locator('#mb-subject-library .mb-topic-grid button').nth(5).click();
               assert.match(await p.locator('#mb-subject-library .mb-lesson-card h3').textContent(),/certification/i);
               await p.locator('[data-dock="sections"]').click();
-              await p.locator('#mb-section-sheet button').filter({hasText:/^Fiber optics$/i}).click();
+              await p.locator('#mb-section-sheet [data-sheet-section="fiber"]').click();
               await p.locator('#mb-subject-library .mb-library-head h2').filter({hasText:/Fiber optics/i}).waitFor();
               assert.equal(await p.locator('#mb-subject-library .mb-topic-grid button').count(),7);
               await p.locator('[data-dock="back"]').click();
