@@ -29,6 +29,8 @@ function refresh(){
   }
   if(!/^https?:\/\//i.test(raw))continue;
   let u;try{u=new URL(raw,location.href)}catch{continue}
+  // Absolute internal links (recent tools, deep links) are navigation, not external sources.
+  if(u.origin===location.origin){a.removeAttribute("data-central-source-hidden");continue}
   if(isService(a,u))continue;
   // Keep image credit text and image/fallback content. Remove only the outbound action.
   if(a.querySelector("img,figure,svg,figcaption,.photo-fallback")||a.matches(".source-credit")||a.closest("figcaption")){
