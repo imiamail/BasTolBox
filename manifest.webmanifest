@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "MyBAS Tools",
+  "short_name": "MyBAS Tools",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff2f5",
+  "theme_color": "#202f3d",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
