@@ -40,9 +40,15 @@ function showSheet(){const t=words();dialog.replaceChildren();const head=el("div
  if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute("open","");dialog.classList.add("mb-sheet-fallback")}}
 }
 const dockActions={back:goBack,home:goHome,sections:()=>{if(dialog.open)close();else showSheet()},top:()=>window.scrollTo(0,0)};
-function renderDock(){const t=words();if(dock.dataset.lang===lng()&&dockRow.children.length===4)return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0]],["home",t[1]],["sections",t[2]],["top",t[3]]].forEach(([id,label])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));dockRow.append(b)})}
-// Capture native click before other page-wide controls; native buttons retain keyboard activation.
-dock.addEventListener("click",e=>{const b=e.target.closest?.("button[data-dock]");if(!b||!dock.contains(b))return;const action=dockActions[b.dataset.dock];if(!action)return;e.preventDefault();e.stopPropagation();try{action()}catch(err){console.error("MyBAS dock",b.dataset.dock,err);if(b.dataset.dock==="sections"){const toggle=q("#mb-section-toggle");if(toggle)toggle.click();window.scrollTo(0,0)}else if(b.dataset.dock==="home"){location.href="index.html?lang="+encodeURIComponent(lng())}else if(b.dataset.dock==="back"){goHome()}}},true);
+function bindDockButton(b,action){
+ let start=null,lastTouch=-Infinity;
+ const invoke=()=>{try{action()}catch(err){console.error('MyBAS dock',b.dataset.dock,err);if(b.dataset.dock==='sections'){const toggle=q('#mb-section-toggle');if(toggle)toggle.click();window.scrollTo(0,0)}else if(b.dataset.dock==='home'||b.dataset.dock==='back'){location.href='index.html?lang='+encodeURIComponent(lng())}}};
+ b.addEventListener('click',e=>{e.preventDefault();if(performance.now()-lastTouch<650&&e.detail!==0)return;invoke()});
+ b.addEventListener('touchstart',e=>{const t=e.changedTouches[0];start=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY}:null},{passive:true});
+ b.addEventListener('touchcancel',()=>{start=null},{passive:true});
+ b.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(t=>start&&t.identifier===start.id);if(!t)return;const p=start;start=null;if(Math.hypot(t.clientX-p.x,t.clientY-p.y)>12)return;const hit=document.elementFromPoint(t.clientX,t.clientY);if(!hit||!b.contains(hit))return;if(e.cancelable)e.preventDefault();lastTouch=performance.now();invoke()},{passive:false});
+}
+function renderDock(){const t=words();if(dock.dataset.lang===lng()&&dockRow.children.length===4)return;dock.dataset.lang=lng();dockRow.replaceChildren();[['back',t[0]],['home',t[1]],['sections',t[2]],['top',t[3]]].forEach(([id,label])=>{const b=el('button');b.type='button';b.dataset.dock=id;b.setAttribute('aria-label',label);b.append(svg(id),el('span','',label));bindDockButton(b,dockActions[id]);dockRow.append(b)})}
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 document.body.classList.add("mb-dock-active");document.body.append(dock,dialog);renderDock();
 function topicDefault(id,sub){const map={auto:{bas:0,hvac:2,installation:3,software:4,systems:5,service:5},electric:{install:2,power:0,lighting:6,reference:3},network:{copper:0,testing:5,bacnet:4},fiber:{fiber:0}};return map[id]?.[sub]??0}
