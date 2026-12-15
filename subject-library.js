@@ -20,35 +20,26 @@ function same(a,b){return a.nav===b.nav&&a.sub===b.sub&&a.lesson===b.lesson&&Str
 if(mainApp)document.addEventListener("click",e=>{const b=e.target.closest?.("#nav [data-v11-nav],#home-logo,[data-welcome-page],[data-v11-sub],[data-v11-tool],[data-v11-lesson],[data-v11-back],#tool-tabs button,.catalog-grid button");if(!b||restoring||b.disabled)return;const prev=snapshot();if(!stack.length||!same(stack[stack.length-1],prev))stack.push(prev);else stack[stack.length-1]=prev;if(stack.length>40)stack.shift();if(b.dataset.v11Lesson)lessonId=b.dataset.v11Lesson;else if(!b.matches("#tool-tabs button"))lessonId=""},true);
 const findNav=id=>qa("#nav [data-v11-nav]").find(b=>b.dataset.v11Nav===id);
 const findSub=id=>qa("#v11-subnav [data-v11-sub]").find(b=>b.dataset.v11Sub===id);
-function goHome(){if(mainApp){const b=q("#home-logo");if(b)b.click();else location.href="index.html";window.scrollTo(0,0)}else location.href="index.html?lang="+encodeURIComponent(lng())}
+function goHome(){if(mainApp)q("#home-logo")?.click();else location.href="index.html"}
 function goSubject(id){if(mainApp){findNav(id)?.click()}else location.href="index.html?section="+encodeURIComponent(id)}
 function goBack(){if(!mainApp){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return}}catch{}if(location.pathname.endsWith("professional.html")&&history.length>1&&location.hash){history.back();return}goHome();return}
  const now=snapshot();let prev;while(stack.length){const v=stack.pop();if(!same(v,now)){prev=v;break}}
  if(!prev){if(inLesson()){q("#home-pane [data-v11-back]")?.click();return}if(activeNav()&&pane.hidden){findNav(activeNav())?.click();return}goHome();return}
  restoring=true;try{if(prev.nav)findNav(prev.nav)?.click();else goHome();if(prev.sub&&activeSub()!==prev.sub)findSub(prev.sub)?.click();if(prev.lesson){const l=qa("#home-pane [data-v11-lesson]").find(b=>b.dataset.v11Lesson===prev.lesson);if(l){lessonId=prev.lesson;l.click()}}if(prev.tool){try{selectCat(...prev.tool)}catch{}}}finally{restoring=false}
- requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,prev.scroll))));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:prev.scroll,behavior:"instant"}))));
 }
-const dock=el("div");dock.id="mb-bottom-dock";dock.setAttribute("role","navigation");dock.setAttribute("aria-label","Site navigation");const dockRow=el("div");dock.append(dockRow);
+const dock=el("nav");dock.id="mb-bottom-dock";dock.setAttribute("aria-label","Site navigation");const dockRow=el("div");dock.append(dockRow);
 const dialog=el("dialog");dialog.id="mb-section-sheet";dialog.setAttribute("aria-labelledby","mb-sheet-title");
-function close(){if(dialog.open){if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open")}}
+function close(){if(dialog.open)dialog.close()}
 function showSheet(){const t=words();dialog.replaceChildren();const head=el("div","mb-sheet-head"),title=el("h2","",""+t[11]);title.id="mb-sheet-title";const x=el("button","",t[4]);x.type="button";x.onclick=close;head.append(title,x);dialog.append(head);
  const grid=el("div","mb-sheet-grid");const add=(text,act,current=false,id="")=>{const b=el("button","",text);b.type="button";if(id)b.dataset.sheetSection=id;if(current)b.setAttribute("aria-current","page");b.onclick=()=>{close();act()};grid.append(b)};
  if(mainApp){for(const b of qa("#nav button")){const id=b.dataset.v11Nav;add(b.textContent.trim(),()=>b.click(),b.classList.contains("on"),id||"apprenticeship")}}
  else{for(const id of Object.keys(names))add(tr(names[id],true),()=>goSubject(id));add("EMT",()=>goSubject("emt"));add("Calculators",()=>goSubject("calc"));add("Field Guides",()=>location.href="field-guides.html");add("Apprenticeship",()=>location.href="apprenticeship.html")}
  add("Professional Edition",()=>location.href="professional.html?lang="+encodeURIComponent(lng()));dialog.append(grid);
  const subs=mainApp?qa("#v11-subnav:not([hidden]) [data-v11-sub]"):[];if(subs.length){dialog.append(el("h3","",t[6]));const g=el("div","mb-sheet-grid");for(const b of subs){if(b.dataset.v11Sub==="fiber"&&findNav("fiber"))continue;const item=el("button","",b.textContent.trim());item.type="button";if(b.classList.contains("on"))item.setAttribute("aria-current","page");item.onclick=()=>{close();b.click()};g.append(item)}dialog.append(g)}
- if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute("open","");dialog.classList.add("mb-sheet-fallback")}}
+ if(!dialog.open)dialog.showModal();
 }
-const dockActions={back:goBack,home:goHome,sections:()=>{if(dialog.open)close();else showSheet()},top:()=>window.scrollTo(0,0)};
-function bindDockButton(b,action){
- let start=null,lastTouch=-Infinity;
- const invoke=()=>{try{action()}catch(err){console.error('MyBAS dock',b.dataset.dock,err);if(b.dataset.dock==='sections'){const toggle=q('#mb-section-toggle');if(toggle)toggle.click();window.scrollTo(0,0)}else if(b.dataset.dock==='home'||b.dataset.dock==='back'){location.href='index.html?lang='+encodeURIComponent(lng())}}};
- b.addEventListener('click',e=>{e.preventDefault();if(performance.now()-lastTouch<650&&e.detail!==0)return;invoke()});
- b.addEventListener('touchstart',e=>{const t=e.changedTouches[0];start=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY}:null},{passive:true});
- b.addEventListener('touchcancel',()=>{start=null},{passive:true});
- b.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(t=>start&&t.identifier===start.id);if(!t)return;const p=start;start=null;if(Math.hypot(t.clientX-p.x,t.clientY-p.y)>12)return;const hit=document.elementFromPoint(t.clientX,t.clientY);if(!hit||!b.contains(hit))return;if(e.cancelable)e.preventDefault();lastTouch=performance.now();invoke()},{passive:false});
-}
-function renderDock(){const t=words();if(dock.dataset.lang===lng()&&dockRow.children.length===4)return;dock.dataset.lang=lng();dockRow.replaceChildren();[['back',t[0]],['home',t[1]],['sections',t[2]],['top',t[3]]].forEach(([id,label])=>{const b=el('button');b.type='button';b.dataset.dock=id;b.setAttribute('aria-label',label);b.append(svg(id),el('span','',label));bindDockButton(b,dockActions[id]);dockRow.append(b)})}
+function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"instant"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 document.body.classList.add("mb-dock-active");document.body.append(dock,dialog);renderDock();
 function topicDefault(id,sub){const map={auto:{bas:0,hvac:2,installation:3,software:4,systems:5,service:5},electric:{install:2,power:0,lighting:6,reference:3},network:{copper:0,testing:5,bacnet:4},fiber:{fiber:0}};return map[id]?.[sub]??0}
