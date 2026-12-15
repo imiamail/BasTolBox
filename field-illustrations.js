@@ -66,3 +66,56 @@ new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
 document.addEventListener("change",schedule);window.addEventListener("hashchange",schedule);schedule();
 })();
+
+
+/* Localized motivational introductions. Presentation only; never modify calculations. */
+(()=>{
+"use strict";
+const copy={"auto":["Curious how a building thinks?","Learn how sensors, controllers and equipment work together. Start with one signal and follow it through the system.","Хочешь понять, как здание управляет собой?","Разберись, как датчики (sensors), контроллеры (controllers) и оборудование работают вместе. Начни с одного сигнала и проследи его путь.","Хочеш зрозуміти, як будівля керує собою?","Дізнайся, як датчики (sensors), контролери (controllers) й обладнання працюють разом. Почни з одного сигналу та простеж його шлях."],"electric":["Build confidence, one circuit at a time.","Understand the basics, practise safely and check your work. Good electricians are made through careful practice.","Становись увереннее с каждой электрической цепью.","Изучай основы, практикуйся безопасно и проверяй свою работу. Профессионализм приходит с внимательной практикой.","Ставай впевненішим із кожним електричним колом.","Вивчай основи, практикуйся безпечно та перевіряй свою роботу. Професіоналізм приходить із практикою."],"emt":["Master the bend, one mark at a time.","Measure carefully, understand the geometry and practise with the bender. Precision grows with repetition.","Освой гибку труб шаг за шагом.","Точно измеряй, разбирайся в геометрии и практикуйся с трубогибом (bender). Точность приходит с опытом.","Опануй згинання труб крок за кроком.","Точно вимірюй, розбирайся в геометрії та практикуйся з трубогином (bender). Точність приходить із досвідом."],"fiber":["Small details make a big difference.","Learn the discipline of inspecting, cleaning, splicing and testing fiber. Patience and precision are your strongest tools.","Маленькие детали имеют большое значение.","Освой проверку, очистку, сварку (fusion splicing) и тестирование оптоволокна. Терпение и точность — твои лучшие инструменты.","Маленькі деталі мають велике значення.","Опануй перевірку, очищення, зварювання (fusion splicing) і тестування оптоволокна. Терпіння й точність — твої найкращі інструменти."],"network":["Make every connection count.","Start with the physical link, then learn how devices communicate. Every network becomes clearer when you follow the signal.","Научись понимать каждое соединение.","Начни с физического подключения, затем изучи обмен данными между устройствами. Прослеживай сигнал шаг за шагом.","Навчися розуміти кожне з’єднання.","Почни з фізичного підключення, потім вивчай обмін даними між пристроями. Простежуй сигнал крок за кроком."],"security":["Build systems people can rely on.","Learn how devices, cabling and configuration fit together. A dependable system starts with attention to detail.","Создавай системы, на которые можно положиться.","Изучи, как устройства, кабели и настройки работают вместе. Надёжность начинается с внимания к деталям.","Створюй системи, на які можна покластися.","Вивчай, як пристрої, кабелі й налаштування працюють разом. Надійність починається з уваги до деталей."],"safe":["Your most important tool is good judgment.","Work with care, speak up about hazards and never trade safety for speed. Getting home safely matters more than finishing early.","Твой главный инструмент — здравый смысл.","Работай внимательно, сообщай об опасностях и не жертвуй безопасностью ради скорости. Вернуться домой здоровым важнее, чем закончить раньше.","Твій головний інструмент — здоровий глузд.","Працюй уважно, повідомляй про небезпеки й не жертвуй безпекою заради швидкості. Повернутися додому здоровим важливіше, ніж закінчити раніше."],"calc":["Understand the numbers, not just the result.","Explore the formula, check the units and verify the answer. Every calculation is a chance to sharpen your skills.","Понимай расчёт, а не только результат.","Изучай формулу, проверяй единицы измерения и ответ. Каждый расчёт помогает развивать профессиональные навыки.","Розумій розрахунок, а не лише результат.","Вивчай формулу, перевіряй одиниці вимірювання та відповідь. Кожен розрахунок допомагає розвивати професійні навички."],"guides":["Turn knowledge into practical skills.","Start wherever you are. Learn a concept, study its diagram and practise with supervision when needed. Progress comes one lesson at a time.","Превращай знания в практические навыки.","Начни с того, что знаешь. Изучи принцип, разберись в схеме и практикуйся под руководством наставника, когда это необходимо. Каждый урок — шаг вперёд.","Перетворюй знання на практичні навички.","Почни з того, що знаєш. Вивчи принцип, розберися у схемі та практикуйся під керівництвом наставника, коли це потрібно. Кожен урок — крок уперед."],"work":["Make every working day count.","Build good habits, plan your tasks and keep learning from experienced people. Small improvements add up.","Используй каждый рабочий день для роста.","Формируй хорошие привычки, планируй задачи и учись у опытных коллег. Маленькие улучшения дают результат.","Використовуй кожен робочий день для розвитку.","Формуй хороші звички, плануй завдання й учись у досвідчених колег. Маленькі покращення дають результат."],"trouble":["Find the cause, not just the symptom.","Follow the evidence and check one possibility at a time. A methodical approach builds diagnostic confidence.","Ищи причину, а не только симптом.","Следуй за фактами и проверяй гипотезы по очереди. Системный подход помогает увереннее диагностировать неисправности.","Шукай причину, а не лише симптом.","Спирайся на факти й перевіряй гіпотези по черзі. Системний підхід допомагає впевненіше діагностувати несправності."],"plans":["Learn to read the story behind a drawing.","Trace one device from the floor plan to its schedule and schematic. With practice, drawings become a useful guide.","Научись читать историю, скрытую в чертеже.","Проследи одно устройство от плана этажа до спецификации и схемы. С практикой чертежи станут удобным ориентиром.","Навчися читати історію, приховану в кресленні.","Простеж один пристрій від плану поверху до специфікації та схеми. З практикою креслення стануть зручним орієнтиром."],"exam":["Prepare with purpose.","Review the fundamentals, practise questions and learn from mistakes. Steady preparation beats last-minute guessing.","Готовься к экзамену осознанно.","Повторяй основы, решай задачи и учись на ошибках. Регулярная подготовка полезнее догадок в последний момент.","Готуйся до іспиту усвідомлено.","Повторюй основи, розв’язуй задачі та вчись на помилках. Регулярна підготовка корисніша за здогадки в останню мить."],"meter":["Measure with care and confidence.","Learn what a reading means and when a measurement is safe. The right procedure matters as much as the number.","Измеряй внимательно и уверенно.","Пойми смысл показаний и условия безопасного измерения. Правильная процедура так же важна, как число на экране.","Вимірюй уважно та впевнено.","Зрозумій зміст показань та умови безпечного вимірювання. Правильна процедура така ж важлива, як число на екрані."]};
+const css=document.createElement("style");css.textContent=
+".bas-learning-welcome{display:block;grid-column:1/-1;box-sizing:border-box;margin:11px 0 15px;padding:11px 14px;border-left:3px solid #a71342;border-radius:0 9px 9px 0;background:#f3f6f8;color:#24364a;text-align:start;font-size:14px;line-height:1.5;min-width:0}.bas-learning-welcome strong{display:block;font-size:15px;line-height:1.35;margin:0 0 4px;color:#24364a}.bas-learning-welcome span{display:block;color:#43566a}.bas-learning-welcome[data-mode=lesson]{margin:10px 0;font-size:13px;padding:9px 12px}@media(max-width:620px){.bas-learning-welcome{padding:10px 12px;margin:10px 0 12px}}";
+document.head.append(css);
+function languageIndex(){const v=document.querySelector("#language")?.value||document.documentElement.lang||"en";return v==="en"?0:v==="ru"?2:v==="uk"?4:-1}
+function put(host,key,mode,anchor){
+ if(!host||!copy[key])return;
+ const idx=languageIndex();const old=[...host.children].find(n=>n.classList.contains("bas-learning-welcome"));
+ if(idx<0){old?.remove();return}
+ const sig=key+":"+idx+":"+mode;
+ if(old?.dataset.signature===sig)return;
+ old?.remove();const el=document.createElement("div");el.className="bas-learning-welcome";el.dataset.signature=sig;el.dataset.mode=mode;
+ const title=document.createElement("strong"),body=document.createElement("span");
+ title.textContent=copy[key][idx];body.textContent=copy[key][idx+1];el.append(title,body);
+ if(anchor&&anchor.parentElement===host)anchor.after(el);else host.prepend(el);
+}
+function refresh(){
+ const nav=document.getElementById("nav"),home=document.getElementById("home-pane");
+ if(nav&&home){
+  let key=nav.querySelector("[data-v11-nav].on")?.dataset.v11Nav;
+  const sub=document.querySelector("#v11-subnav [data-v11-sub].on")?.dataset.v11Sub;
+  if(sub==="fiber")key="fiber";if(sub==="safe")key="safe";
+  if(!copy[key])return;
+  if(document.body.classList.contains("home-active")){
+   const article=home.querySelector(".v11-article");
+   if(article){const title=article.querySelector("h2");put(article,key,"lesson",title);return}
+   const hero=home.querySelector(".v11-hero,.fg-hero,.a10-hero");
+   const title=hero?.querySelector("h1,h2");if(title)put(title.parentElement,key,"overview",title);
+  }else{
+   const lesson=document.querySelector("#field-guide .lesson-body");
+   if(lesson)put(lesson,key,"lesson");
+  }
+  return;
+ }
+ if(document.getElementById("guide-library")){
+  const title=document.querySelector("main .hero h1");if(title)put(title.parentElement,"guides","overview",title);
+  const topics={trouble:"trouble",wiring:"electric",plans:"plans",tools:"guides",network:"network",estimate:"calc","fiber-pro":"fiber","meter-pro":"meter","equipment-pro":"auto","exam-pro":"exam"};
+  for(const [id,key] of Object.entries(topics)){
+   const section=document.getElementById(id);if(!section)continue;
+   const anchor=[...section.children].find(n=>n.matches(".section-head,h2"));put(section,key,"lesson",anchor);
+  }
+ }
+}
+let pending=false;
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;try{refresh()}catch(e){console.warn("Learning introduction skipped",e)}})}
+new MutationObserver(records=>{if(records.some(m=>!m.target.closest?.(".bas-learning-welcome")&&!(m.type==="childList"&&[...m.addedNodes,...m.removedNodes].length&&[...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===1&&n.classList.contains("bas-learning-welcome")))))schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+document.addEventListener("change",schedule);window.addEventListener("hashchange",schedule);schedule();
+})();
