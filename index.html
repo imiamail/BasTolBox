@@ -2509,7 +2509,7 @@ function geometry(i,n,sel){
  return out([[[0,0],[D-run,0],[D,h],[D+run,0],[D+run+Math.max(h,run*.35,2),0]]],"tail",[["H",h],["D",D],["θ",a*180/Math.PI,"°"]]);}
  if(i===7||i===8){const h=n("Kick rise"),d=n("End to arc start"),a=rad(n("Kick °")),L=(h-R*(1-Math.cos(a)))/Math.sin(a);if(L<0||R<=0)return null;
  const curve=arc(R,a).map(([x,y])=>[x+d,y]);const e=curve.at(-1),q=polar(L,a);const result=out([[[0,0],...curve,[e[0]+q[0],e[1]+q[1]]]],i===8?"kick90":"kick",[["H",h],["D",d],["R",R],["θ",a*180/Math.PI,"°"]]);return result;}
- if(i>=10&&i<=12){const N=i===10?Math.min(24,count):1, C=i===10?n("Centre spacing"):0, K=i===11?hit:40, L=i===11?lead:0;return out(Array.from({length:N},(_,j)=>{const r=R+j*C,p=arc(r,A,K).map(([x,y])=>[x+L,y+j*C]);return L>0?[[0,j*C],...p]:p}),i===11?"seg":"arc",[["R",R],["θ",A*180/Math.PI,"°"],...(i===10?[["C",C],["N",N,""]]:i===11?[["N",K,""],["Lead",L]]:[])]);}
+ if(i>=10&&i<=12){const N=i===10?Math.min(24,count):1, C=i===10?n("Centre spacing"):0, K=i===11?hit:40, L=i===11?lead:0;return out(Array.from({length:N},(_,j)=>{const r=R+j*C,p=arc(r,A,K).map(([x,y])=>[x+L,y-j*C]);return L>0?[[0,-j*C],...p]:p}),i===11?"seg":"arc",[["R",R],["θ",A*180/Math.PI,"°"],...(i===10?[["C",C],["N",N,""]]:i===11?[["N",K,""],["Lead",L]]:[])]);}
  return null;
 }
 function morph(p,t){
@@ -2520,7 +2520,7 @@ function morph(p,t){
 function install(){
  const tr=(en,ru,uk)=>localizedTerm(en,ru,uk),esc=htmlText;
  const css=document.createElement("style");css.textContent=".live-motion{display:block;background:#fff;border:1px solid #d9e1e6;border-radius:14px;padding:14px;margin:0 0 14px;color:#263745;min-width:0}.live-motion h3{margin:0 0 8px}.live-motion svg{display:block;width:100%;height:auto;max-height:370px;background:#f7fafc;border:1px solid #dce4ea;border-radius:9px}.live-motion .lm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.live-motion .lm-actions button{padding:8px 12px;min-height:44px}.live-motion input[type=range]{flex:1;min-width:110px;width:auto;accent-color:#a7052e;margin:0;padding:0;touch-action:pan-y}.live-motion .lm-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:10px 0}.live-motion .lm-key i{display:inline-block;background:none;border-radius:0;padding:0;width:25px;height:0;border-top:3px dashed #82909c;vertical-align:middle;margin-right:5px}.live-motion .lm-key i.now{border-top:4px solid #a7052e}.live-motion .lm-dims{display:flex;flex-wrap:wrap;gap:8px;font:600 13px ui-monospace,monospace;margin-top:8px}.live-motion .lm-dims span{background:#eef2f5;border-radius:5px;padding:5px 7px}.live-motion p{margin:8px 0;font-size:12px;color:#526477}.lm-live-existing{animation:lm-appear .22s ease-out}@keyframes lm-appear{from{opacity:.7}to{opacity:1}}@media(prefers-reduced-motion:reduce){.lm-live-existing{animation:none}}";document.head.append(css);
- const ns="http://www.w3.org/2000/svg", reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
  const get=p=>inputs.find(o=>o.l.startsWith(p)),n=p=>{const o=get(p);return o?parse(o.v,o.mode):0},sel=p=>Number(get(p)?.v);
  const out=document.getElementById("out");if(!out)return;
  let frame=0,lastSig="",lastTool="",progress=1,oldPicture=null;
@@ -2558,7 +2558,7 @@ function install(){
   if(c===3&&j===11){const round=sel("Duct")===0,w=n(round?"Diameter":"Width"),h=round?w:n("Height"),k=Math.min(142/w,94/h),v=n("Mean speed");art=round?'<circle cx="180" cy="65" r="'+w*k/2+'" fill="#dce4ea" stroke="#526477" stroke-width="2"/>':rect(180-w*k/2,65-h*k/2,w*k,h*k,"#dce4ea");art+=text(180,18,fmt(w)+(round?"":" × "+fmt(h)))+text(180,127,String(v)+" m/s");if(v>0)art+='<path d="M145 65H215l-10 -7m10 7l-10 7" stroke="#a7052e" stroke-width="3" fill="none"/>';caption=tr("Cross-section proportions and entered mean speed; not a flow simulation.","Пропорции сечения и заданная средняя скорость; не симуляция воздушного потока.","Пропорції перерізу та задана середня швидкість; не симуляція потоку.");}
   if(art)box(title,'<svg viewBox="0 0 360 140" role="img" aria-label="'+esc(title)+'">'+art+'</svg>',caption);
  }
- function refresh(){stop();out.querySelector(":scope > .live-motion")?.remove();if(homeActive||c>=5||!valid){lastTool="";lastSig="";return}try{if(c===0)bend();else {lastTool="";lastSig="";extra();const svg=out.querySelector("#pic svg,.hb svg");if(svg)svg.classList.add("lm-live-existing");}}catch(e){console.error("Live motion preview",e)}}
+ function refresh(){const wasPlaying=!!frame;stop();if(wasPlaying){lastSig="";}out.querySelector(":scope > .live-motion")?.remove();if(homeActive||c>=5||!valid){lastTool="";lastSig="";return}try{if(c===0)bend();else {lastTool="";lastSig="";extra();const svg=out.querySelector("#pic svg,.hb svg");if(svg)svg.classList.add("lm-live-existing");}}catch(e){console.error("Live motion preview",e)}}
  const prev=render;render=function(build){prev(build);refresh()};const old=showFieldGuide;showFieldGuide=function(){old();refresh()};refresh();
 }
 install();
