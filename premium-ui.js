@@ -43,14 +43,14 @@ function refresh(){
   panel.append(title,node("p","mb-home-intro",t[1]));
   const stories=node("div","mb-home-stories");
   for(const [key,start,target] of [["electrical",2,"emt"],["automation",6,"auto"]]){
-   const card=node("article","mb-home-story"),img=node("img");img.src="data:image/webp;base64,"+images[key];img.alt="";img.loading="lazy";img.decoding="async";img.width=510;img.height=339;
+   const card=node("article","mb-home-story"),img=node("img");img.src=key==="electrical"?"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Conduit_bender_in_use.jpg/1280px-Conduit_bender_in_use.jpg":"data:image/webp;base64,"+images[key];img.alt="";img.loading="lazy";img.decoding="async";img.width=key==="electrical"?1280:510;img.height=key==="electrical"?960:339;if(key==="electrical"){img.referrerPolicy="no-referrer";img.style.objectPosition="center 45%";img.addEventListener("error",()=>{img.src="data:image/webp;base64,"+images[key];card.querySelector(".mb-photo-attribution")?.remove();},{once:true});}
    const content=node("div","mb-home-story-copy");
    const btn=node("button","",t[start+3]+"  ›");btn.type="button";
    btn.addEventListener("click",()=>{const existing=nav.querySelector('[data-v11-nav="'+target+'"]');if(existing)existing.click();else grid.querySelector('[data-welcome-page="'+target+'"]')?.click()});
    content.append(node("div","mb-home-kicker",t[start]),node("h3","",t[start+1]),node("p","",t[start+2]),btn);
-   card.append(img,content);stories.append(card);
+   card.append(img);if(key==="electrical"){const credit=node("small","mb-photo-attribution");credit.style.cssText="padding:5px 12px;font-size:10px;color:var(--mb-muted);background:#f7f9fb";const author=node("a","","DanielBL / Wikimedia Commons");author.href="https://commons.wikimedia.org/wiki/File:Conduit_bender_in_use.jpg";author.target="_blank";author.rel="noopener noreferrer";const license=node("a","","CC BY 2.0");license.href="https://creativecommons.org/licenses/by/2.0/";license.target="_blank";license.rel="noopener noreferrer";credit.append(author,document.createTextNode(" · "),license,document.createTextNode(" · display cropped"));card.append(credit);}card.append(content);stories.append(card);
   }
-  panel.append(stories,node("small","mb-home-credit",t[10]));
+  panel.append(stories,node("small","mb-home-credit",t[10]+" · BAS"));
   grid.before(panel);
  }
  grid.hidden=true;const heading=pane.querySelector(".welcome-heading");if(heading)heading.hidden=true;
