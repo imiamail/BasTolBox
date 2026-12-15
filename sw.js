@@ -1,4 +1,4 @@
-const CACHE='base-toolbox-20261214-liquid-glass-1';
+const CACHE='base-toolbox-20261215-search-only-1';
 const PAGES=['./','index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','source-library-ui.js','premium-ui.css','premium-ui.js','field-training-depth.js','field-illustrations.js','team-hero.jpg','manifest.webmanifest','app-icon.svg','professional.html','professional-workspace.js','subject-library.js','subject-library.css','cec-academy.js','cec-academy.css','academy-theme.css','academy-hub.js','academy-cover.svg','entrance-academy.js','entrance-math-science-locales.js','entrance-reading-locales.js','apprentice-locales-west.js','apprentice-locales-south.js','apprentice-locales-east.js','automation-fr.js','automation-es.js','automation-zh-CN.js','automation-zh-TW.js','automation-pa.js','automation-tl.js','automation-ar.js','automation-hi.js','automation-ur.js'];
 const url=p=>new URL(p,self.registration.scope).href;
 async function save(){const cache=await caches.open(CACHE);await cache.addAll(PAGES.map(p=>new Request(url(p),{cache:'reload'})));await cache.put(url('offline-ready'),new Response(CACHE));}
