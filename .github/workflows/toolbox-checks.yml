@@ -22,7 +22,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html'];
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','professional.html'];
           for (const p of pages) {
             const text = fs.readFileSync(p,'utf8');
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
@@ -31,6 +31,7 @@ jobs:
           new vm.Script(fs.readFileSync('field-training-depth.js','utf8'),{filename:'field-training-depth.js'});
           const guides = fs.readFileSync('field-guides.html','utf8');
           for (const id of ['trouble','wiring','plans','tools','network','estimate','fiber-pro','meter-pro','equipment-pro','exam-pro']) assert.ok(guides.includes('id="'+id+'"'),id);
+          new vm.Script(fs.readFileSync('professional-workspace.js','utf8'),{filename:'professional-workspace.js'});
           console.log('Script syntax and ten guide anchors OK');
           NODE
       - name: Run shipped numeric regression tests
@@ -83,6 +84,23 @@ jobs:
               assert.match(await p.locator('#mp-out').textContent(),/Correct/);
               await p.locator('#ep-grade').click();
               assert.match(await p.locator('#ep-score').textContent(),/0 \/ 12/);
+              await p.goto('http://localhost:8080/professional.html?lang=ru#lab');
+              assert.equal(await p.locator('#signal-out').textContent(),'5.00 V');
+              await p.locator('#signal-type').selectOption('ma');
+              assert.equal(await p.locator('#signal-out').textContent(),'12.00 mA');
+              await p.locator('#actuated').check();
+              assert.equal(await p.locator('#contact-out').textContent(),'CLOSED');
+              assert.equal(await p.locator('#fiber-out').textContent(),'0.900 dB');
+              await p.locator('[data-tab="academy"]').click();
+              await p.locator('#quiz-options button').nth(1).click();
+              assert.match(await p.locator('#quiz-feedback').textContent(),/Correct/);
+              await p.locator('[data-tab="field"]').click();
+              await p.locator('#checks input').first().check();
+              await p.reload();
+              assert.equal(await p.locator('#checks input').first().isChecked(),true);
+              await p.locator('[data-tab="english"]').click();
+              await p.locator('#word-show').click();
+              assert.equal(await p.locator('#word-translation').textContent(),'Труба для электропроводки');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
