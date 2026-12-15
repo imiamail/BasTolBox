@@ -38,6 +38,26 @@ jobs:
           new vm.Script(fs.readFileSync('entrance-academy.js','utf8'),{filename:'entrance-academy.js'});
           console.log('Script syntax and ten guide anchors OK');
           NODE
+      - name: Verify multilingual apprenticeship and entrance content
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const context={window:{}};vm.createContext(context);
+          for(const file of ['apprentice-locales-west.js','apprentice-locales-south.js','apprentice-locales-east.js','entrance-math-science-locales.js','entrance-reading-locales.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
+          const src=fs.readFileSync('entrance-academy.js','utf8');
+          const bank=JSON.parse(src.slice(src.indexOf('const bank=')+11,src.indexOf('const uiExtra=')).trim().replace(/;$/,''));
+          const en=v=>Array.isArray(v)?v[0]:v;
+          assert.equal(bank.length,100);
+          const langs=['fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW'];
+          for(const lang of langs){
+            const d=context.window.MB_APPRENTICE_LOCALES[lang],n=context.window.MB_ENTRANCE_NUMERIC[lang],r=context.window.MB_ENTRANCE_READING[lang];
+            assert.equal(d.nav.length,7,lang);assert.equal(d.labels.length,4,lang);assert.equal(d.steps.length,6,lang);assert.equal(d.mock.length,8,lang);assert.equal(d.sections.length,5,lang);
+            for(const section of d.sections)assert.equal(section[2].length,3,lang);
+            for(const q of bank.slice(0,83))assert.ok(Object.hasOwn(n,en(q.q)),lang+' '+en(q.q));
+            for(const q of bank.slice(83))for(const field of [q.q,q.p,...q.o,q.e])assert.ok(Object.hasOwn(r,en(field)),lang+' '+en(field));
+          }
+          console.log('Nine additional guide dictionaries and 100-question entrance translation coverage passed');
+          NODE
       - name: Run shipped numeric regression tests
         run: |
           node qa/emt-checks.cjs
@@ -135,6 +155,30 @@ jobs:
               await p.locator('#cec-exam-start').click();
               for(let i=0;i<6;i++){await p.locator('#cec-academy .cec-options button').first().click();await p.locator('#cec-exam-next').click()}
               await p.locator('#cec-exam-score').waitFor();
+              // Confirm the actual guide and academy stay on the same page for every language.
+              for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
+                await p.goto('http://localhost:8080/apprenticeship.html?lang='+lang);
+                await p.locator('#entrance-academy').waitFor();
+                await p.locator('#cec-academy').waitFor();
+                assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                assert.equal(await p.locator('html').getAttribute('dir'),['ar','ur'].includes(lang)?'rtl':'ltr');
+                assert.equal(await p.locator('#language option').count(),12);
+                assert.equal(await p.locator('#cec-academy').getAttribute('lang'),lang);
+                assert.equal(await p.locator('#app .instruction').count(),15);
+                const title=await p.locator('#app .hero h1').textContent();
+                assert.ok(title.trim());
+                if(lang!=='en')assert.notEqual(title.trim(),'Apprenticeship in Alberta');
+                await p.locator('[data-dock="language"]').click();
+                await p.locator('#mb-language-sheet[open]').waitFor();
+                assert.equal(await p.locator('[data-dock-language]').count(),12);
+                await p.locator('[data-dock-language="'+lang+'"]').click();
+                assert.ok(p.url().includes('apprenticeship.html'));
+              }
+              await p.goto('http://localhost:8080/apprenticeship.html?lang=fr');
+              await p.locator('#entrance-academy').waitFor();
+              await p.locator('#entrance-academy .ent-actions button').nth(2).click();
+              assert.equal(await p.locator('#entrance-academy .ent-passage').count(),2);
+              assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/Lecture/);
               await p.goto('http://localhost:8080/professional.html?lang=ru#lab');
               assert.equal(await p.locator('#signal-out').textContent(),'5.00 V');
               await p.locator('#signal-type').selectOption('ma');
