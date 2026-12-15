@@ -40,31 +40,3 @@ body.mb-dock-active{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))
 #mb-section-sheet button:focus-visible,#mb-subject-library button:focus-visible,#mb-subject-library a:focus-visible{outline:3px solid #b54564;outline-offset:2px}
 @media(max-width:640px){#mb-subject-library .mb-lesson-card{grid-template-columns:1fr;gap:10px}#mb-subject-library .mb-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#mb-subject-library .mb-library-head{grid-template-columns:minmax(0,1fr) 95px}}
 @media print{#mb-bottom-dock,#mb-section-sheet{display:none!important}body.mb-dock-active{padding-bottom:0!important}}
-
-
-/* Distinct individual dock controls; the dock background is unchanged. */
-#mb-bottom-dock>div{gap:6px}
-#mb-bottom-dock button{min-height:65px;border:1px solid #718395;border-radius:13px;background:linear-gradient(165deg,#42566a,#283b4c);box-shadow:inset 0 1px 0 #ffffff22,0 2px 5px #0d172b55;padding:6px 3px;gap:4px;color:#fff}
-#mb-bottom-dock button svg{width:27px;height:27px;padding:3px;border-radius:7px;background:#ffffff13;stroke-width:2}
-#mb-bottom-dock button span{font-size:11px;font-weight:700}
-#mb-bottom-dock button[data-dock=sections]{background:linear-gradient(155deg,#ba4568,#8c2445);border-color:#db86a2;box-shadow:inset 0 1px 0 #ffffff33,0 3px 8px #0d172b55}
-#mb-bottom-dock button[data-dock=sections] svg{background:#ffffff24}
-@media(hover:hover){#mb-bottom-dock button:not([data-dock=sections]):hover{background:linear-gradient(165deg,#536b80,#354c60);border-color:#a5b7c8}}
-#mb-bottom-dock button:not([data-dock=sections]):active{background:#263646;border-color:#a5b7c8}
-@media(max-width:350px){#mb-bottom-dock>div{gap:3px}#mb-bottom-dock button span{font-size:10px}}
-
-
-/* The legacy global nav grid must not constrain the dock's inner row. */
-#mb-bottom-dock{display:block!important;grid-template-columns:none!important;align-items:stretch!important;box-sizing:border-box}
-#mb-bottom-dock>div{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row;width:100%!important;max-width:none!important;min-width:0;align-items:stretch;justify-items:stretch;box-sizing:border-box;padding:0;margin:0}
-#mb-bottom-dock>div>button{width:100%!important;max-width:none!important;min-width:0;min-height:56px;align-self:stretch;justify-self:stretch;padding:6px 2px;box-sizing:border-box}
-#mb-bottom-dock>div>button>span{display:block;width:100%;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:normal;text-align:center;line-height:1.15;font-size:clamp(9px,2.8vw,12px)}
-#mb-bottom-dock:lang(en)>div>button>span{white-space:nowrap}
-@media print{#mb-bottom-dock{display:none!important}}
-
-
-/* Keep the navigation above page content and make its full button surfaces tappable. */
-#mb-bottom-dock{z-index:2147483000;isolation:isolate;pointer-events:auto!important}
-#mb-bottom-dock>div,#mb-bottom-dock>div>button{pointer-events:auto!important;touch-action:manipulation}
-#mb-bottom-dock>div>button>svg,#mb-bottom-dock>div>button>span{pointer-events:none}
-#mb-section-sheet.mb-sheet-fallback[open]{z-index:2147483001;display:block}
