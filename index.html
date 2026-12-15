@@ -2005,9 +2005,15 @@ const search=$("v11-search");if(search){const apply=()=>{const q=filter.trim().t
 }
 drawNav=function(){
 const nav=$("nav");$("startup-warning").hidden=true;$("field-guides-entry").hidden=true;
-nav.innerHTML=top.filter(([id])=>id!=="sources").map(([id,label,path])=>`<button type="button" data-v11-nav="${id}" class="${page===id?"on":""}" ${page===id?'aria-current="page"':""}><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${esc(loc(label))}</button>`).join("");
-nav.querySelectorAll("[data-v11-nav]").forEach(b=>b.onclick=()=>{const id=b.dataset.v11Nav;if(id==="emt"){page="emt";sub="";openTool(0,0,"emt")}else openPage(id)});
+nav.dataset.balancedMenu="true";
+const entry=id=>top.find(item=>item[0]===id);
+const items=[entry("auto"),entry("electric"),["network",name("Data networks","Сети и телеком","Мережі й телеком"),entry("network")[2]],["fiber",name("Fiber optics","Оптоволокно","Оптоволокно"),"M3 5h5l4 4v6l4 4h5M3 19h5l4-4V9l4-4h5M2 3v4m0 10v4m20-18v4m0 10v4"],entry("security"),["safe",name("Site safety","Охрана труда","Охорона праці"),"M3 16h18v3H3zM5 16v-3a7 7 0 0 1 14 0v3M10 5v6m4-6v6"],entry("emt"),entry("calc"),entry("guides"),entry("work")];
+const isActive=id=>id==="fiber"?page==="network"&&sub==="fiber":id==="safe"?page==="work"&&sub==="safe":id==="network"?page==="network"&&sub!=="fiber":id==="work"?page==="work"&&sub!=="safe":page===id;
+const renderEntry=([id,label,path])=>`<button type="button" data-v11-nav="${id}" class="${isActive(id)?"on":""}" ${isActive(id)?'aria-current="page"':""}><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${esc(loc(label))}</button>`;
+nav.innerHTML=items.map(renderEntry).join("");
 const ap=document.createElement("button");ap.type="button";ap.dataset.apprenticeship="true";ap.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM6 10v6c3 3 9 3 12 0v-6M22 8v8"/></svg>'+esc(tr("Apprenticeship","Apprenticeship","Apprenticeship"));ap.onclick=()=>{location.href="apprenticeship.html?lang="+encodeURIComponent(language)};nav.append(ap);
+nav.insertAdjacentHTML("beforeend",renderEntry(entry("contact")));
+nav.querySelectorAll("[data-v11-nav]").forEach(b=>b.onclick=()=>{const id=b.dataset.v11Nav;if(id==="emt"){page="emt";sub="";openTool(0,0,"emt")}else if(id==="fiber")openPage("network","fiber");else if(id==="network")openPage("network","copper");else if(id==="safe")openPage("work","safe");else openPage(id)});
 let sn=$("v11-subnav");if(!sn){sn=document.createElement("div");sn.id="v11-subnav";nav.after(sn)}
 const d=dep[page];sn.hidden=!d;sn.innerHTML=d?d.tabs.map(([id,t])=>`<button type="button" class="${getTab(page,sub)[0]===id?"on":""}" data-v11-sub="${id}">${esc(loc(t))}</button>`).join(""):"";
 sn.querySelectorAll("[data-v11-sub]").forEach(b=>b.onclick=()=>openPage(page,b.dataset.v11Sub));
@@ -2421,4 +2427,10 @@ function clearBendPanel(index,fields,sheets,rows,valid,parse,tr,fmt,esc){
  if(!homeActive&&c===0)refresh();
 })();
 </script>
+<style id="balanced-menu-layout">
+nav#nav[data-balanced-menu="true"]{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr}
+nav#nav[data-balanced-menu="true"] button{min-width:0;min-height:58px;line-height:1.25;overflow-wrap:normal}
+@media(max-width:1000px){nav#nav[data-balanced-menu="true"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){nav#nav[data-balanced-menu="true"]{grid-template-columns:repeat(3,minmax(0,1fr))}nav#nav[data-balanced-menu="true"] button{font-size:clamp(10px,2.65vw,12px);min-height:54px;padding:6px 2px}}
+</style>
 </html>
