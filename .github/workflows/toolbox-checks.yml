@@ -33,6 +33,7 @@ jobs:
           for (const id of ['trouble','wiring','plans','tools','network','estimate','fiber-pro','meter-pro','equipment-pro','exam-pro']) assert.ok(guides.includes('id="'+id+'"'),id);
           new vm.Script(fs.readFileSync('professional-workspace.js','utf8'),{filename:'professional-workspace.js'});
           new vm.Script(fs.readFileSync('subject-library.js','utf8'),{filename:'subject-library.js'});
+          new vm.Script(fs.readFileSync('cec-academy.js','utf8'),{filename:'cec-academy.js'});
           console.log('Script syntax and ten guide anchors OK');
           NODE
       - name: Run shipped numeric regression tests
@@ -98,6 +99,29 @@ jobs:
               await p.locator('#mb-subject-library .mb-library-head h2').filter({hasText:/Data networks/i}).waitFor();
               await p.locator('[data-dock="home"]').click();
               await p.locator('.welcome-hero').waitFor();
+              await p.goto('http://localhost:8080/apprenticeship.html?lang=en');
+              await p.locator('#cec-academy').waitFor();
+              assert.equal(await p.locator('[data-cec-period]').count(),4);
+              await p.locator('[data-cec-period="3"]').click();
+              assert.equal(await p.locator('[data-cec-topic]').count(),6);
+              await p.locator('[data-cec-topic="2"]').click();
+              assert.match(await p.locator('#cec-academy .cec-panel h3').first().textContent(),/Motor circuits/);
+              await p.locator('#cec-academy .cec-options button').nth(1).click();
+              await p.locator('#cec-check').click();
+              assert.match(await p.locator('#cec-feedback').textContent(),/Correct/);
+              await p.locator('#cec-mark-studied').click();
+              await p.reload();
+              await p.locator('#cec-academy').waitFor();
+              assert.match(await p.locator('[data-cec-topic="2"]').textContent(),/✓/);
+              await p.locator('[data-cec-mode="lookup"]').click();
+              await p.locator('#cec-rule-notes').fill('Sample rule lookup');
+              await p.reload();
+              await p.locator('[data-cec-mode="lookup"]').click();
+              assert.equal(await p.locator('#cec-rule-notes').inputValue(),'Sample rule lookup');
+              await p.locator('[data-cec-mode="exam"]').click();
+              await p.locator('#cec-exam-start').click();
+              for(let i=0;i<6;i++){await p.locator('#cec-academy .cec-options button').first().click();await p.locator('#cec-exam-next').click()}
+              await p.locator('#cec-exam-score').waitFor();
               await p.goto('http://localhost:8080/professional.html?lang=ru#lab');
               assert.equal(await p.locator('#signal-out').textContent(),'5.00 V');
               await p.locator('#signal-type').selectOption('ma');
