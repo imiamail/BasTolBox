@@ -2523,12 +2523,20 @@ function install(){
  const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
  const get=p=>inputs.find(o=>o.l.startsWith(p)),n=p=>{const o=get(p);return o?parse(o.v,o.mode):0},sel=p=>Number(get(p)?.v);
  const out=document.getElementById("out");if(!out)return;
- let frame=0,lastSig="",lastTool="",progress=1,oldPicture=null;
+ let frame=0,lastSig="",lastTool="",progress=1,oldPicture=null,otherFrame=0;
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function box(title,markup,caption){const el=document.createElement("section");el.className="live-motion";el.innerHTML="<h3>"+esc(title)+"</h3>"+markup+(caption?"<p>"+esc(caption)+"</p>":"");out.prepend(el);return el}
  const fmt=(v,u)=>u===undefined?frac(v):String(+v.toFixed(2))+u;
  function bend(){
-  if(j===13)return;
+  if(j===13){
+ const list=String(get("Bends °")?.v||"").trim().split(/[;\s]+/).map(v=>parse(v)),total=list.reduce((a,b)=>a+b,0);if(!Number.isFinite(total))return;
+ const ratio=Math.max(0,Math.min(1,total/360)),color=total>360?"#a7052e":"#126c84";
+ const label=tr("Live bend allowance","Текущая сумма изгибов","Поточна сума згинів");
+ const el=box(label,'<svg viewBox="0 0 360 112" role="img" aria-label="'+esc(label)+'"><rect x="20" y="42" width="320" height="24" rx="5" fill="#dce4ea"/><rect data-lm-budget x="20" y="42" width="'+320*ratio+'" height="24" rx="5" fill="'+color+'"/><text x="180" y="28" text-anchor="middle" font-size="19" fill="'+color+'">'+esc(String(+total.toFixed(3))+"° / 360°")+'</text><text x="20" y="86" font-size="12">0°</text><text x="340" y="86" text-anchor="end" font-size="12">360°</text></svg>',tr("Angle allowance only; a physical route cannot be inferred from angles without lengths and directions.","Только сумма углов; без длин и направлений форму трассы определить нельзя.","Лише сума кутів; без довжин і напрямків форму траси визначити неможливо."));
+ const bar=el.querySelector("[data-lm-budget]"),prior=lastTool==="budget"?Number(lastSig):ratio;lastTool="budget";lastSig=String(ratio);
+ if(!reduced()&&Number.isFinite(prior)&&prior!==ratio){let start=performance.now();const tick=now=>{const t=Math.min(1,(now-start)/280);bar.setAttribute("width",320*(prior+(ratio-prior)*t));if(t<1&&el.isConnected)frame=requestAnimationFrame(tick);else frame=0};frame=requestAnimationFrame(tick);}
+ return;
+ }
   const g=geometry(j,n,sel);if(!g||!g.paths.length||g.paths.some(o=>o.p.some(q=>q.some(v=>!Number.isFinite(v)||Math.abs(v)>1e12))))return;
   const sig=JSON.stringify(g),tool="emt-"+j, changed=lastSig!==sig||lastTool!==tool;
   lastSig=sig;lastTool=tool;if(changed)progress=1;
@@ -2558,7 +2566,15 @@ function install(){
   if(c===3&&j===11){const round=sel("Duct")===0,w=n(round?"Diameter":"Width"),h=round?w:n("Height"),k=Math.min(142/w,94/h),v=n("Mean speed");art=round?'<circle cx="180" cy="65" r="'+w*k/2+'" fill="#dce4ea" stroke="#526477" stroke-width="2"/>':rect(180-w*k/2,65-h*k/2,w*k,h*k,"#dce4ea");art+=text(180,18,fmt(w)+(round?"":" × "+fmt(h)))+text(180,127,String(v)+" m/s");if(v>0)art+='<path d="M145 65H215l-10 -7m10 7l-10 7" stroke="#a7052e" stroke-width="3" fill="none"/>';caption=tr("Cross-section proportions and entered mean speed; not a flow simulation.","Пропорции сечения и заданная средняя скорость; не симуляция воздушного потока.","Пропорції перерізу та задана середня швидкість; не симуляція потоку.");}
   if(art)box(title,'<svg viewBox="0 0 360 140" role="img" aria-label="'+esc(title)+'">'+art+'</svg>',caption);
  }
- function refresh(){const wasPlaying=!!frame;stop();if(wasPlaying){lastSig="";}out.querySelector(":scope > .live-motion")?.remove();if(homeActive||c>=5||!valid){lastTool="";lastSig="";return}try{if(c===0)bend();else {lastTool="";lastSig="";extra();const svg=out.querySelector("#pic svg,.hb svg");if(svg)svg.classList.add("lm-live-existing");}}catch(e){console.error("Live motion preview",e)}}
+ function animateExisting(svg,tool){
+ if(otherFrame)cancelAnimationFrame(otherFrame);otherFrame=0;
+ const attrs=["d","points","x","y","x1","x2","y1","y2","cx","cy","r","width","height","transform"],nodes=[...svg.querySelectorAll("path,polyline,line,circle,rect,g")],snapshot=nodes.map(el=>({tag:el.tagName,attrs:Object.fromEntries(attrs.filter(a=>el.hasAttribute(a)).map(a=>[a,el.getAttribute(a)]))}));
+ const previous=oldPicture;oldPicture={tool,snapshot};if(reduced()||previous?.tool!==tool||previous.snapshot.length!==snapshot.length)return;
+ const rx=/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi, skeleton=v=>v.replace(rx,"#").replace(/[ ,]+/g," ").trim(), work=[];
+ nodes.forEach((el,i)=>{const now=snapshot[i],old=previous.snapshot[i];if(now.tag!==old.tag)return;for(const [a,b] of Object.entries(now.attrs)){const p=old.attrs[a];if(!p||p===b||skeleton(p)!==skeleton(b)||(a==="d"&&/[Aa]/.test(b)))continue;const x=(p.match(rx)||[]).map(Number),y=(b.match(rx)||[]).map(Number);if(x.length!==y.length||!x.length||[...x,...y].some(v=>!Number.isFinite(v)))continue;work.push({el,a,b,x,y});}});
+ if(!work.length)return;const begin=performance.now();const tick=now=>{if(!svg.isConnected){otherFrame=0;return}const t=Math.min(1,(now-begin)/220),e=t*t*(3-2*t);for(const w of work){let i=0;w.el.setAttribute(w.a,t===1?w.b:w.b.replace(rx,()=>String(w.x[i]+(w.y[i]-w.x[i++])*e)));}if(t<1)otherFrame=requestAnimationFrame(tick);else otherFrame=0;};tick(begin);
+ }
+ function refresh(){const wasPlaying=!!frame;stop();if(wasPlaying){lastSig="";}out.querySelector(":scope > .live-motion")?.remove();if(homeActive||c>=5||!valid){lastTool="";lastSig="";oldPicture=null;if(otherFrame)cancelAnimationFrame(otherFrame);otherFrame=0;return}try{if(c===0){oldPicture=null;bend()}else {lastTool="";lastSig="";extra();const svg=out.querySelector("#pic svg,.hb svg");if(svg){svg.classList.add("lm-live-existing");animateExisting(svg,c+"-"+j)}else oldPicture=null;}}catch(e){console.error("Live motion preview",e)}}
  const prev=render;render=function(build){prev(build);refresh()};const old=showFieldGuide;showFieldGuide=function(){old();refresh()};refresh();
 }
 install();
