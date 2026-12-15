@@ -39,9 +39,33 @@ function showSheet(){const t=words();dialog.replaceChildren();const head=el("div
  const subs=mainApp?qa("#v11-subnav:not([hidden]) [data-v11-sub]"):[];if(subs.length){dialog.append(el("h3","",t[6]));const g=el("div","mb-sheet-grid");for(const b of subs){if(b.dataset.v11Sub==="fiber"&&findNav("fiber"))continue;const item=el("button","",b.textContent.trim());item.type="button";if(b.classList.contains("on"))item.setAttribute("aria-current","page");item.onclick=()=>{close();b.click()};g.append(item)}dialog.append(g)}
  if(!dialog.open)dialog.showModal();
 }
-function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"instant"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
+/* Liquid Glass language sheet: delegates to the existing page language picker. */
+const dockLanguages={en:["🇨🇦","English","Language"],fr:["🇫🇷","Français","Langue"],es:["🇪🇸","Español","Idioma"],"zh-CN":["🇨🇳","简体中文","语言"],"zh-TW":["🇹🇼","繁體中文","語言"],pa:["🇮🇳","ਪੰਜਾਬੀ","ਭਾਸ਼ਾ"],tl:["🇵🇭","Filipino","Wika"],ar:["🇸🇦","العربية","اللغة"],hi:["🇮🇳","हिन्दी","भाषा"],ur:["🇵🇰","اردو","زبان"],ru:["🇷🇺","Русский","Язык"],uk:["🇺🇦","Українська","Мова"]};
+icons.language="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c2.6 2.8 4 6.2 4 10s-1.4 7.2-4 10c-2.6-2.8-4-6.2-4-10s1.4-7.2 4-10Z";
+const languageSheet=el("dialog");languageSheet.id="mb-language-sheet";languageSheet.setAttribute("aria-labelledby","mb-language-title");
+const languageLabel=()=> (dockLanguages[lng()]||dockLanguages.en)[2];
+function languagePicker(){return q("select#language,select#lang,select[aria-label='Guide language']")}
+function showLanguageSheet(){
+ const picker=languagePicker(),options=Array.from(picker?.options||[]),current=picker?.value||lng();
+ const head=el("div","mb-language-head"),title=el("h2","",languageLabel()),x=el("button","mb-language-close",words()[4]);title.id="mb-language-title";x.type="button";x.onclick=()=>languageSheet.close();head.append(title,x);
+ const list=el("div","mb-language-grid");
+ for(const [code,[flag,name]] of Object.entries(dockLanguages)){
+  const supported=options.some(o=>o.value===code&&!o.disabled);
+  const b=el("button","mb-language-option");b.type="button";b.lang=code;b.dir="auto";b.dataset.dockLanguage=code;
+  const f=el("span","mb-language-flag",flag);f.setAttribute("aria-hidden","true");
+  const label=el("span","mb-language-name",name),mark=el("span","mb-language-mark",current===code?"✓":supported?"":"↗");
+  mark.setAttribute("aria-hidden","true");b.append(f,label,mark);if(current===code)b.setAttribute("aria-current","true");
+  if(!supported){const note=el("small","mb-language-note",words()[1]+" ↗");label.append(note);b.setAttribute("aria-label",name+" — "+words()[1]);}
+  b.onclick=()=>{languageSheet.close();const target=languagePicker();if(target&&Array.from(target.options).some(o=>o.value===code&&!o.disabled)){if(target.value!==code){target.value=code;target.dispatchEvent(new Event("change",{bubbles:true}));}}else{location.href="index.html?lang="+encodeURIComponent(code);}};
+  list.append(b);
+ }
+ languageSheet.replaceChildren(head,list);
+ if(!languageSheet.open)languageSheet.showModal();
+}
+languageSheet.addEventListener("click",e=>{if(e.target!==languageSheet)return;const r=languageSheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)languageSheet.close()});
+function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["language",languageLabel(),showLanguageSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"instant"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
-document.body.classList.add("mb-dock-active");document.body.append(dock,dialog);renderDock();
+document.body.classList.add("mb-dock-active");document.body.append(dock,dialog,languageSheet);renderDock();
 function topicDefault(id,sub){const map={auto:{bas:0,hvac:2,installation:3,software:4,systems:5,service:5},electric:{install:2,power:0,lighting:6,reference:3},network:{copper:0,testing:5,bacnet:4},fiber:{fiber:0}};return map[id]?.[sub]??0}
 function mountLibrary(){if(!mainApp)return;const id=activeNav(),sub=activeSub(),hero=q("#home-pane .v11-hero");const old=q("#mb-subject-library",pane);if(!data[id]||pane.hidden||inLesson()||!hero){old?.remove();return}const sig=id+":"+sub+":"+lng();if(old?.dataset.sig===sig)return;old?.remove();const rows=data[id],t=words(),section=el("section");section.id="mb-subject-library";section.dataset.sig=sig;
  const head=el("div","mb-library-head"),label=el("div");label.append(el("small","",t[5]),el("h2","",tr(names[id],true)));head.append(label,svg(id,160));section.append(head);
