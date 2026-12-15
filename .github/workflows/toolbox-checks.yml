@@ -6,7 +6,13 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    env:
+      TEST_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,17 +33,32 @@ jobs:
           for (const id of ['trouble','wiring','plans','tools','network','estimate','fiber-pro','meter-pro','equipment-pro','exam-pro']) assert.ok(guides.includes('id="'+id+'"'),id);
           console.log('Script syntax and ten guide anchors OK');
           NODE
+      - name: Run shipped numeric regression tests
+        run: |
+          node qa/emt-checks.cjs
+          node qa/calculator-checks.cjs
+      - name: Check offline cache contract
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs'), assert = require('node:assert/strict');
+          const html = fs.readFileSync('index.html','utf8'), sw = fs.readFileSync('sw.js','utf8');
+          assert.equal(html.match(/const offlineBuild='([^']+)'/)[1],sw.match(/const CACHE='([^']+)'/)[1]);
+          const pages = JSON.parse(sw.match(/const PAGES=(\[[^\n]+\])/)[1].replace(/'/g,'"'));
+          for(const file of pages) assert.ok(fs.existsSync(file),file);
+          assert.ok(pages.includes('field-illustrations.js'));
+          NODE
       - name: Install browser test runner
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps "$TEST_BROWSER"
       - name: Smoke test calculations and offline pages
         run: |
           python3 -m http.server 8080 > /tmp/toolbox-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://localhost:8080/ >/dev/null && break; sleep 1; done
           node <<'NODE'
-          const {chromium} = require('playwright'), assert = require('node:assert/strict');
+          const engine = require('playwright')[process.env.TEST_BROWSER], assert = require('node:assert/strict');
           (async()=> {
-            const browser = await chromium.launch();
+            const browser = await engine.launch();
             try {
               const ctx = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
               const p = await ctx.newPage(), errors=[];
