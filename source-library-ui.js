@@ -55,3 +55,111 @@ document.addEventListener("change",schedule);window.addEventListener("hashchange
 
 /* Load deeper field training on pages using the shared reference UI. */
 (()=>{const s=document.createElement("script");s.src="field-training-depth.js?v=1";s.defer=true;document.head.append(s)})();
+
+/* Technical visual corrections: scoped to static Academy and PPE illustrations.
+   Existing calculation, lesson content and interactive geometry are untouched. */
+(()=>{
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const style=document.createElement("style");
+style.textContent=".tv-photo{margin:12px 0;display:grid;gap:5px}.tv-photo img{width:100%;max-height:220px;object-fit:contain;background:#f4f6f8;border-radius:8px}.tv-photo figcaption{font-size:11px;line-height:1.4;color:#526679}.tv-ppe img{display:block;width:90px;height:90px;object-fit:contain;margin:8px auto}.tv-academy-art{width:100%;height:auto;max-height:126px;display:block;background:#f4f8fb;border-radius:8px}.tv-ppe small{display:block;text-align:center}.tv-credits{font-size:13px;overflow-wrap:anywhere}";
+document.head.append(style);
+const drawings={
+"emt":'<path d="M-25-8H19V8H-25" fill="#d0d9df"/><ellipse cx="19" rx="5" ry="8" fill="#fff"/><path d="M-25-4H15" stroke="#fff"/>',
+"coupling":'<rect x="-25" y="-9" width="50" height="18" rx="3" fill="#c6d1d8"/><path d="M0-9V9M-14-9v-7h6v7M8-9v-7h6v7M-16-16h10M6-16h10"/>',
+"strap":'<path d="M-25 12H-14Q-14-15 0-15T14 12H25" stroke-width="5"/><circle cx="-22" cy="12" r="2" fill="#fff"/><circle cx="22" cy="12" r="2" fill="#fff"/>',
+"box":'<path d="M-21-12H12L22-5V15H-12L-21 8Z" fill="#d2dce2"/><path d="M-12-5H22M-12-5V15"/><circle cx="4" cy="5" r="6" fill="#fff"/><circle cx="-17" cy="0" r="3"/>',
+"cover":'<path d="M-23-12H20L25 8-20 13Z" fill="#d9e1e7"/><circle cx="-16" cy="-5" r="2"/><circle cx="16" cy="4" r="2"/>',
+"offset":'<path d="M-25 13H-10L10-13H25" stroke-width="6"/><path d="M-10 13H10M10-13V13" stroke="#9b2847" stroke-width="1" stroke-dasharray="2 2"/>',
+"datum":'<path d="M-25 9H25M-17-15V17M-22-10l5-5 5 5" stroke="#9b2847"/><path d="M-25 5H25" stroke-width="5"/>',
+"mark 1":'<path d="M-25 4H25" stroke-width="7"/><path d="M-12-10V16" stroke="#9b2847" stroke-width="3"/>',
+"mark 2":'<path d="M-25 4H25" stroke-width="7"/><path d="M12-10V16" stroke="#9b2847" stroke-width="3"/>',
+"flexible raceway":'<path d="M-25 10Q-15-16 0-7T25 10" stroke-width="12" stroke="#c6d1d8"/><path d="M-22 0l9 7m-3-15 8 9m1-12 5 10m3-9 1 10m7-7-2 9m9-3-5 8m11-1-8 6"/>',
+"cable jacket":'<path d="M-25-10H4V10H-25" stroke-width="3" fill="#445767"/><path d="M4-5L23-12M4 0H25M4 5L23 12" stroke="#b5763e" stroke-width="3"/>',
+"armour":'<path d="M-24-9H18V9H-24" fill="#c6d1d8"/><path d="M-20-9l-4 18m12-18-4 18m12-18-4 18m12-18-4 18m12-18-4 18m12-18-4 18"/>',
+"connector":'<path d="M-23-9H-7L-3-14H10L15-8H24V8H15L10 14H-3L-7 9H-23Z" fill="#d2dce2"/><path d="M15-7l-3 14m8-14-3 14m7-14-3 14M-13-9v-6h6v6"/>',
+"reel":'<circle r="17" fill="#d5dfe6"/><circle r="10" stroke-width="4"/><circle r="3" fill="#fff"/><path d="M13 11Q23 15 25 2"/>',
+"guide roller":'<path d="M-24 14V-12M24 14V-12M-24 14H24"/><circle cy="3" r="13" fill="#c5d4df"/><circle cy="3" r="3"/><path d="M-26-13H26" stroke="#9b2847" stroke-width="3"/>',
+"bell mouth":'<path d="M-25-15Q-6-15 2-7H24V7H2Q-6 15-25 15Z" fill="#c6d1d8"/><path d="M-25-11Q-5-11 1-3H24M-25 11Q-5 11 1 3H24" stroke="#fff"/>',
+"pull point":'<path d="M-25 0H-15M15 0H25"/><rect x="-15" y="-14" width="30" height="28" rx="2" fill="#d2dce2"/><path d="M-9 0H9M4-5l5 5-5 5" stroke="#9b2847"/>',
+"splice space":'<path d="M-25-10Q-8-10 0 0T25 10M-25 10Q-8 10 0 0T25-10" stroke="#247698" stroke-width="3"/><rect x="-5" y="-6" width="10" height="12" rx="2" fill="#d9b36d"/>',
+"bond path":'<path d="M-24-10H-13V9H13V-10H24" stroke="#24805b" stroke-width="4"/><circle cx="-24" cy="-10" r="3" fill="#fff"/><circle cx="24" cy="-10" r="3" fill="#fff"/>',
+"system ground":'<path d="M0-18V2M-16 2H16M-10 8H10M-5 14H5" stroke-width="2.7"/>',
+"rated wall":'<path d="M-12-18H12V18H-12Z" fill="#d0d9df"/><path d="M-12-8H12M-12 5H12M0-18V-8M0 5V18"/>',
+"sleeve":'<path d="M-24-9H18V9H-24Z" fill="#c6d1d8"/><ellipse cx="18" rx="6" ry="9" fill="#fff"/><path d="M-20-18V18M-14-18V18" stroke="#9b2847"/>',
+"listed system":'<path d="M-13-18H13V18H-13Z" fill="#d2dce2"/><path d="M-24-4H24V4H-24" stroke="#c17c4c" stroke-width="6"/><path d="M-14-8H14V8H-14Z" stroke="#9b2847" stroke-width="3"/>',
+"plan":'<path d="M-23-17H23V17H-23Z M-23-3H3V17M3-17V-3H23M-13-3V8H3" fill="#fff"/>',
+"circuit id":'<path d="M-23-11H17L25 0 17 11H-23Z" fill="#dce8ef"/><text x="-1" y="4" text-anchor="middle" fill="#24364a" stroke="none" font-size="10">C-12</text>',
+"panel schedule":'<rect x="-20" y="-17" width="40" height="34" fill="#fff"/><path d="M-20-8H20M-20 0H20M-20 8H20M-8-8V17M8-8V17"/>',
+"source v":'<circle r="13"/><path d="M-25 0H-13M13 0H25M-7-4H-1M-4-7V-1M2 4H8"/>',
+"current i":'<path d="M-24 0H24M12-6l12 6-12 6" stroke-width="2.5"/>',
+"resistor r":'<path d="M-25 0H-18l4-8 7 16 7-16 7 16 7-16 4 8H25"/>',
+"return":'<path d="M-25-12H16V12H-25M-19 7l-6 5 6 5"/>',
+"ac waveform":'<path d="M-25 0H25M-25 0Q-19-18-12 0T0 0T12 0T24 0" stroke="#126c84"/>',
+"frequency":'<path d="M-25 0Q-19-14-12 0T0 0T12 0T24 0M-24 15H0M-24 12v6M0 12v6"/>',
+"magnetic core":'<path d="M-20-15H20V15H-20Z M-10-7H10V7H-10Z" fill="#c6d1d8" fill-rule="evenodd"/>',
+"primary":'<path d="M-25 0H-16q0-14 8-14t8 14q0-14 8-14t8 14H25M-16 9H16M-16 13H16"/>',
+"secondary":'<path d="M-25 0H-16q0 14 8 14t8-14q0 14 8 14t8-14H25M-16-9H16M-16-13H16"/>',
+"contactor":'<path d="M-25-12H-10L6-20M12-12H25M-25 0H-10L6-8M12 0H25M-25 12H-10L6 4M12 12H25M0-10V12" stroke-dasharray="0"/>',
+"overload":'<path d="M-25-8H-12Q-2-8-2 0T8 8H25M-12 8Q-2 8-2 0T8-8" stroke="#9b2847"/>',
+"motor":'<circle r="15"/><path d="M-25 0H-15M15 0H25"/><text y="5" text-anchor="middle" font-size="14" stroke="none" fill="#24364a">M</text>',
+"luminaire":'<path d="M-23-8H23L17 6H-17Z" fill="#f4d58d"/><path d="M-17 11l-5 5M0 11v7M17 11l5 5"/>',
+"driver":'<rect x="-23" y="-12" width="46" height="24" rx="2" fill="#d2dce2"/><path d="M-28-6H-23M-28 6H-23M23-6H28M23 6H28"/><text y="4" text-anchor="middle" font-size="9" fill="#24364a" stroke="none">AC/DC</text>',
+"led output":'<path d="M-25 0H-10L7 0-10-10V10L7 0M7-10V10M7 0H25M0-10l9-9m0 6v-6h-6M9-7l9-9"/>',
+"occupancy":'<circle cy="-10" r="5" fill="#c6d1d8"/><path d="M0-5V7M-10 0L0-3 10 0M0 7l-8 11M0 7l8 11M-15-10q-9 10 0 20M15-10q9 10 0 20"/>',
+"daylight":'<circle r="8" fill="#f4d58d"/><path d="M0-18V-12M0 12V18M-18 0H-12M12 0H18M-13-13l5 5M13 13l-5-5M13-13l-5 5M-13 13l5-5"/>',
+"exit sign":'<rect x="-25" y="-12" width="50" height="24" rx="2" fill="#26764b"/><text y="4" text-anchor="middle" font-size="12" fill="#fff" stroke="none">EXIT</text>',
+"protection":'<path d="M-25 0H-14M14 0H25"/><rect x="-14" y="-7" width="28" height="14" fill="#fff"/><path d="M-14 0H14"/>',
+"conductor area":'<circle r="16" fill="#b97842"/><path d="M-16 0H16M-16-4v8M16-4v8" stroke="#fff"/>',
+"raceway fill":'<circle r="19" fill="#d2dce2"/><circle r="15" fill="#fff"/><circle cx="-6" cy="-5" r="5" fill="#9b2847"/><circle cx="6" cy="-5" r="5" fill="#126c84"/><circle cy="7" r="5" fill="#516879"/>',
+"box volume":'<path d="M-20-10L0-17 20-10V10L0 17-20 10Z M-20-10L0-3 20-10M0-3V17" fill="#dce8ef"/>',
+"leads":'<path d="M-20 15Q-26-4-8-6L-8-17M20 15Q26-4 8-6L8-17" stroke-width="3"/><path d="M-8-6V-17" stroke="#9b2847" stroke-width="5"/>',
+"isolate":'<rect x="-12" y="-1" width="24" height="17" rx="2" fill="#9b2847"/><path d="M-8-1V-9a8 8 0 0 1 16 0V-1"/><circle cy="6" r="2" fill="#fff"/>',
+"verify":'<circle cx="-5" cy="-3" r="12"/><path d="M4 6L20 18M-11-3l4 4 8-9" stroke="#26764b" stroke-width="3"/>',
+"meter":'<rect x="-13" y="-18" width="26" height="36" rx="3" fill="#d6e0e6"/><rect x="-9" y="-13" width="18" height="9" fill="#fff"/><circle cy="5" r="6"/><path d="M0 5l4-4M-5 13v4M5 13v4"/>',
+"network":'<rect x="-24" y="-10" width="48" height="20" rx="3" fill="#d6e0e6"/>'+Array.from({length:6},(_,i)=>'<rect x="'+(-20+i*7)+'" y="-2" width="5" height="5" fill="#fff"/>').join(""),
+"fiber":'<path d="M-25-6H-7M7-6H25M-25 6H-7M7 6H25" stroke="#2876a1" stroke-width="4"/><rect x="-7" y="-12" width="14" height="24" rx="2" fill="#e0d2a0"/><path d="M-4 0H4" stroke="#9b2847"/>',
+"tools":'<path d="M-20-15L-4 1M-11-17L0-7 8-15 15-8 6 1 20 15 15 20-2 3-13 12-20 5-11-4" fill="#d4dfe6"/>',
+"exam":'<rect x="-17" y="-18" width="34" height="36" rx="2" fill="#fff"/><path d="M-10-8l3 3 5-6M3-7H11M-10 2l3 3 5-6M3 3H11M-10 12H11" stroke="#26764b"/>',
+"estimate":'<rect x="-16" y="-18" width="32" height="36" rx="3" fill="#d6e0e6"/><rect x="-11" y="-13" width="22" height="8" fill="#fff"/><path d="M-10 1H10M-10 7H10M-10 13H10M-4-1V15M4-1V15"/>',
+"actuator":'<path d="M-25 12H25M-10 6L10 18M0 12V-3"/><rect x="-14" y="-18" width="28" height="15" rx="3" fill="#efc27b"/><circle cx="6" cy="-10" r="4"/>',
+"wiring":'<path d="M-25-12H-10V0H10V12H25M-25 12H-10V5M10-5V-12H25" stroke="#126c84"/><circle cx="-10" cy="0" r="2" fill="#126c84"/><circle cx="10" cy="0" r="2" fill="#126c84"/>'
+};
+const alias={"raceway":"emt","fixed box":"box","metal box":"box","junction box":"box","enclosure":"box","listed fitting":"connector","meter rating":"meter","drawing":"plan","as-built":"plan","material":"tools","installation":"offset","inspection":"verify","source":"source v","supply":"source v","normal power":"source v","ac input":"ac waveform","lighting":"luminaire","branch a":"resistor r","branch b":"resistor r","load":"resistor r","control":"wiring","logic":"wiring","safe checks":"verify","test record":"exam","record":"exam","identify energy":"ac waveform","authorized work":"exam"};
+const get=s=>drawings[s.toLowerCase()]||drawings[alias[s.toLowerCase()]];
+function electric(){for(const svg of document.querySelectorAll(".elacademy figure > svg:not([data-tv])")){
+ const groups=Array.from(svg.querySelectorAll(":scope > g[transform]"));
+ const labels=(svg.getAttribute("aria-label")||"").split(", ").map(s=>s.trim());
+ if(groups.length!==4||labels.length!==4)continue;
+ groups.forEach((g,i)=>{const d=get(labels[i]);if(d)g.innerHTML='<g fill="none" stroke="#24364a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+d+'</g>';});
+ svg.setAttribute("data-tv","1");
+}}
+const cardKeys={"trouble":"verify","wiring":"wiring","equipment-pro":"actuator","plans":"plan","meter-pro":"meter","estimate":"estimate","network":"network","fiber-pro":"fiber","exam-pro":"exam","tools":"tools"};
+function cards(){for(const a of document.querySelectorAll('a.v11-lesson-card[href^="field-guides.html#"]:not([data-tv])')){
+ const key=cardKeys[a.getAttribute("href").split("#")[1]],old=a.querySelector("svg");if(!key||!old)continue;
+ const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 160 80");svg.setAttribute("class","tv-academy-art");svg.setAttribute("role","img");svg.setAttribute("aria-label",a.querySelector("b")?.textContent||key);
+ svg.innerHTML='<g transform="translate(80 40) scale(1.65)" fill="none" stroke="#24364a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+drawings[key]+'</g>';old.replaceWith(svg);a.dataset.tv="1";
+}}
+const commons="https://commons.wikimedia.org/wiki/";
+const photos=[
+ ["Raceways & supports","EMT tubing ends (Торцы EMT)","https://upload.wikimedia.org/wikipedia/commons/9/99/EMT_tubing_conduit_after_deburring_J._Morris_CC_BY-SA-3.0.jpg","EMT_tubing_conduit_after_deburring_J._Morris_CC_BY-SA-3.0.jpg","Jeremy Morris · CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"],
+ ["Boxes, junctions & enclosures","Installed conduit and enclosures (Трубы и корпуса на объекте)","https://upload.wikimedia.org/wikipedia/commons/e/e7/Conduit_junction_boxes.jpg","Conduit_junction_boxes.jpg","Achim Hering · CC BY 3.0","https://creativecommons.org/licenses/by/3.0/"]
+];
+function photoCards(){for(const d of document.querySelectorAll(".elacademy details:not([data-tv-photo])")){
+ const name=d.querySelector("summary")?.textContent||"",p=photos.find(x=>name.includes(x[0]));if(!p)continue;
+ d.dataset.tvPhoto="1";const f=document.createElement("figure");f.className="tv-photo";const img=document.createElement("img");img.alt=p[1];img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.src=p[2];img.onerror=()=>f.remove();
+ const caption=document.createElement("figcaption");caption.textContent=p[1]+" · "+p[4]+" · Wikimedia Commons";f.append(img,caption);d.querySelector("figure")?.after(f);
+}}
+const signs=[["M014","Head protection"],["M004","Eye protection"],["M009","Protective gloves"],null,null,["M003","Hearing protection"]];
+function ppe(){for(const [i,d] of Array.from(document.querySelectorAll("#safety-pane .ppe-item")).entries()){
+ const a=signs[i],old=d.querySelector(".v11-ppe");if(!a||!old||old.dataset.tv)continue;old.dataset.tv="1";
+ const box=document.createElement("div");box.className="tv-ppe";const img=document.createElement("img");img.alt=a[1];img.loading="lazy";img.referrerPolicy="no-referrer";img.src=commons+"Special:FilePath/ISO_7010_"+a[0]+".svg";const label=document.createElement("small");label.textContent="ISO 7010 "+a[0]+" · "+a[1];box.append(img,label);img.onload=()=>{if(old.isConnected)old.replaceWith(box)};img.onerror=()=>{};
+}}
+function credits(){if(!document.querySelector('#nav [data-v11-nav="contact"].on'))return;const h=document.querySelector(".central-library-link");if(!h||h.querySelector(".tv-credits"))return;
+ const box=document.createElement("div");box.className="tv-credits";const title=document.createElement("p");title.textContent="Technical visual credits / Источники изображений";box.append(title);
+ for(const p of photos){const row=document.createElement("p"),a=document.createElement("a");a.href=commons+"File:"+p[3];a.textContent=p[4]+" — "+p[0];const l=document.createElement("a");l.href=p[5];l.textContent=" License";row.append(a,l);box.append(row)}
+ for(const a of signs.filter(Boolean)){const p=document.createElement("p"),l=document.createElement("a");l.href=commons+"File:ISO_7010_"+a[0]+".svg";l.textContent="ISO 7010 "+a[0]+" — "+a[1]+" (Wikimedia Commons)";p.append(l);box.append(p)}h.append(box);
+}
+let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{electric();cards();photoCards();ppe();credits()}catch(e){console.warn("Technical visual corrections",e)}})}
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});document.addEventListener("change",schedule);schedule();
+})();
