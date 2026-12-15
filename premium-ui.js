@@ -60,3 +60,11 @@ new MutationObserver(schedule).observe(pane,{childList:true,subtree:true});
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 refresh();
 })();
+
+/* Professional workspace: additive entry, no modification of calculator handlers. */
+(()=>{
+const pane=document.getElementById("home-pane");if(!pane)return;
+const labels={en:"Professional workspace",ru:"Профессиональная рабочая зона",uk:"Професійний робочий простір",fr:"Espace professionnel",es:"Espacio profesional",ar:"مساحة العمل المهنية",hi:"पेशेवर कार्यक्षेत्र",pa:"ਪੇਸ਼ੇਵਰ ਵਰਕਸਪੇਸ",ur:"پیشہ ورانہ ورک اسپیس",tl:"Propesyonal na workspace","zh-CN":"专业工作区","zh-TW":"專業工作區"};
+function mount(){const hero=pane.querySelector(".welcome-hero");if(!hero)return;const lang=document.documentElement.lang||"en";let a=pane.querySelector("#mb-pro-entry");if(!a){a=document.createElement("a");a.id="mb-pro-entry";a.style.cssText="display:block;margin:0 0 18px;padding:18px 20px;border-radius:14px;background:#233747;color:white;text-decoration:none;font-weight:750;border-inline-start:4px solid #b54564";hero.after(a)}const title=(labels[lang]||labels.en)+" · Professional Edition ›";if(a.textContent!==title)a.textContent=title;const href="professional.html?lang="+encodeURIComponent(lang);if(a.getAttribute("href")!==href)a.setAttribute("href",href)}
+let pending=false;const schedule=()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;mount()})};new MutationObserver(schedule).observe(pane,{childList:true,subtree:true});new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});mount();
+})();
