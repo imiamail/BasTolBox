@@ -153,13 +153,13 @@ function photoCards(){for(const d of document.querySelectorAll(".elacademy detai
 const signs=[["M014","Head protection"],["M004","Eye protection"],["M009","Protective gloves"],null,null,["M003","Hearing protection"]];
 function ppe(){for(const [i,d] of Array.from(document.querySelectorAll("#safety-pane .ppe-item")).entries()){
  const a=signs[i],old=d.querySelector(".v11-ppe");if(!a||!old||old.dataset.tv)continue;old.dataset.tv="1";
- const box=document.createElement("div");box.className="tv-ppe";const img=document.createElement("img");img.alt=a[1];img.loading="lazy";img.referrerPolicy="no-referrer";img.src=commons+"Special:FilePath/ISO_7010_"+a[0]+".svg";const label=document.createElement("small");label.textContent="ISO 7010 "+a[0]+" · "+a[1];box.append(img,label);img.onload=()=>{if(old.isConnected)old.replaceWith(box)};img.onerror=()=>{};
+ const box=document.createElement("div");box.className="tv-ppe";const img=document.createElement("img");img.alt=a[1];img.loading="eager";img.referrerPolicy="no-referrer";img.src=commons+"Special:FilePath/ISO_7010_"+a[0]+".svg";const label=document.createElement("small");label.textContent="ISO 7010 "+a[0]+" · "+a[1];box.append(img,label);img.onload=()=>{if(old.isConnected)old.replaceWith(box)};img.onerror=()=>{};
 }}
 function credits(){if(!document.querySelector('#nav [data-v11-nav="contact"].on'))return;const h=document.querySelector(".central-library-link");if(!h||h.querySelector(".tv-credits"))return;
  const box=document.createElement("div");box.className="tv-credits";const title=document.createElement("p");title.textContent="Technical visual credits / Источники изображений";box.append(title);
  for(const p of photos){const row=document.createElement("p"),a=document.createElement("a");a.href=commons+"File:"+p[3];a.textContent=p[4]+" — "+p[0];const l=document.createElement("a");l.href=p[5];l.textContent=" License";row.append(a,l);box.append(row)}
  for(const a of signs.filter(Boolean)){const p=document.createElement("p"),l=document.createElement("a");l.href=commons+"File:ISO_7010_"+a[0]+".svg";l.textContent="ISO 7010 "+a[0]+" — "+a[1]+" (Wikimedia Commons)";p.append(l);box.append(p)}h.append(box);
 }
-let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{electric();cards();photoCards();ppe();credits()}catch(e){console.warn("Technical visual corrections",e)}})}
+let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{electric();cards();photoCards();ppe()}catch(e){console.warn("Technical visual corrections",e)}})}
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});document.addEventListener("change",schedule);schedule();
 })();
