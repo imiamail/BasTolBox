@@ -1,0 +1,63 @@
+name: Toolbox smoke checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate scripts and internal guide anchors
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html'];
+          for (const p of pages) {
+            const text = fs.readFileSync(p,'utf8');
+            for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
+          }
+          new vm.Script(fs.readFileSync('sw.js','utf8'),{filename:'sw.js'});
+          const guides = fs.readFileSync('field-guides.html','utf8');
+          for (const id of ['trouble','wiring','plans','tools','network','estimate','fiber-pro','meter-pro','equipment-pro','exam-pro']) assert.ok(guides.includes('id="'+id+'"'),id);
+          console.log('Script syntax and ten guide anchors OK');
+          NODE
+      - name: Install browser test runner
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Smoke test calculations and offline pages
+        run: |
+          python3 -m http.server 8080 > /tmp/toolbox-server.log 2>&1 &
+          node <<'NODE'
+          const {chromium} = require('playwright'), assert = require('node:assert/strict');
+          (async()=> {
+            const browser = await chromium.launch();
+            try {
+              const ctx = await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
+              const p = await ctx.newPage(), errors=[];
+              p.on('pageerror',e=>errors.push(e.message));
+              await p.goto('http://localhost:8080/index.html?tool=0:1');
+              await p.waitForFunction(()=>typeof selectCat==='function' && typeof names!=='undefined');
+              assert.equal(await p.evaluate(()=>c+':'+j),'0:1');
+              const checked=await p.evaluate(()=>{let n=0;for(let k=0;k<names.length;k++)for(let i=0;i<names[k].length;i++){selectCat(k,i);if(!document.getElementById('titleTool').textContent.trim())throw Error('Empty title '+k+':'+i);n++}return n});
+              assert.ok(checked>=67);
+              await p.goto('http://localhost:8080/field-guides.html#fiber-pro');
+              assert.equal(await p.locator('#fp-out').textContent(),'1.320 dB');
+              await p.locator('#mp-check').click();
+              assert.match(await p.locator('#mp-out').textContent(),/Correct/);
+              await p.locator('#ep-grade').click();
+              assert.match(await p.locator('#ep-score').textContent(),/0 \/ 12/);
+              await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
+              await ctx.setOffline(true);
+              await p.goto('http://localhost:8080/index.html?tool=0:1');
+              assert.equal(await p.evaluate(()=>c+':'+j),'0:1');
+              assert.deepEqual(errors,[]);
+              console.log('Tools rendered:',checked,'; offline route and academy smoke tests passed');
+            } finally { await browser.close() }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
