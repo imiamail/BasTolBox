@@ -52,3 +52,6 @@ function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pe
 new MutationObserver(records=>{if(records.some(m=>!m.target.closest?.(".central-library-link")))schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","href"]});
 document.addEventListener("change",schedule);window.addEventListener("hashchange",schedule);refresh();
 })();
+
+/* Load deeper field training on pages using the shared reference UI. */
+(()=>{const s=document.createElement("script");s.src="field-training-depth.js?v=1";s.defer=true;document.head.append(s)})();

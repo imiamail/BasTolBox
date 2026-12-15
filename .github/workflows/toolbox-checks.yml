@@ -22,6 +22,7 @@ jobs:
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
           }
           new vm.Script(fs.readFileSync('sw.js','utf8'),{filename:'sw.js'});
+          new vm.Script(fs.readFileSync('field-training-depth.js','utf8'),{filename:'field-training-depth.js'});
           const guides = fs.readFileSync('field-guides.html','utf8');
           for (const id of ['trouble','wiring','plans','tools','network','estimate','fiber-pro','meter-pro','equipment-pro','exam-pro']) assert.ok(guides.includes('id="'+id+'"'),id);
           console.log('Script syntax and ten guide anchors OK');
@@ -44,10 +45,13 @@ jobs:
               await p.goto('http://localhost:8080/index.html?tool=0:1');
               await p.waitForFunction(()=>typeof selectCat==='function' && typeof names!=='undefined');
               assert.equal(await p.evaluate(()=>c+':'+j),'0:1');
+              await p.locator('#field-guide > .field-depth').waitFor();
+              assert.match(await p.locator('#field-guide > .field-depth').textContent(),/Offset/);
               const checked=await p.evaluate(()=>{let n=0;for(let k=0;k<names.length;k++)for(let i=0;i<names[k].length;i++){selectCat(k,i);if(!document.getElementById('titleTool').textContent.trim())throw Error('Empty title '+k+':'+i);n++}return n});
               assert.ok(checked>=67);
               await p.goto('http://localhost:8080/field-guides.html#fiber-pro');
               assert.equal(await p.locator('#fp-out').textContent(),'1.320 dB');
+              await p.locator('#fiber-pro > .field-depth').waitFor();
               await p.locator('#mp-check').click();
               assert.match(await p.locator('#mp-out').textContent(),/Correct/);
               await p.locator('#ep-grade').click();
