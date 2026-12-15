@@ -2484,4 +2484,84 @@ nav#nav[data-balanced-menu="true"] button{min-width:0;min-height:58px;line-heigh
 })();
 </script>
 <style>.fg-integrated [hidden]{display:none!important}</style>
+
+<script>
+(function(){
+function geometry(i,n,sel){
+ const rad=a=>a*Math.PI/180, a=rad([10,22.5,30,45,60][sel("Bend angle")]||30), H=n("Stub height"), h=n("Offset height"), D=n("To far bend"), R=n("Centre radius"), A=rad(n("Sweep °")), count=n("Pipes"), hit=n("Hits"), lead=n("Lead");
+ const path=(p)=>({p});
+ const polar=(l,a)=>[l*Math.cos(a),l*Math.sin(a)];
+ const arc=(r,a,k=40)=>Array.from({length:k+1},(_,j)=>[r*Math.sin(a*j/k),r*(1-Math.cos(a*j/k))]);
+ const out=(paths,notes="",dims=[])=>({paths:paths.map(path),notes,dims});
+ if(i===0||i===3){const W=i===3?n("Outside span"):Math.max(H,12), tail=i===3?H:0;
+  return out([i===3?[[0,H],[0,0],[W,0],[W,tail]]:[[0,H],[0,0],[W,0]]],i===3?"u":"stub",[["H",H],...(i===3?[["W",W]]:[])]);
+ }
+ if([1,2,5,6,9].includes(i)){
+  const s=i===6?n("Side shift"):0, y=Math.hypot(h,s), run=y/Math.tan(a), x=D-run;
+  if(x<0)return null;
+  const tail=Math.max(y,run*.35,2), w=i===5?n("Top mark spacing"):0;
+  const p=i===5?[[0,0],[x,0],[D,y],[D+w,y],[D+w+run,0],[D+w+run+tail,0]]:[[0,0],[x,0],[D,y],[D+tail,y]];
+  const ps=[p];
+  if(i===9){const C=n("Center spacing"), shift=C*Math.tan(a/2);ps.push(p.map(([x,y])=>[x-shift,y+C]));}
+  return out(ps,i===5?"flat":i===6?"roll":"tail",[["H",h],["D",D],["θ",a*180/Math.PI,"°"],...(i===6?[["S",s],["Hₜ",y]]:i===9?[["C",n("Center spacing")]]:i===5?[["M2–M3",w]]:[])]);
+ }
+ if(i===4){const h=n("Rise"),D=n("To obstacle centre"),a=rad(sel("Centre angle")===1?30:22.5),run=h/Math.tan(a);if(D<run)return null;
+ return out([[[0,0],[D-run,0],[D,h],[D+run,0],[D+run+Math.max(h,run*.35,2),0]]],"tail",[["H",h],["D",D],["θ",a*180/Math.PI,"°"]]);}
+ if(i===7||i===8){const h=n("Kick rise"),d=n("End to arc start"),a=rad(n("Kick °")),L=(h-R*(1-Math.cos(a)))/Math.sin(a);if(L<0||R<=0)return null;
+ const curve=arc(R,a).map(([x,y])=>[x+d,y]);const e=curve.at(-1),q=polar(L,a);const result=out([[[0,0],...curve,[e[0]+q[0],e[1]+q[1]]]],i===8?"kick90":"kick",[["H",h],["D",d],["R",R],["θ",a*180/Math.PI,"°"]]);return result;}
+ if(i>=10&&i<=12){const N=i===10?Math.min(24,count):1, C=i===10?n("Centre spacing"):0, K=i===11?hit:40, L=i===11?lead:0;return out(Array.from({length:N},(_,j)=>{const r=R+j*C,p=arc(r,A,K).map(([x,y])=>[x+L,y+j*C]);return L>0?[[0,j*C],...p]:p}),i===11?"seg":"arc",[["R",R],["θ",A*180/Math.PI,"°"],...(i===10?[["C",C],["N",N,""]]:i===11?[["N",K,""],["Lead",L]]:[])]);}
+ return null;
+}
+function morph(p,t){
+ const start=p[0],angles=[],lengths=[];
+ for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],l=Math.hypot(dx,dy);if(l<1e-10)continue;let a=Math.atan2(dy,dx);if(angles.length){const prev=angles.at(-1);while(a-prev>Math.PI)a-=2*Math.PI;while(a-prev< -Math.PI)a+=2*Math.PI;}angles.push(a);lengths.push(l);}
+ let x=start[0],y=start[1];const result=[[x,y]];for(let i=0;i<lengths.length;i++){const a=angles[0]+(angles[i]-angles[0])*t;x+=lengths[i]*Math.cos(a);y+=lengths[i]*Math.sin(a);result.push([x,y]);}return result;
+}
+function install(){
+ const tr=(en,ru,uk)=>localizedTerm(en,ru,uk),esc=htmlText;
+ const css=document.createElement("style");css.textContent=".live-motion{display:block;background:#fff;border:1px solid #d9e1e6;border-radius:14px;padding:14px;margin:0 0 14px;color:#263745;min-width:0}.live-motion h3{margin:0 0 8px}.live-motion svg{display:block;width:100%;height:auto;max-height:370px;background:#f7fafc;border:1px solid #dce4ea;border-radius:9px}.live-motion .lm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.live-motion .lm-actions button{padding:8px 12px;min-height:44px}.live-motion input[type=range]{flex:1;min-width:110px;width:auto;accent-color:#a7052e;margin:0;padding:0;touch-action:pan-y}.live-motion .lm-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:10px 0}.live-motion .lm-key i{display:inline-block;background:none;border-radius:0;padding:0;width:25px;height:0;border-top:3px dashed #82909c;vertical-align:middle;margin-right:5px}.live-motion .lm-key i.now{border-top:4px solid #a7052e}.live-motion .lm-dims{display:flex;flex-wrap:wrap;gap:8px;font:600 13px ui-monospace,monospace;margin-top:8px}.live-motion .lm-dims span{background:#eef2f5;border-radius:5px;padding:5px 7px}.live-motion p{margin:8px 0;font-size:12px;color:#526477}.lm-live-existing{animation:lm-appear .22s ease-out}@keyframes lm-appear{from{opacity:.7}to{opacity:1}}@media(prefers-reduced-motion:reduce){.lm-live-existing{animation:none}}";document.head.append(css);
+ const ns="http://www.w3.org/2000/svg", reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const get=p=>inputs.find(o=>o.l.startsWith(p)),n=p=>{const o=get(p);return o?parse(o.v,o.mode):0},sel=p=>Number(get(p)?.v);
+ const out=document.getElementById("out");if(!out)return;
+ let frame=0,lastSig="",lastTool="",progress=1,oldPicture=null;
+ function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
+ function box(title,markup,caption){const el=document.createElement("section");el.className="live-motion";el.innerHTML="<h3>"+esc(title)+"</h3>"+markup+(caption?"<p>"+esc(caption)+"</p>":"");out.prepend(el);return el}
+ const fmt=(v,u)=>u===undefined?frac(v):String(+v.toFixed(2))+u;
+ function bend(){
+  if(j===13)return;
+  const g=geometry(j,n,sel);if(!g||!g.paths.length||g.paths.some(o=>o.p.some(q=>q.some(v=>!Number.isFinite(v)||Math.abs(v)>1e12))))return;
+  const sig=JSON.stringify(g),tool="emt-"+j, changed=lastSig!==sig||lastTool!==tool;
+  lastSig=sig;lastTool=tool;if(changed)progress=1;
+  const all=g.paths.flatMap(o=>Array.from({length:33},(_,i)=>morph(o.p,i/32)).flat());
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(320/Math.max(x1-x0,.001),208/Math.max(y1-y0,.001)),X=x=>180+(x-(x1+x0)/2)*k,Y=y=>128-(y-(y1+y0)/2)*k;
+  const pts=p=>p.map(q=>X(q[0]).toFixed(2)+","+Y(q[1]).toFixed(2)).join(" ");
+  const ghost=g.paths.map(o=>'<polyline points="'+pts(o.p)+'" fill="none" stroke="#8795a1" stroke-width="9" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/>').join("");
+  const live=g.paths.map(o=>'<polyline data-lm-pipe points="'+pts(morph(o.p,progress))+'" fill="none" stroke="#a7052e" stroke-width="'+(g.paths.length>8?2.4:5)+'" stroke-linejoin="round" stroke-linecap="round"/>').join("");
+  const dims=g.dims.map(([l,v,u])=>"<span>"+esc(l+" = "+fmt(v,u))+"</span>").join("");
+  const caption=tr("Idealized centreline animation, not a bender operating sequence or full-size template. Unspecified straight ends are illustrative. Actual shoe radius and springback must be verified.","Условная анимация по оси трубы, не порядок работы трубогибом и не шаблон 1:1. Незаданные концы условны. Проверь радиус башмака и пружинение.","Умовна анімація по осі труби, не порядок роботи трубогибом і не шаблон 1:1. Незадані кінці умовні. Перевір радіус башмака та пружинення.");
+  const extra={u:tr("Second leg length is illustrative; outside dimensions are nominal.","Длина второго плеча условна; наружные размеры номинальны.","Довжина другого плеча умовна; зовнішні розміри номінальні."),stub:tr("Outside stub height is nominal; the exact shoe radius is not specified.","Наружная высота номинальна; точный радиус башмака не задан.","Зовнішня висота номінальна; точний радіус не задано."),flat:tr("M2–M3 is marking distance, not verified finished flat length.","M2–M3 — расстояние между метками, не подтверждённая длина готовой полки.","M2–M3 — відстань між мітками, не підтверджена довжина готової полиці."),roll:tr("Shown in the diagonal bend plane; see end view below for roll.","Вид в диагональной плоскости; поворот показан ниже.","Вид у діагональній площині; поворот показано нижче."),kick90:tr("Kick shown independently; initial 90° is shown separately below because its plane is unspecified.","Kick показан отдельно; первый 90° ниже, его плоскость не задана.","Kick показано окремо; перший 90° нижче, його площину не задано."),seg:tr("Polygonal approximation; actual individual shoe bends are rounded.","Ломаное приближение; реальные изгибы закруглены.","Ламане наближення; реальні згини закруглені.")}[g.notes]||"";
+  const el=box(tr("Interactive bend preview","Интерактивная гибка","Інтерактивне згинання"),'<div class="lm-key"><span><i></i>'+esc(tr("Target shape","Конечная форма","Кінцева форма"))+'</span><span><i class="now"></i>'+esc(tr("Current shape","Текущая форма","Поточна форма"))+'</span></div><svg viewBox="0 0 360 256" role="img" aria-label="'+esc(tr("Current and target conduit shape","Текущая и конечная форма трубы","Поточна й кінцева форма труби"))+'">'+ghost+live+'</svg><div class="lm-dims">'+dims+'</div><div class="lm-actions"><button type="button" data-play>'+esc(tr("▶ Replay bend","▶ Повторить гибку","▶ Повторити згинання"))+'</button><input type="range" min="0" max="100" step="1" value="'+Math.round(progress*100)+'" aria-label="'+esc(tr("Bend progress","Прогресс гибки","Прогрес згинання"))+'"><output>'+Math.round(progress*100)+'%</output></div>',caption+" "+extra);
+  const lines=[...el.querySelectorAll("[data-lm-pipe]")],slider=el.querySelector("input"),label=el.querySelector("output"),button=el.querySelector("button");
+  function set(t){progress=t;g.paths.forEach((o,i)=>lines[i].setAttribute("points",pts(morph(o.p,t))));slider.value=Math.round(t*100);label.value=Math.round(t*100)+"%";}
+  function play(){stop();if(reduced()){set(1);return}const start=performance.now();set(0);const tick=now=>{const p=Math.min(1,(now-start)/1050);set(p*p*(3-2*p));if(p<1&&el.isConnected)frame=requestAnimationFrame(tick);else frame=0};frame=requestAnimationFrame(tick)}
+  slider.addEventListener("input",()=>{stop();set(Number(slider.value)/100)});button.onclick=play;
+  if(changed&&!reduced())play();
+ }
+ function extra(){
+  let art="",caption="";
+  const title=tr("Live parameter preview","Живая схема параметров","Жива схема параметрів");
+  const text=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="12" fill="#263745">'+esc(s)+'</text>';
+  const rect=(x,y,w,h,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+fill+'"/>';
+  if(c===1&&j===8){const p=n("Piece"),q=n("Quantity"),kerf=n("Kerf per cut"),stock=n("Stock"),per=Math.floor(stock/(p+kerf));if(per<1)return;const shown=Math.min(q,per,60);art=rect(20,42,320,35,"#dce4ea");for(let i=0;i<shown;i++){art+=rect(20+320*i*(p+kerf)/stock,42,320*p/stock,35,"#a7052e");}art+=text(180,25,fmt(stock))+text(180,100,shown+" / "+q+" · "+fmt(p));caption=tr("First stock length; red pieces, grey unused stock and kerf. At most 60 pieces shown.","Первый хлыст: красные детали, серый остаток и пропил. Показано не более 60 деталей.","Перший хлист: червоні деталі, сірий залишок і пропил. Не більше 60 деталей.");}
+  if(c===2&&j===12){const L=n("Route"),T=n("Each tail"),N=n("Wires"),k=320/(L+2*T),a=20+T*k,b=a+L*k;art=rect(a,33,L*k,66,"#dce4ea");for(let i=0;i<Math.min(N,16);i++){let y=39+55*(i+.5)/Math.min(N,16);art+='<path d="M20 '+y+'H340" stroke="#a7052e" stroke-width="2"/>';}art+=text(180,24,fmt(L))+text(180,119,N+" × "+fmt(L+2*T));caption=tr("Grey = route; red = wires including both tails. Up to 16 wires shown.","Серое — трасса; красное — провода с обоими запасами. До 16 проводов на схеме.","Сіре — траса; червоне — проводи з обома запасами. До 16 проводів.");}
+  if(c===3&&j===11){const round=sel("Duct")===0,w=n(round?"Diameter":"Width"),h=round?w:n("Height"),k=Math.min(142/w,94/h),v=n("Mean speed");art=round?'<circle cx="180" cy="65" r="'+w*k/2+'" fill="#dce4ea" stroke="#526477" stroke-width="2"/>':rect(180-w*k/2,65-h*k/2,w*k,h*k,"#dce4ea");art+=text(180,18,fmt(w)+(round?"":" × "+fmt(h)))+text(180,127,String(v)+" m/s");if(v>0)art+='<path d="M145 65H215l-10 -7m10 7l-10 7" stroke="#a7052e" stroke-width="3" fill="none"/>';caption=tr("Cross-section proportions and entered mean speed; not a flow simulation.","Пропорции сечения и заданная средняя скорость; не симуляция воздушного потока.","Пропорції перерізу та задана середня швидкість; не симуляція потоку.");}
+  if(art)box(title,'<svg viewBox="0 0 360 140" role="img" aria-label="'+esc(title)+'">'+art+'</svg>',caption);
+ }
+ function refresh(){stop();out.querySelector(":scope > .live-motion")?.remove();if(homeActive||c>=5||!valid){lastTool="";lastSig="";return}try{if(c===0)bend();else {lastTool="";lastSig="";extra();const svg=out.querySelector("#pic svg,.hb svg");if(svg)svg.classList.add("lm-live-existing");}}catch(e){console.error("Live motion preview",e)}}
+ const prev=render;render=function(build){prev(build);refresh()};const old=showFieldGuide;showFieldGuide=function(){old();refresh()};refresh();
+}
+install();
+})();
+</script>
 </html>
