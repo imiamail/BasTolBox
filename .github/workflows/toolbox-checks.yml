@@ -152,6 +152,26 @@ jobs:
               await p.locator('[data-tab="english"]').click();
               await p.locator('#word-show').click();
               assert.equal(await p.locator('#word-translation').textContent(),'Труба для электропроводки');
+              // Exercise the actual Liquid Glass language menu at narrow and standard mobile widths.
+              for(const width of [320,390,430]){
+                await p.setViewportSize({width,height:844});
+                const rects=await p.locator('#mb-bottom-dock button').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})));
+                assert.equal(rects.length,5);
+                assert.ok(rects.every(r=>Math.abs(r.width-rects[0].width)<1 && r.height===rects[0].height && r.width>=44));
+              }
+              await p.setViewportSize({width:390,height:844});
+              for(const lang of ['en','fr','es','zh-CN','zh-TW','pa','tl','ar','hi','ur','uk','ru']){
+                await p.locator('[data-dock="language"]').click();
+                await p.locator('#mb-language-sheet[open]').waitFor();
+                assert.equal(await p.locator('[data-dock-language]').count(),12);
+                await p.locator('[data-dock-language="'+lang+'"]').click();
+                assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                assert.equal(new URL(p.url()).searchParams.get('lang'),lang);
+                assert.equal(await p.locator('html').getAttribute('dir'),['ar','ur'].includes(lang)?'rtl':'ltr');
+              }
+              await p.reload();
+              assert.equal(await p.locator('html').getAttribute('lang'),'ru');
+              console.log('Five equal dock buttons and 12 Professional workspace language selections passed');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
