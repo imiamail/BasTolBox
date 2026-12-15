@@ -32,6 +32,7 @@ jobs:
           const guides = fs.readFileSync('field-guides.html','utf8');
           for (const id of ['trouble','wiring','plans','tools','network','estimate','fiber-pro','meter-pro','equipment-pro','exam-pro']) assert.ok(guides.includes('id="'+id+'"'),id);
           new vm.Script(fs.readFileSync('professional-workspace.js','utf8'),{filename:'professional-workspace.js'});
+          new vm.Script(fs.readFileSync('subject-library.js','utf8'),{filename:'subject-library.js'});
           console.log('Script syntax and ten guide anchors OK');
           NODE
       - name: Run shipped numeric regression tests
@@ -84,6 +85,19 @@ jobs:
               assert.match(await p.locator('#mp-out').textContent(),/Correct/);
               await p.locator('#ep-grade').click();
               assert.match(await p.locator('#ep-score').textContent(),/0 \/ 12/);
+              await p.goto('http://localhost:8080/index.html?section=network');
+              await p.locator('#mb-subject-library').waitFor();
+              assert.equal(await p.locator('#mb-subject-library .mb-topic-grid button').count(),7);
+              await p.locator('#mb-subject-library .mb-topic-grid button').nth(5).click();
+              assert.match(await p.locator('#mb-subject-library .mb-lesson-card h3').textContent(),/certification/i);
+              await p.locator('[data-dock="sections"]').click();
+              await p.locator('#mb-section-sheet button').filter({hasText:/^Fiber optics$/i}).click();
+              await p.locator('#mb-subject-library .mb-library-head h2').filter({hasText:/Fiber optics/i}).waitFor();
+              assert.equal(await p.locator('#mb-subject-library .mb-topic-grid button').count(),7);
+              await p.locator('[data-dock="back"]').click();
+              await p.locator('#mb-subject-library .mb-library-head h2').filter({hasText:/Data networks/i}).waitFor();
+              await p.locator('[data-dock="home"]').click();
+              await p.locator('.welcome-hero').waitFor();
               await p.goto('http://localhost:8080/professional.html?lang=ru#lab');
               assert.equal(await p.locator('#signal-out').textContent(),'5.00 V');
               await p.locator('#signal-type').selectOption('ma');
