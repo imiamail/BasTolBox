@@ -1,0 +1,88 @@
+/* MyBAS Tools: shared presentation layer. No calculation or content changes. */
+:root{--mb-ink:#182632;--mb-muted:#526474;--mb-paper:#fff;--mb-bg:#f0f3f6;--mb-line:#d9e1e8;--mb-accent:#941a40;--mb-deep:#202f3d;--mb-radius:16px;--mb-shadow:0 4px 16px #172a3810}
+html{scroll-behavior:auto;scroll-padding-top:16px}
+body{margin:0;background:var(--mb-bg);color:var(--mb-ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+body>header{background:#fff;color:var(--mb-ink);border-top:3px solid var(--mb-accent);border-bottom:1px solid var(--mb-line);box-shadow:none}
+body>header>div,body>main{max-width:1320px;margin-inline:auto;padding-inline:clamp(14px,3vw,36px)}
+body>header>div{padding-block:12px;align-items:center}
+body>header .home-logo{width:clamp(175px,25vw,280px);max-width:100%;min-width:0}
+body>header .home-logo .brand-logo{width:100%;height:auto}
+body>header .lang-picker{min-width:0;max-width:140px}
+body>header .lang-picker select{border:1px solid var(--mb-line);min-height:44px;border-radius:10px;background:#f6f8fa;padding-inline:8px}
+body>main{padding-block:20px 40px;min-width:0}
+body>.project-status{color:var(--mb-muted)!important;max-width:1320px!important;font-size:11px!important;margin-top:7px!important}
+body>main #nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:9px;margin:0 0 18px;background:#fff;border:1px solid var(--mb-line);border-radius:var(--mb-radius);box-shadow:var(--mb-shadow)}
+body>main #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:65px;padding:9px 5px;margin:0;line-height:1.22;font-size:13px;font-weight:650;letter-spacing:0;border:1px solid transparent;border-radius:10px;background:#f4f6f8;color:var(--mb-deep);overflow-wrap:anywhere;min-width:0}
+body>main #nav button svg{width:22px;height:22px;margin:0;flex:none}
+body>main #nav button small{color:var(--mb-muted)}
+body>main #nav button.on,body>main #nav button[aria-current=page]{background:var(--mb-deep);color:#fff;border-color:var(--mb-deep);box-shadow:inset 0 -3px 0 #b34461}
+body>main #nav button.on small{color:#e5edf3}
+body>main #nav button:not(.on):hover{background:#e8eef3;border-color:#b8c6d1;filter:none}
+body>main #v11-subnav,body>main #tool-tabs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 18px;padding:0;background:transparent}
+body>main #v11-subnav[hidden],body>main #tool-tabs[hidden],body.home-active>main #tool-tabs{display:none!important}
+body>main #v11-subnav button,body>main #tool-tabs button{flex:0 1 auto;min-height:42px;padding:9px 14px;border:1px solid var(--mb-line);border-radius:9px;background:#fff;color:var(--mb-deep);font-size:13px;font-weight:650;white-space:normal}
+body>main #v11-subnav button.on,body>main #tool-tabs button.on{background:var(--mb-deep);color:#fff;border-color:var(--mb-deep)}
+#mb-section-toggle{display:none}
+body>main #head{margin:22px 0 18px;gap:12px}
+body>main #head h1{border-inline-start:3px solid var(--mb-accent);font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.035em}
+body>main .v11-hero,body>main .home-hero,body>main .fg-integrated .fg-hero{border-radius:var(--mb-radius);background:#233747;border:0;border-inline-start:4px solid #b54564;padding:clamp(19px,3.5vw,36px);margin:0 0 20px;box-shadow:none}
+body>main .v11-hero h1,body>main .home-hero h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.035em;line-height:1.13}
+body>main .v11-hero p{font-size:15px;line-height:1.65;max-width:80ch}
+body>main .welcome-hero{border:1px solid var(--mb-line);border-radius:20px;box-shadow:var(--mb-shadow);margin:0 0 26px;overflow:hidden}
+body>main .welcome-copy{background:#233747;border:0;padding:clamp(22px,4vw,48px)}
+body>main .welcome-copy h1{font-size:clamp(29px,4.6vw,50px);line-height:1.12}
+body>main .welcome-copy p{max-width:70ch}
+body>main .welcome-visual{background:#e4ebf1}
+body>main .welcome-visual img{max-height:460px;object-fit:contain}
+body>main .welcome-stats{padding:20px 12px}
+body>main .welcome-heading{font-size:clamp(22px,3vw,28px);letter-spacing:-.025em;margin:28px 0 14px}
+body>main .welcome-grid,body>main .v11-lesson-grid,body>main .home-cards,body>main .fg-integrated .fg-cards{gap:14px}
+body>main .welcome-card,body>main .v11-lesson-card,body>main .home-cards button,body>main .fg-integrated .fg-card{border:1px solid var(--mb-line);border-radius:14px;padding:17px;box-shadow:0 2px 8px #182b3809;min-width:0}
+body>main .welcome-card:hover,body>main .v11-lesson-card:hover,body>main .home-cards button:hover{border-color:#9aabb9;background:#f9fbfc;filter:none}
+body>main article,body>main .v11-section,body>main .v11-article,body>main .welcome-bottom,body>main .lesson,body>main .v11-ref{border-color:var(--mb-line);border-radius:var(--mb-radius);box-shadow:0 2px 9px #192b3709}
+body>main .v11-section,body>main .v11-article,body>main article{padding:clamp(15px,2.5vw,26px)}
+body>main .v11-section h2,body>main .v11-article h2{letter-spacing:-.02em;line-height:1.24}
+body>main .v11-article p,body>main .v11-section p{line-height:1.7}
+body>main .v11-article figure,body>main .v11-figure{max-width:100%}
+body>main .blue{border-radius:var(--mb-radius);background-color:#243747;border-top:3px solid var(--mb-accent)}
+body>main input,body>main select{border-color:#cbd6df;border-radius:10px;min-width:0}
+body>main #fields input,body>main #fields select{min-height:46px}
+body>main #menu,body>main .catalog-entry{border-radius:10px;background:var(--mb-accent);border-color:var(--mb-accent);color:#fff}
+body>main .val{font-variant-numeric:tabular-nums}
+body>main #quick:not(:empty){border-radius:10px}
+body>main #home-pane,body>main #out,body>main #form{min-width:0}
+body>main #home-pane img,body>main #out img{max-width:100%}
+body.mb-toolbox{overflow-anchor:none}
+body.mb-toolbox>main{overflow-anchor:none}
+body.mb-toolbox [data-v11-nav]:focus-visible,body.mb-toolbox #mb-section-toggle:focus-visible{outline:3px solid #a34c66;outline-offset:2px}
+body.mb-secondary>main>nav{background:transparent;border:0;border-radius:0;padding:0;gap:8px}
+body.mb-secondary>main>nav a{border:1px solid var(--mb-line);border-radius:9px;padding:10px 14px;background:#fff;color:var(--mb-deep);font-weight:650;text-decoration:none}
+body.mb-secondary>main .hero{background:#233747;border:0;border-inline-start:4px solid #b54564;border-radius:var(--mb-radius);padding:clamp(19px,3.5vw,36px)}
+body.mb-secondary>main .hero h1{letter-spacing:-.035em}
+body.mb-secondary>main section,body.mb-secondary>main article{border-color:var(--mb-line);border-radius:var(--mb-radius);box-shadow:var(--mb-shadow)}
+body.mb-secondary>main .directory a{border:1px solid var(--mb-line);border-radius:12px;padding:14px;box-shadow:0 2px 8px #182b3809}
+body.mb-secondary>main [id]{scroll-margin-top:90px}
+@media(max-width:1000px){body>main #nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){
+ body>header>div{padding-block:10px}
+ body>header .home-logo{width:clamp(145px,51vw,235px)}
+ body>main{padding-block:12px 28px}
+ body>main #mb-section-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;min-height:50px;margin:0 0 9px;background:var(--mb-deep);color:white;border:0;border-radius:12px;text-align:start}
+ #mb-section-toggle span{display:block;min-width:0;overflow-wrap:anywhere}
+ #mb-section-toggle small{color:#c8d5df;font-size:11px;line-height:1.25}
+ #mb-section-toggle svg{flex:none;width:20px;height:20px}
+ body.mb-toolbox>main #nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;margin-bottom:12px}
+ body.mb-toolbox.mb-nav-closed>main #nav{display:none}
+ body>main #nav button{min-height:59px;padding:7px 4px;font-size:12px}
+ body>main #nav button svg{width:20px;height:20px}
+ body>main #v11-subnav,body>main #tool-tabs:not([hidden]){gap:6px;margin-bottom:14px}
+ body>main #v11-subnav button,body>main #tool-tabs button{font-size:12px;padding:8px 10px;min-height:44px}
+ body>main .welcome-grid,body>main .v11-lesson-grid{gap:9px}
+ body>main .welcome-card,body>main .v11-lesson-card{padding:12px}
+ body>main .welcome-copy{padding:21px 18px}
+ body>main .welcome-visual img{max-height:290px}
+ body>main #head{margin:14px 0}
+ body>main #quick:not(:empty){position:sticky;top:0}
+}
+@media(max-width:350px){body>main #nav button{font-size:11px}body>main .welcome-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
