@@ -34,6 +34,7 @@ jobs:
           new vm.Script(fs.readFileSync('professional-workspace.js','utf8'),{filename:'professional-workspace.js'});
           new vm.Script(fs.readFileSync('subject-library.js','utf8'),{filename:'subject-library.js'});
           new vm.Script(fs.readFileSync('cec-academy.js','utf8'),{filename:'cec-academy.js'});
+          new vm.Script(fs.readFileSync('academy-hub.js','utf8'),{filename:'academy-hub.js'});
           console.log('Script syntax and ten guide anchors OK');
           NODE
       - name: Run shipped numeric regression tests
@@ -99,6 +100,11 @@ jobs:
               await p.locator('#mb-subject-library .mb-library-head h2').filter({hasText:/Data networks/i}).waitFor();
               await p.locator('[data-dock="home"]').click();
               await p.locator('.welcome-hero').waitFor();
+              await p.locator('#mb-academy-entry').waitFor();
+              assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
+              await p.locator('#mb-academy-entry').click();
+              await p.locator('#academy-start').waitFor();
+              assert.equal(await p.locator('#academy-start .academy-courses a').count(),5);
               await p.goto('http://localhost:8080/apprenticeship.html?lang=en');
               await p.locator('#cec-academy').waitFor();
               assert.equal(await p.locator('[data-cec-period]').count(),4);
