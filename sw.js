@@ -1,5 +1,5 @@
-const CACHE='base-toolbox-20261214-premium-ui';
-const PAGES=['./','index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','source-library-ui.js','premium-ui.css','premium-ui.js','field-training-depth.js','automation-fr.js','automation-es.js','automation-zh-CN.js','automation-zh-TW.js','automation-pa.js','automation-tl.js','automation-ar.js','automation-hi.js','automation-ur.js'];
+const CACHE='base-toolbox-20261214-professional-1';
+const PAGES=['./','index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','source-library-ui.js','premium-ui.css','premium-ui.js','field-training-depth.js','field-illustrations.js','team-hero.jpg','automation-fr.js','automation-es.js','automation-zh-CN.js','automation-zh-TW.js','automation-pa.js','automation-tl.js','automation-ar.js','automation-hi.js','automation-ur.js'];
 const url=p=>new URL(p,self.registration.scope).href;
 async function save(){const cache=await caches.open(CACHE);await cache.addAll(PAGES.map(p=>new Request(url(p),{cache:'reload'})));await cache.put(url('offline-ready'),new Response(CACHE));}
 self.addEventListener('install',event=>event.waitUntil((async()=>{await save();await self.skipWaiting()})()));
