@@ -1,4 +1,4 @@
-const CACHE='base-toolbox-20261214-independent-learning-v1';
+const CACHE='base-toolbox-20261214-language-v2';
 const PAGES=['./','index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html'];
 const url=p=>new URL(p,self.registration.scope).href;
 async function save(){const cache=await caches.open(CACHE);await cache.addAll(PAGES.map(p=>new Request(url(p),{cache:'reload'})));await cache.put(url('offline-ready'),new Response(CACHE));}
