@@ -52,3 +52,12 @@ body.mb-dock-active{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))
 @media(hover:hover){#mb-bottom-dock button:not([data-dock=sections]):hover{background:linear-gradient(165deg,#536b80,#354c60);border-color:#a5b7c8}}
 #mb-bottom-dock button:not([data-dock=sections]):active{background:#263646;border-color:#a5b7c8}
 @media(max-width:350px){#mb-bottom-dock>div{gap:3px}#mb-bottom-dock button span{font-size:10px}}
+
+
+/* The legacy global nav grid must not constrain the dock's inner row. */
+#mb-bottom-dock{display:block!important;grid-template-columns:none!important;align-items:stretch!important;box-sizing:border-box}
+#mb-bottom-dock>div{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row;width:100%!important;max-width:none!important;min-width:0;align-items:stretch;justify-items:stretch;box-sizing:border-box;padding:0;margin:0}
+#mb-bottom-dock>div>button{width:100%!important;max-width:none!important;min-width:0;min-height:56px;align-self:stretch;justify-self:stretch;padding:6px 2px;box-sizing:border-box}
+#mb-bottom-dock>div>button>span{display:block;width:100%;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:normal;text-align:center;line-height:1.15;font-size:clamp(9px,2.8vw,12px)}
+#mb-bottom-dock:lang(en)>div>button>span{white-space:nowrap}
+@media print{#mb-bottom-dock{display:none!important}}
