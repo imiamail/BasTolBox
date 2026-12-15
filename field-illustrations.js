@@ -18,10 +18,15 @@ style.textContent=`
 .bas-photo-note{color:#526478;font-size:11px;line-height:1.45;margin:9px 0 0}
 .bas-photo-error{min-height:100px;display:grid;place-items:center;padding:12px;background:#e4eaf0;text-align:center;color:#263747}
 .bas-photo-compact .bas-photo-grid img{height:clamp(125px,17vw,200px)}
+.bas-photo-inline{box-shadow:none;margin:12px 0;max-width:100%}
+.bas-photo-inline .bas-photo-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.bas-field-art .bas-photo-grid figure{margin:0}
+.bas-field-art .bas-photo-grid img{border:0;border-radius:0}
+.bas-photo-grid a:focus-visible{outline:2px solid #a51440;outline-offset:2px}
 @media(max-width:620px){.bas-field-art{padding:9px;margin:12px 0 15px}.bas-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.bas-photo-grid:has(>figure:only-child){grid-template-columns:1fr}.bas-photo-grid img,.bas-photo-compact .bas-photo-grid img{height:clamp(120px,37vw,180px)}.bas-photo-grid figcaption{padding:7px}.bas-photo-grid figcaption strong{font-size:12px}.bas-photo-label{font-size:11px}.bas-photo-grid:has(>figure:only-child) img{height:220px}}
 `;
 document.head.append(style);
-const lang=()=>{const s=document.querySelector("#language");const v=s?.value||document.documentElement.lang||new URLSearchParams(location.search).get("lang")||"en";return v==="ru"?1:v==="uk"?2:0;};
+const lang=()=>{const s=document.querySelector("#language,#lang");const v=s?.value||document.documentElement.lang||new URLSearchParams(location.search).get("lang")||"en";return v==="ru"?1:v==="uk"?2:0;};
 const local=(a,b,c)=>[a,b,c][lang()];
 const mk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n};
 const a=(url,txt)=>{const el=mk("a","",txt);el.href=url;el.target="_blank";el.rel="noopener noreferrer";return el;};
@@ -29,8 +34,11 @@ function card(k){
  const r=photos[k],name=encodeURIComponent(r[2]),source="https://commons.wikimedia.org/wiki/File:"+name;
  const fig=mk("figure"),img=mk("img");img.alt=r[4+lang()];img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
  const fallback=()=>{const f=mk("div","bas-photo-error");f.append(a(source,local("Open original photograph","Открыть оригинал фотографии","Відкрити оригінал фотографії")));img.replaceWith(f);};
- img.addEventListener("error",()=>{if(!img.dataset.retry){img.dataset.retry="1";img.src="https://commons.wikimedia.org/wiki/Special:FilePath/"+name+"?width="+r[3];}else fallback();});
- img.src="https://thumb.wikimedia.org/wikipedia/commons/thumb/"+r[1]+"/"+name+"/"+r[3]+"px-"+name;
+ const original="https://upload.wikimedia.org/wikipedia/commons/"+r[1]+"/"+name;
+ const width=r[3]===500?500:960;
+ const candidates=["https://upload.wikimedia.org/wikipedia/commons/thumb/"+r[1]+"/"+name+"/"+width+"px-"+name,original,"https://commons.wikimedia.org/wiki/Special:FilePath/"+name+"?width="+width];
+ let attempt=0;img.addEventListener("error",()=>{attempt++;if(attempt<candidates.length){img.src=candidates[attempt]}else fallback()});
+ img.src=candidates[0];img.setAttribute("width","960");img.setAttribute("height","640");
  const cap=mk("figcaption");cap.append(mk("strong","",r[4+lang()]),a(source,r[7]+" · Wikimedia Commons"),document.createTextNode(" · "),a(r[8]==="pd"?"https://creativecommons.org/publicdomain/mark/1.0/":"https://creativecommons.org/licenses/"+r[8]+"/",r[8]==="pd"?"Public domain (US)":"CC "+r[8].replace("/"," ").toUpperCase()));fig.append(img,cap);return fig;
 }
 function gallery(keys,compact,signature){
@@ -49,39 +57,82 @@ function classify(text,base){
  if(/voltage|wire|electrical|электр|електр/.test(t))return "electric";
  return base;
 }
-function attach(host,base,compact,id,context=""){
- if(!host||!host.parentNode)return;
- const key=classify(context,base),pool=groups[key]||groups.guides;
- const hash=[...context].reduce((v,x)=>(v*31+x.charCodeAt(0))>>>0,0);
- const count=Math.min(compact?2:3,pool.length),keys=Array.from({length:count},(_,i)=>pool[(i+hash%pool.length)%pool.length]);
- const sig=key+"|"+keys.join(",")+"|"+lang()+"|"+compact;
+// Keep image placement independent of calculator inputs and SVG animation.
+const managed=new Set();
+function mount(host,keys,id,compact=true){
+ if(!host||!host.parentNode||!keys?.length)return;
+ managed.add(id);
+ const sig=keys.join(",")+"|"+lang()+"|"+compact;
  const old=document.getElementById(id);
  if(old?.dataset.scene===sig&&old.previousElementSibling===host)return;
- old?.remove();const el=gallery(keys,compact,sig);el.id=id;host.after(el);
+ old?.remove();
+ const el=gallery(keys,compact,sig);el.id=id;
+ if(compact)el.classList.add("bas-photo-inline");
+ host.after(el);
+}
+function selectPhotos(context,base){
+ const t=context.toLowerCase();
+ if(/fusion|splic|cleav|сварк|зварю|скалыв/.test(t))return ["splice","rack"];
+ if(/fiber|fibre|optical|оптовол|оптич/.test(t))return ["rack","splice"];
+ if(/cctv|camera|surveillance|видеонабл|відеосп/.test(t))return ["camera"];
+ if(/ethernet|network|rj45|bacnet|modbus|сете|мереж/.test(t))return ["rack"];
+ if(/wire pull|pulling|fish tape|протяж|протяг/.test(t))return ["pull"];
+ if(/bend|bender|offset|saddle|трубогиб|гибка|згин/.test(t))return ["bend","shopbend"];
+ if(/conduit|\bemt\b|flex|труб|гофр/.test(t))return ["shopbend","pull"];
+ if(/chiller|hvac|fan coil|erv|heating|ventilat|отопл|вентил/.test(t))return ["hvac","heat"];
+ if(/thermostat|sensor|actuator|control|ddc|signal|термостат|датчик|автоматиз/.test(t))return ["controls"];
+ if(/safety|hazard|ppe|fall protection|безопасност|безпек/.test(t))return ["ppe"];
+ if(/wire|electrical|wiring|электр|електр/.test(t))return ["wire","pull"];
+ return (groups[base]||[]).slice(0,2);
 }
 function refresh(){
+ managed.clear();
  const nav=document.getElementById("nav"),home=document.getElementById("home-pane"),app=document.getElementById("app");
- const clear=()=>{document.getElementById("bas-field-art")?.remove();document.getElementById("bas-field-extra")?.remove()};
  if(nav&&home){
   let key=nav.querySelector("[data-v11-nav].on")?.dataset.v11Nav;
   const sub=document.querySelector("#v11-subnav [data-v11-sub].on")?.dataset.v11Sub||"";
-  const isHome=document.body.classList.contains("home-active");
   if(sub==="fiber")key="fiber";if(sub==="safe")key="safe";
-  if(!groups[key]||key==="home"||key==="contact"||key==="sources"){clear();return}
-  const lesson=home.querySelector(".v11-article");
-  let host;
-  if(isHome){host=lesson?.querySelector(":scope > p")||lesson?.querySelector("h2")||home.querySelector(".v11-hero,.fg-hero")||home.querySelector(".v11-page")?.firstElementChild||home.firstElementChild;}
-  else host=document.getElementById("head");
-  if(!host){clear();return}
-  const context=lesson?.querySelector("h2")?.textContent||(!isHome?host.querySelector("h1")?.textContent||host.textContent:sub)||"";
-  attach(host,key,!isHome||!!lesson,"bas-field-art",context);
-  document.getElementById("bas-field-extra")?.remove();
- }else if(app){const hero=app.querySelector(".hero")||app.firstElementChild;attach(hero,"apprentice",false,"bas-field-art");const road=app.querySelector("#roadmap");if(road&&road!==hero)attach(road,"guides",true,"bas-field-extra","Classroom");}
- else if(document.getElementById("guide-library")){
-  const lib=document.getElementById("guide-library");const hero=document.querySelector("main .hero,.guide-hero")||lib.querySelector("h2")||lib.firstElementChild;
-  attach(hero,"guides",false,"bas-field-art");
-  const target=document.getElementById("trouble");if(target)attach(target.querySelector("h2")||target.firstElementChild,"auto",true,"bas-field-extra","HVAC");
+  const isPage=document.body.classList.contains("home-active");
+  if(groups[key]){
+   if(isPage){
+    const lesson=home.querySelector(".v11-article");
+    if(lesson){
+     const title=lesson.querySelector("h2")?.textContent||"";
+     const intro=lesson.querySelector(":scope > p")||lesson.querySelector("h2");
+     mount(intro,selectPhotos(title,key),"bas-field-art");
+    }else{
+     const hero=home.querySelector(".v11-hero,.fg-hero,.a10-hero")||home.querySelector(".v11-page")?.firstElementChild;
+     mount(hero,(groups[key]||[]).slice(0,3),"bas-field-art",false);
+    }
+   }else{
+    const head=document.getElementById("head");
+    const title=document.getElementById("titleTool")?.textContent||"";
+    // A field photograph is supplementary: never place it inside the result or diagram.
+    const guide=document.querySelector("#field-guide .lesson-body");
+    const anchor=guide?.querySelector(":scope > ol")||guide?.querySelector(":scope > figure")||guide?.firstElementChild;
+    const keys=selectPhotos(title,key);
+    if(anchor)mount(anchor,keys,"bas-field-art");
+    else if(head&&!head.hidden)mount(head,keys,"bas-field-art");
+   }
+  }
+ }else if(app){
+  const hero=app.querySelector(".hero")||app.firstElementChild;
+  mount(hero,["class","bend"],"bas-field-art",false);
+  const road=app.querySelector("#roadmap h2");
+  mount(road,["measure"],"bas-field-roadmap");
+ }else if(document.getElementById("guide-library")){
+  const hero=document.querySelector("main .hero,.guide-hero");
+  mount(hero,["bend","rack","controls"],"bas-field-art",false);
+  // Each photo group matches its own technical chapter, rather than a random gallery.
+  const sections={trouble:["hvac","controls"],wiring:["controls","wire"],plans:["wire"],tools:["bend","measure"],network:["rack"],estimate:["measure"],"fiber-pro":["splice","rack"],"equipment-pro":["controls","hvac"],"exam-pro":["class"]};
+  for(const [id,keys] of Object.entries(sections)){
+   const section=document.getElementById(id);
+   if(!section)continue;
+   const title=section.querySelector(".section-head")||section.querySelector("h2");
+   mount(title,keys,"bas-field-chapter-"+id);
+  }
  }
+ document.querySelectorAll(".bas-field-art[id]").forEach(el=>{if(!managed.has(el.id))el.remove()});
 }
 let pending=false;
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;try{refresh()}catch(e){console.error("Field photography",e)}})}
