@@ -317,6 +317,12 @@ jobs:
                 await p.locator('#language').selectOption(lang);assert.equal(await p.locator('.ls-block p').first().textContent(),await p.evaluate(l=>MB_HVAC_LOCALES.fund[l][0],lang));
               }
               await p.locator('#language').selectOption('ru');await p.locator('#hv-tabs button').nth(0).click();
+              await p.locator('.hv-course').nth(1).locator('button').click();
+              for(const lang of ['uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
+                await p.locator('#language').selectOption(lang);
+                assert.equal(await p.locator('.ls-block p').first().textContent(),await p.evaluate(l=>MB_HVAC_LOCALES.thermostat[l][0],lang));
+              }
+              await p.locator('#language').selectOption('ru');await p.locator('#hv-tabs button').nth(0).click();
               await p.locator('.hv-course').nth(4).locator('button').click();
               assert.equal(await p.locator('.hv-diagram .hv-flow').count(),2);
               await p.locator('#hv-tabs button').nth(0).click();
@@ -505,7 +511,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-language-4');
+              assert.equal(cacheRevision,'20261215-language-5');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
