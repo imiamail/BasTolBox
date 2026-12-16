@@ -178,7 +178,7 @@ function touchStart(e){
   if(!project)return;preventNativeGesture(e);if(busy)return;
   if(inputKind!=="touch"){resetInteraction();inputKind="touch"}
   syncTouches(e);
-  if(pointers.size===1&&!gesture)beginSingle([...pointers.values()][0],true);
+  if(pointers.size===1){stopHold();draft=null;gesture=null;moving(false);beginSingle([...pointers.values()][0],true)}
   else if(pointers.size===2)startPinch();
   else if(pointers.size>2){stopHold();draft=null;gesture={type:"blocked"};moving(true);scheduleRender()}
 }

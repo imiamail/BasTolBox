@@ -359,6 +359,38 @@ jobs:
               await p.waitForFunction(()=>document.getElementById('name').value==='Panel A – final'&&!document.getElementById('undo').disabled);
               await firstProject.locator('.favorite').click();
               await p.waitForFunction(()=>!document.querySelector('#library .saved[data-favorite=true]'));
+              await p.locator('#fit').click();
+              const touchRegression=await p.evaluate(()=>{
+                const v=document.getElementById('viewport'),c=document.getElementById('canvas'),r=v.getBoundingClientRect();
+                const x=r.left+r.width/2,y=r.top+r.height/2;
+                const touch=(id,dx,dy=0)=>({identifier:id,target:c,clientX:x+dx,clientY:y+dy});
+                const pair=d=>[touch(1,-d),touch(2,d)];
+                const emit=(type,touches,changedTouches=[])=>{const e=new Event(type,{bubbles:true,cancelable:true});Object.defineProperties(e,{touches:{value:touches},changedTouches:{value:changedTouches}});c.dispatchEvent(e)};
+                const pct=()=>Number(v.dataset.zoom);
+                const out=[];
+                for(let i=0;i<12;i++){
+                  emit('touchstart',pair(25));emit('touchmove',pair(95));emit('touchend',[],pair(95));
+                  emit('touchstart',pair(95));emit('touchmove',pair(25));emit('touchend',[],pair(25));
+                  out.push(pct())
+                }
+                emit('touchstart',pair(1));emit('touchmove',pair(100));emit('touchend',[],pair(100));const close=pct();
+                for(let i=0;i<12;i++)document.getElementById('plus').click();
+                const cap=pct();
+                emit('touchstart',pair(25));emit('touchmove',pair(100));emit('touchmove',pair(50));emit('touchend',[],pair(50));const reverse=pct();
+                emit('touchstart',pair(50));emit('touchcancel',[],pair(50));
+                const canceled=v.dataset.moving==='false';
+                document.getElementById('fit').click();document.querySelector('[data-tool="pen"]').click();
+                emit('touchstart',[touch(7,-20)]);emit('touchmove',[touch(7,20,15)]);emit('touchend',[],[touch(7,20,15)]);
+                return {out,close,cap,reverse,canceled,fit:pct(),moving:v.dataset.moving}
+              });
+              assert.ok(touchRegression.out.every(x=>x>=100&&x<=102),'Repeated touch snapshots must not accumulate zoom');
+              assert.ok(touchRegression.close<=102,'Very close fingers must not explode zoom');
+              assert.equal(touchRegression.cap,800);
+              assert.ok(touchRegression.reverse<800,'Zoom cap must not accumulate hidden overshoot');
+              assert.equal(touchRegression.canceled,true);
+              assert.equal(touchRegression.fit,100);
+              assert.equal(touchRegression.moving,'false');
+              await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               if(process.env.TEST_BROWSER==='chromium'){
                 const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
                 try {
