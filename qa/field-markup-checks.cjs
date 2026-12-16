@@ -82,6 +82,13 @@ async function stroke(p,dy=0){
  await p.locator('#newProjectCancel').click();assert.equal((await localRows(p)).length,1);
  await p.locator('#jumpNew').click();await p.locator('#newBlank').click();
  await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);assert.ok((await localRows(p)).some(row=>row.id===id));
+ // Reopening a saved photo/project must navigate to the editor; refresh without changes must keep card identity.
+ await p.locator('#library .saved[data-project-id="'+id+'"] .open').click();
+ await p.waitForFunction(id=>document.querySelector('#library .saved[data-active=true]')?.dataset.projectId===id,id);
+ assert.equal(await p.locator('#notes').inputValue(),'Updated note for Room 205');
+ await p.evaluate(()=>{window.originalCard=document.querySelector('#library .saved[data-active=true]')});
+ await p.locator('#refresh').click();await p.waitForTimeout(1000);
+ assert.equal(await p.evaluate(()=>window.originalCard===document.querySelector('#library .saved[data-active=true]')),true);
  const recovery=await browser.newContext({serviceWorkers:'block'});await recovery.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"",key:""};'}));const rp=await recovery.newPage();await rp.goto(base);
  await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await rp.waitForFunction(()=>document.querySelectorAll('#library .saved').length===1);
