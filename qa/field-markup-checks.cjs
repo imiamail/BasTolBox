@@ -38,6 +38,7 @@ async function stroke(p,dy=0){
  await stroke(p);assert.equal((await localRows(p))[0].marks,0,'Drawing must be disabled until explicitly enabled');
  await p.locator('#focusToggle').click();await p.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='true');
  assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#quickHistory').isVisible(),false);
+ await p.locator('#viewport').click();assert.equal((await localRows(p))[0].marks,0,'A stationary mouse click must not create a stroke');
  await stroke(p);await stroke(p,10);await stroke(p,20);await waitSaved(p);
  await p.locator('#focusToggle').click();await p.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='false');
  await stroke(p);assert.equal((await localRows(p))[0].marks,3,'Done must prevent new marks');
