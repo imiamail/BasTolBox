@@ -136,6 +136,14 @@ jobs:
               await p.locator('.welcome-hero').waitFor();
               await p.locator('#mb-academy-entry').waitFor();
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
+              await p.locator('#mb-paths [data-path="calc"]').waitFor();
+              assert.equal(await p.locator('#mb-paths .mb-path-card').count(),4);
+              assert.equal(await p.locator('#home-pane .welcome-actions').isVisible(),false);
+              assert.equal(await p.locator('#home-pane .mb-home-editorial').isVisible(),false);
+              assert.match(await p.locator('#mb-paths [data-path="hvac"]').getAttribute('href'),/hvac-academy\.html/);
+              await p.locator('#mb-paths [data-path="calc"]').click();
+              await p.locator('#v11-search').waitFor();
+              await p.locator('[data-dock="home"]').click();
               await p.locator('#mb-academy-entry').click();
               await p.locator('#academy-start').waitFor();
               await p.locator('#entrance-academy').waitFor();
@@ -216,7 +224,7 @@ jobs:
               await p.locator('#checks input').first().check();
               await p.reload();
               assert.equal(await p.locator('#checks input').first().isChecked(),true);
-              await p.locator('[data-tab="english"]').click();
+              await p.goto('http://localhost:8080/professional.html?lang=ru#english');
               await p.locator('#word-show').click();
               assert.equal(await p.locator('#word-translation').textContent(),'Труба для электропроводки');
               // Exercise the actual Liquid Glass language menu at narrow and standard mobile widths.
@@ -241,7 +249,7 @@ jobs:
               console.log('Five equal dock buttons and 12 Professional workspace language selections passed');
               await p.goto('http://localhost:8080/learning-studio.html?lang=ru');
               await p.locator('.ls-course').first().waitFor();
-              assert.equal(await p.locator('.ls-course').count(),7);
+              assert.equal(await p.locator('.ls-course').count(),4);
               assert.equal(await p.locator('#language option').count(),12);
               await p.locator('.ls-course button').first().click();
               await p.locator('.ls-options button').first().click();
@@ -253,11 +261,11 @@ jobs:
               }
               await p.locator('#language').selectOption('ru');
               await p.locator('#ls-content .ls-primary').click();
-              await p.locator('.ls-options button').nth(1).click();
-              await p.locator('#ls-content .ls-primary').click();
               await p.locator('.ls-options button').nth(2).click();
               await p.locator('#ls-content .ls-primary').click();
-              assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas.learning.progress')).signals.passed),true);
+              await p.locator('.ls-options button').nth(1).click();
+              await p.locator('#ls-content .ls-primary').click();
+              assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas.learning.progress')).electrical.passed),true);
               await p.locator('#ls-tabs button').nth(1).click();
               assert.equal(await p.locator('#ls-content article').count(),6);
               assert.deepEqual(await p.evaluate(()=>[MB_LEARNING_CALC.scale('ma',50),MB_LEARNING_CALC.scale('v',25,true),MB_LEARNING_CALC.linkLoss(.5,.4,.6,.1),MB_LEARNING_CALC.networkStatus(1,38400),MB_LEARNING_CALC.networkStatus(3,9600)]),[12,7.5,.9,'collision','rateMismatch']);
@@ -270,6 +278,13 @@ jobs:
               assert.match(await p.locator('.ls-table tbody').textContent(),/Sample sponsor/);
               await p.reload();
               assert.match(await p.locator('.ls-table tbody').textContent(),/Sample sponsor/);
+              await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
+              await p.locator('.hv-course').first().waitFor();
+              assert.equal(await p.locator('.hv-course').count(),8);
+              await p.locator('#hv-tabs button').nth(1).click();
+              await p.locator('#hv-content button').first().click();
+              for(let i=0;i<24;i++){await p.locator('.hv-quiz .ls-options button').first().click();await p.locator('.hv-quiz .ls-primary').click();}
+              assert.match(await p.locator('.hv-quiz .ls-stat').textContent(),/\/ 24/);
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
