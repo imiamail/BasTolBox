@@ -157,13 +157,13 @@ function drawingEnabled(){return !!project&&!remote&&mode==="markup"&&focusMode&
   $("editor").hidden=!on;
   startNearCanvas.hidden=!edit||focusMode;startNearCanvas.disabled=busy;startNearCanvas.textContent="✎  "+T("focus");$("focusToggle").disabled=busy;
   for(const n of ["save","name"])$(n).disabled=!on||remote;
-  $("name").readOnly=!edit;$("export").disabled=!on;
+  $("name").readOnly=!edit||busy;$("export").disabled=!on;
   $("undo").disabled=!edit||!project?.undo.length;$("redo").disabled=!edit||!project?.redo.length;$("clear").disabled=!edit||!project?.marks.length;
   $("tools").hidden=!edit||focusMode;document.querySelector(".settings").hidden=!edit||focusMode;$("focusToggle").hidden=!edit&&!reviewFocus;$("focusToggle").setAttribute("aria-pressed",String(focusMode||reviewFocus));$("focusLabel").textContent=T(focusMode||reviewFocus?"showTools":"focus");$("quickHistory").hidden=true;$("quickUndo").disabled=!edit||!project?.undo.length;$("quickRedo").disabled=!edit||!project?.redo.length;document.body.classList.toggle("markup-focus",edit&&focusMode);document.body.classList.toggle("markup-review",on&&reviewFocus);
   $("modeMarkup").disabled=remote;$("modeMarkup").setAttribute("aria-pressed",String(edit));$("modeReview").setAttribute("aria-pressed",String(on&&!edit));
   $("editor").dataset.mode=edit?"markup":"review";$("viewOnly").hidden=!remote;$("originalHint").hidden=remote;
   $("editor").dataset.drawing=String(drawingEnabled());if($("drawGestureHint"))$("drawGestureHint").textContent=T($("editor").dataset.armed==="true"?"drawReady":"hint");$("hint").textContent=T(edit?(focusMode?"hint":"lockedHint"):"reviewHint");$("focusToggle").firstElementChild.textContent=focusMode||reviewFocus?"✓":"✎";
-  $("notes").readOnly=!edit;$("notes").placeholder=edit?T("notesHint"):T("noNotes");
+  $("notes").readOnly=!edit||busy;$("notes").placeholder=edit?T("notesHint"):T("noNotes");
   $("notePolicy").textContent=T(remote||project?.shared?"notesPublic":"notesPrivacy");$("noteCount").textContent=($("notes").value.length)+" / 2000";
   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));document.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
   $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!drawingEnabled()||tool==="pan");$("widthVal").textContent=width;
