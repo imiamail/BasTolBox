@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),engine=require('playwright')[process.env.TEST_BROWSER||'chromium'];
 const origin='http://localhost:8081',base=origin+'/field-markup.html?lang=en';
-const records=new Map(),requests=[],comments=[];let unavailable=false;
+const records=new Map(),requests=[],comments=[];let unavailable=false,slowPublish=false;
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey, content-type, authorization','cache-control':'no-store'};
 const publicRow=(p,full=false)=>({id:p.p_id,title:p.p_title,author:p.p_author,comment_count:comments.filter(c=>c.id===p.p_id).length,comment:p.p_comment,width:p.p_width,height:p.p_height,thumb:p.p_thumb,updated_at:p.updated_at,...(full?{image:p.p_image}:{})});
 async function install(ctx){
@@ -8,6 +8,7 @@ async function install(ctx){
  await ctx.route('https://markup-test.supabase.co/rest/v1/rpc/**',async r=>{
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
   const name=r.request().url().split('/').at(-1),a=r.request().postDataJSON();requests.push({name,args:a});if(unavailable&&['markup_publish_named','markup_unpublish'].includes(name))return r.fulfill({status:503,headers:cors,contentType:'application/json',body:'{}'});
+  if(slowPublish&&name==='markup_publish_named')await new Promise(resolve=>setTimeout(resolve,2500));
   const old=records.get(a.p_id);let result;
   if(name==='markup_list')result=[...records.values()].filter(x=>x.active).slice(a.p_offset,a.p_offset+30).map(x=>publicRow(x));
   else if(name==='markup_read')result=old?.active?publicRow(old,true):null;
@@ -89,6 +90,21 @@ async function stroke(p,dy=0){
  await p.evaluate(()=>{window.originalCard=document.querySelector('#library .saved[data-active=true]')});
  await p.locator('#refresh').click();await p.waitForTimeout(1000);
  assert.equal(await p.evaluate(()=>window.originalCard===document.querySelector('#library .saved[data-active=true]')),true);
+ const photo=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1320;c.height=1080;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.strokeStyle='black';for(let x=20;x<1320;x+=80){g.strokeRect(x,20,60,1040)}return c.toDataURL('image/png').split(',')[1]});
+ await p.locator('#file').setInputFiles({name:'test-floor.png',mimeType:'image/png',buffer:Buffer.from(photo,'base64')});
+ await p.waitForFunction(()=>document.getElementById('name').value==='test-floor'&&document.getElementById('status').textContent==='Saved on this device');
+ await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===3);
+ const photoId=await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id');
+ await stroke(p);await waitSaved(p);
+ await p.reload();await p.waitForFunction(()=>document.getElementById('name').value==='test-floor');
+ assert.equal((await localRows(p)).find(row=>row.id===photoId).marks,1);
+ slowPublish=true;await p.locator('#shareProject').click();
+ await p.locator('#library .saved[data-project-id="'+id+'"] .open').click();
+ await p.waitForFunction(id=>document.querySelector('#library .saved[data-active=true]')?.dataset.projectId===id,id,{timeout:2000});
+ slowPublish=false;
+ await p.locator('#library .saved[data-project-id="'+photoId+'"] .open').click();
+ await p.waitForFunction(()=>document.getElementById('name').value==='test-floor');
+ assert.equal((await localRows(p)).find(row=>row.id===photoId).marks,1);
  const recovery=await browser.newContext({serviceWorkers:'block'});await recovery.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"",key:""};'}));const rp=await recovery.newPage();await rp.goto(base);
  await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await rp.waitForFunction(()=>document.querySelectorAll('#library .saved').length===1);

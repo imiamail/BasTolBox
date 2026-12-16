@@ -368,8 +368,8 @@ async function renderLibrary(){
     const projects=await projectHeaders();
     projects.sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||b.updated-a.updated);
     const signature=JSON.stringify([lang,remote?null:project?.id,shareReady,projects.map(({thumbnail,...p})=>[p,thumbnail?.length||0,activity.get(p.id),seen(p.id),shareStates.get(p.id)])]);
-    $("libraryStatus").textContent="";if(signature===librarySignature)return;
-    librarySignature=signature;const fragment=document.createDocumentFragment();
+    if($("libraryStatus").textContent===T("libraryFailed"))$("libraryStatus").textContent="";if(signature===librarySignature)return;
+    const fragment=document.createDocumentFragment();
     for(const p of projects){
       const active=!remote&&project?.id===p.id,row=make("div","saved"),b=make("button","open"),small=make("small"),tools=make("div","savedActions");
       row.dataset.projectId=p.id;row.dataset.favorite=String(!!p.favorite);row.dataset.active=String(active);
@@ -383,7 +383,7 @@ async function renderLibrary(){
       const share=action("shareToggle",p.shared?"●":"○",T("share"));share.setAttribute("role","switch");share.dataset.state=p.shared?(shareStates.get(p.id)||(p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed")):"privateOnly";share.setAttribute("aria-checked",String(!!p.shared));share.disabled=!shareReady;share.onclick=()=>toggleShare(p.id);const del=action("delete","×",T("del"));del.onclick=async()=>{if(busy||!confirm(T("confirmDel")))return;busy=true;try{if(!remote&&project?.id===p.id&&dirty&&!await saveNow())return;await queue;const latest=await db("readonly",s=>s.get(p.id));if(latest?.shared||latest?.syncIntent){if(!shareReady||!await requestUnpublish(latest))return}if(!remote&&project?.id===p.id){cancelSave();project=null;bg=null;resetInteraction();dirty=false;rememberActive(null);$("name").value="";$("notes").value="";controls();status("empty")}await db("readwrite",s=>s.delete(p.id));await list();refreshBoard()}catch{status("failed",true)}finally{busy=false}};
       tools.append(share,star,rename,del);row.append(b,tools);fragment.append(row)
     }
-    if(!projects.length)fragment.append(document.createTextNode(T("none")));root.replaceChildren(fragment);
+    if(!projects.length)fragment.append(document.createTextNode(T("none")));root.replaceChildren(fragment);librarySignature=signature;
   }catch{librarySignature="";$("libraryStatus").textContent=T("libraryFailed")}
 }
 async function openLocal(pid){
@@ -490,7 +490,7 @@ $("shareRetry").onclick=async()=>{if(!project||remote||!project.shared||busy)ret
 window.addEventListener("online",()=>{retryDelay=3000;flushShares();refreshBoard()});
 window.addEventListener("offline",()=>{clearTimeout(retryTimer);if(project&&!remote&&project.syncIntent)setShareState(project.id,"offlineSync")});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shareReady){flushShares();refreshBoard()}});
-let boardSignature="",boardFlight=null;
+let boardSignature="",boardFlight=null,boardAgain=false;
 function renderBoard(){
  const root=$("sharedLibrary");$("boardRefresh").disabled=!shareReady;$("boardMore").hidden=!boardMore;
  $("boardStatus").textContent=T(boardState||"");$("boardStatus").hidden=!boardState;
@@ -499,7 +499,7 @@ function renderBoard(){
  content.append(make("span","viewTag",T("viewOnly")),make("h3","",p.title||"Markup"),make("small","",new Date(p.updated_at).toLocaleString(lang)));
  content.append(make("small","drawingAuthor",T("authorLabel")+": "+(p.author||T("unnamed"))),make("span","discussionBadge",T("comments")+" · "+(p.comment_count||0)));if(p.comment)content.append(make("p","noteExcerpt",p.comment));b.onclick=()=>openShared(p.id);content.append(b);card.append(img,content);fragment.append(card)}root.replaceChildren(fragment)
 }
-function refreshBoard(append=false){if(boardFlight)return boardFlight;boardFlight=loadBoard(append).finally(()=>{boardFlight=null});return boardFlight}
+function refreshBoard(append=false){if(boardFlight){if(!append)boardAgain=true;return boardFlight}boardFlight=(async()=>{await loadBoard(append);if(boardAgain){boardAgain=false;await loadBoard(false)}})().finally(()=>{boardFlight=null;if(boardAgain){boardAgain=false;refreshBoard()}});return boardFlight}
 async function loadBoard(append=false){
  if(!shareReady){renderBoard();return}
  const req=++boardRequest,offset=append?boardOffset:0;boardState="boardLoading";renderBoard();
