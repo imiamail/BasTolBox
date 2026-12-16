@@ -32,8 +32,9 @@ backupDone:"Backup created|Резервная копия создана|Резе
 restored:"Restored / existing skipped|Восстановлено / существующие пропущены|Відновлено / наявні пропущено|Restaurés / existants ignorés|Restaurados / existentes omitidos|تمت الاستعادة / تم تخطي الموجود|बहाल / मौजूदा छोड़े गए|ਬਹਾਲ / ਮੌਜੂਦਾ ਛੱਡੇ|بحال / موجودہ چھوڑے گئے|Na-restore / nilaktawan ang existing|已恢复 / 跳过现有|已還原 / 略過現有",
 backupFailed:"Backup or restore failed. Existing projects were not overwritten.|Ошибка резервного копирования или восстановления. Существующие проекты не перезаписаны.|Помилка резервного копіювання або відновлення. Наявні проєкти не перезаписано.|Échec de sauvegarde ou de restauration. Les projets existants ne sont pas écrasés.|Falló la copia o restauración. No se sobrescribieron proyectos existentes.|فشل النسخ أو الاستعادة. لم يتم استبدال المشاريع الموجودة.|बैकअप या बहाली विफल। मौजूदा प्रोजेक्ट नहीं बदले।|ਬੈਕਅੱਪ ਜਾਂ ਬਹਾਲੀ ਅਸਫਲ। ਮੌਜੂਦਾ ਪ੍ਰੋਜੈਕਟ ਨਹੀਂ ਬਦਲੇ।|بیک اپ یا بحالی ناکام۔ موجودہ پروجیکٹ تبدیل نہیں ہوئے۔|Nabigo ang backup o restore. Hindi napalitan ang existing projects.|备份或恢复失败。现有项目未被覆盖。|備份或還原失敗。現有專案未被覆蓋。",
 offlineSync:"Local copy saved. Sync resumes online.|Локальная копия сохранена. Синхронизация продолжится при подключении.|Локальну копію збережено. Синхронізація продовжиться онлайн.|Copie locale enregistrée. Synchronisation au retour en ligne.|Copia local guardada. Sincronización al reconectar.|تم حفظ النسخة المحلية. تستأنف المزامنة عند الاتصال.|स्थानीय प्रति सहेजी गई। ऑनलाइन होने पर सिंक होगा।|ਲੋਕਲ ਕਾਪੀ ਸੰਭਾਲੀ। ਆਨਲਾਈਨ ਹੋਣ ’ਤੇ ਸਿੰਕ ਹੋਵੇਗਾ।|مقامی کاپی محفوظ۔ آن لائن ہونے پر سنک ہوگا۔|Naka-save ang local copy. Magsi-sync kapag online.|本地副本已保存。联网后继续同步。|本機副本已儲存。連線後繼續同步。",
-markupMode:"Markup|Разметка|Розмітка|Annotation|Anotar|رسم وتعديل|मार्कअप|ਮਾਰਕਅੱਪ|مارک اپ|Markup|标注|標註",
+markupMode:"Drawing tools|Инструменты|Інструменти|Outils de dessin|Herramientas|أدوات الرسم|चित्र उपकरण|ਡਰਾਇੰਗ ਟੂਲ|ڈرائنگ ٹولز|Mga tool|绘图工具|繪圖工具",
 reviewMode:"Review|Просмотр|Перегляд|Consultation|Ver|عرض|देखें|ਵੇਖੋ|جائزہ|Review|查看|檢視",
+lockedHint:"Drawing is off. Drag or pinch to view; tap Start drawing to edit.|Рисование выключено. Перемещай и увеличивай фото; для рисования нажми «Начать рисование».|Малювання вимкнено. Переміщуй і збільшуй фото; для малювання натисни «Почати малювання».|Dessin désactivé. Déplacez ou zoomez ; appuyez sur Commencer à dessiner pour modifier.|Dibujo desactivado. Mueve o amplía; pulsa Empezar a dibujar para editar.|الرسم متوقف. حرّك الصورة أو كبّرها؛ اضغط بدء الرسم للتعديل.|चित्र बनाना बंद है। देखने के लिए खिसकाएँ या ज़ूम करें; संपादन के लिए चित्र बनाना शुरू करें दबाएँ।|ਡਰਾਇੰਗ ਬੰਦ ਹੈ। ਵੇਖਣ ਲਈ ਖਿੱਚੋ ਜਾਂ ਜ਼ੂਮ ਕਰੋ; ਸੋਧ ਲਈ ਡਰਾਇੰਗ ਸ਼ੁਰੂ ਕਰੋ।|ڈرائنگ بند ہے۔ دیکھنے کے لیے کھینچیں یا زوم کریں؛ ترمیم کے لیے ڈرائنگ شروع کریں دبائیں۔|Naka-off ang pagguhit. I-drag o i-zoom; pindutin ang Magsimulang gumuhit para mag-edit.|绘图已关闭。拖动或缩放查看；点击开始绘制进行编辑。|繪圖已關閉。拖曳或縮放檢視；點擊開始繪製進行編輯。",
 reviewHint:"Drag with one finger. Pinch to zoom; double-tap to zoom in or reset.|Двигай одним пальцем. Масштабируй двумя; двойное касание — увеличить или сбросить.|Рухай одним пальцем. Масштабуй двома; подвійний дотик — збільшити або скинути.|Glissez avec un doigt. Pincez pour zoomer ; double-tap pour agrandir ou réinitialiser.|Arrastra con un dedo. Pellizca para ampliar; doble toque para ampliar o restablecer.|اسحب بإصبع واحد. كبّر بإصبعين؛ انقر مرتين للتكبير أو إعادة الضبط.|एक उंगली से खिसकाएँ। दो से ज़ूम करें; डबल टैप से बढ़ाएँ या रीसेट करें।|ਇੱਕ ਉਂਗਲ ਨਾਲ ਖਿੱਚੋ। ਦੋ ਨਾਲ ਜ਼ੂਮ ਕਰੋ; ਡਬਲ ਟੈਪ ਨਾਲ ਵਧਾਓ ਜਾਂ ਰੀਸੈੱਟ ਕਰੋ।|ایک انگلی سے کھینچیں۔ دو سے زوم کریں؛ ڈبل ٹیپ سے بڑا یا ری سیٹ کریں۔|I-drag gamit ang isang daliri. Pinch para mag-zoom; double-tap para palakihin o i-reset.|单指平移，双指缩放；双击放大或复位。|單指平移，雙指縮放；雙擊放大或重設。",
 notes:"Project notes|Комментарий к рисунку|Коментар до рисунка|Notes du projet|Notas del proyecto|ملاحظات المشروع|प्रोजेक्ट नोट्स|ਪ੍ਰੋਜੈਕਟ ਨੋਟਸ|پروجیکٹ نوٹس|Mga tala ng proyekto|项目备注|專案備註",
 notesHint:"Add instructions, room numbers or details…|Добавь пояснение, номер помещения или указания…|Додай пояснення, номер приміщення або вказівки…|Ajoutez des consignes, numéros de pièces ou détails…|Añade instrucciones, números de sala o detalles…|أضف تعليمات أو أرقام الغرف أو تفاصيل…|निर्देश, कमरा नंबर या विवरण जोड़ें…|ਹਦਾਇਤਾਂ, ਕਮਰੇ ਨੰਬਰ ਜਾਂ ਵੇਰਵੇ ਜੋੜੋ…|ہدایات، کمرہ نمبر یا تفصیل شامل کریں…|Magdagdag ng tagubilin, room number o detalye…|添加说明、房间号或详细信息…|新增說明、房間號或詳細資訊…",
@@ -147,7 +148,8 @@ function saveNow(sync=true){
 }
 function changed(immediate=true){if(remote||!project)return;dirty=true;revision++;status("saving");clearTimeout(saveTimer);if(immediate){saveNow();return}saveTimer=setTimeout(saveNow,180);if(!saveDeadline)saveDeadline=setTimeout(saveNow,1000)}
 async function canSwitch(){if(remote||!project||!dirty){await queue;return true}return await saveNow()||confirm(T("unsaved"))}
-function controls(){
+function drawingEnabled(){return !!project&&!remote&&mode==="markup"&&focusMode&&!busy}
+ function controls(){
   const on=!!project,edit=on&&!remote&&mode==="markup";
   $("editor").hidden=!on;
   for(const n of ["save","name"])$(n).disabled=!on||remote;
@@ -156,20 +158,20 @@ function controls(){
   $("tools").hidden=!edit||focusMode;document.querySelector(".settings").hidden=!edit||focusMode;$("focusToggle").hidden=!edit&&!reviewFocus;$("focusToggle").setAttribute("aria-pressed",String(focusMode||reviewFocus));$("focusLabel").textContent=T(focusMode||reviewFocus?"showTools":"focus");$("quickHistory").hidden=true;$("quickUndo").disabled=!edit||!project?.undo.length;$("quickRedo").disabled=!edit||!project?.redo.length;document.body.classList.toggle("markup-focus",edit&&focusMode);document.body.classList.toggle("markup-review",on&&reviewFocus);
   $("modeMarkup").disabled=remote;$("modeMarkup").setAttribute("aria-pressed",String(edit));$("modeReview").setAttribute("aria-pressed",String(on&&!edit));
   $("editor").dataset.mode=edit?"markup":"review";$("viewOnly").hidden=!remote;$("originalHint").hidden=remote;
-  $("hint").textContent=T(edit?"hint":"reviewHint");
+  $("editor").dataset.drawing=String(drawingEnabled());$("hint").textContent=T(edit?(focusMode?"hint":"lockedHint"):"reviewHint");$("focusToggle").firstElementChild.textContent=focusMode||reviewFocus?"✓":"✎";
   $("notes").readOnly=!edit;$("notes").placeholder=edit?T("notesHint"):T("noNotes");
   $("notePolicy").textContent=T(remote||project?.shared?"notesPublic":"notesPrivacy");$("noteCount").textContent=($("notes").value.length)+" / 2000";
   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));document.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
-  $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!edit||tool==="pan");$("widthVal").textContent=width;
+  $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!drawingEnabled()||tool==="pan");$("widthVal").textContent=width;
   updateShareControls();updateDiscussionControls()
 }
 function setMode(next){if(!project||busy||remote&&next==="markup")return;resetInteraction();mode=next;reviewFocus=false;if(next!=="markup")focusMode=false;controls();resizeView();if(dirty&&!remote)saveNow()}
-function setDrawingFocus(next){if(!project||busy||remote||mode!=="markup"||focusMode===next)return;resetInteraction();if(next&&tool==="text"&&!$("labelText").value.trim()){status("label");$("labelText").focus();return}focusMode=next;controls();resizeView();if(!next){$("editor").scrollIntoView({block:"start",behavior:"instant"});if(dirty)saveNow()}}
+function setDrawingFocus(next){if(!project||busy||remote||mode!=="markup"||focusMode===next)return;resetInteraction();if(next&&tool==="text"&&!$("labelText").value.trim()){status("label");$("labelText").focus();return}focusMode=next;lastReviewTap=null;controls();resizeView();if(!next){$("editor").scrollIntoView({block:"start",behavior:"instant"});if(dirty)saveNow()}}
 function enterReview(){if(!project)return;resetInteraction();lastReviewTap=null;focusMode=false;mode="review";reviewFocus=true;controls();fit();if(dirty&&!remote)saveNow();$("focusToggle").focus({preventScroll:true})}
 function finishReview(){if(!reviewFocus)return;resetInteraction();lastReviewTap=null;reviewFocus=false;mode=remote?"review":"markup";controls();fit();$("editor").scrollIntoView({block:"start",behavior:"instant"});$("modeReview").focus({preventScroll:true})}
 $("focusToggle").onclick=()=>reviewFocus?finishReview():setDrawingFocus(!focusMode);$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
-$("modeMarkup").onclick=()=>{if(remote||busy||!project)return;if(mode!=="markup")setMode("markup");else setDrawingFocus(true)};$("modeReview").onclick=()=>{if(!busy)enterReview()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&reviewFocus){e.preventDefault();finishReview()}});
+$("modeMarkup").onclick=()=>{if(remote||busy||!project)return;if(mode!=="markup")setMode("markup");else $("focusToggle").focus({preventScroll:true})};$("modeReview").onclick=()=>{if(!busy)enterReview()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(reviewFocus||focusMode)){e.preventDefault();if(reviewFocus)finishReview();else setDrawingFocus(false)}});
 // A viewport-sized raster avoids huge GPU layers when a large photo is zoomed.
 let offsetX=0,offsetY=0,viewW=0,viewH=0,dpr=1,cameraFit=1;
 const MAX_ZOOM=8, MIN_PINCH=24, clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -188,7 +190,7 @@ function setPosition(x,y){
   const w=project.w*scale,h=project.h*scale;
   if(fitMode){offsetX=(viewW-w)/2;offsetY=(viewH-h)/2}
   else{
-    if(mode==="review"){
+    if(!drawingEnabled()){
       offsetX=w<=viewW?(viewW-w)/2:clamp(x,viewW-w,0);
       offsetY=h<=viewH?(viewH-h)/2:clamp(y,viewH-h,0);
     }else{
@@ -237,12 +239,12 @@ function render(){
 }
 function apply(op,reverse=false){if(op.kind==="add"){if(reverse)project.marks.splice(op.index,1);else project.marks.splice(op.index,0,op.mark)}else if(op.kind==="remove"){if(reverse)project.marks.splice(op.index,0,op.mark);else project.marks.splice(op.index,1)}else if(op.kind==="clear"){project.marks=reverse?op.marks.slice():[]}}
 function commit(op){if(remote||mode!=="markup"||busy)return;apply(op);project.undo.push(op);if(project.undo.length>40)project.undo.shift();project.redo=[];render();controls();changed()}
-function addMark(m){if(project.marks.length>=500){status("limit",true);return}commit({kind:"add",index:project.marks.length,mark:m})}
+function addMark(m){if(!drawingEnabled())return;if(project.marks.length>=500){status("limit",true);return}commit({kind:"add",index:project.marks.length,mark:m})}
 function undo(){if(remote||mode!=="markup"||busy||!project?.undo.length)return;const op=project.undo.pop();apply(op,true);project.redo.push(op);render();controls();changed()}
 function redo(){if(remote||mode!=="markup"||busy||!project?.redo.length)return;const op=project.redo.pop();apply(op);project.undo.push(op);render();controls();changed()}
 function distSeg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/d)):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
 function hit(m,p){const a=m.points[0],b=m.points[m.points.length-1],tol=12/scale+m.width*(m.type==="highlight"?1.5:.5);if(m.type==="text"){ctx.save();ctx.font="700 "+m.font+"px system-ui, sans-serif";const w=ctx.measureText(m.text).width;ctx.restore();return p.x>=a.x-tol&&p.x<=a.x+w+tol&&p.y>=a.y-tol&&p.y<=a.y+m.font+tol}if(m.type==="rect"){const c={x:a.x,y:b.y},d={x:b.x,y:a.y};return Math.min(distSeg(p,a,c),distSeg(p,c,b),distSeg(p,b,d),distSeg(p,d,a))<=tol}if(m.type==="ellipse"){const rx=Math.max(.1,Math.abs(b.x-a.x)/2),ry=Math.max(.1,Math.abs(b.y-a.y)/2);return Math.abs(Math.hypot((p.x-(a.x+b.x)/2)/rx,(p.y-(a.y+b.y)/2)/ry)-1)*Math.min(rx,ry)<=tol}if(m.type==="arrow"&&Math.hypot(p.x-b.x,p.y-b.y)<=tol+m.width*4)return true;if(m.points.length===1)return distSeg(p,a,a)<=tol;return m.points.slice(1).some((q,i)=>distSeg(p,m.points[i],q)<=tol)}
-function eraseAt(p){for(let i=project.marks.length-1;i>=0;i--)if(hit(project.marks[i],p)){commit({kind:"remove",index:i,mark:project.marks[i]});return}}
+function eraseAt(p){if(!drawingEnabled())return;for(let i=project.marks.length-1;i>=0;i--)if(hit(project.marks[i],p)){commit({kind:"remove",index:i,mark:project.marks[i]});return}}
 // Touch snapshots are authoritative on iOS; never combine touch with pointer events.
 function preventNativeGesture(e){if(project&&e.cancelable)e.preventDefault()}
 for(const type of ["gesturestart","gesturechange","gestureend","contextmenu"])view.addEventListener(type,preventNativeGesture,{passive:false,capture:true});
@@ -257,7 +259,7 @@ function startPinch(){stopHold();lastReviewTap=null;draft=null;gesture={type:"pi
 function tapAction(mode,p){if(mode==="erase"){eraseAt(p);return}const t=$("labelText").value.trim();if(!t){status("label");$("labelText").focus();return}addMark({type:"text",color,width:width/scale,font:Math.max(14,width*4)/scale,text:t,points:[p]})}
 function beginSingle(p,touch){
   $("editor").dataset.interacting="true";
-  if(remote||mode==="review"||tool==="pan"||!inImage(p)){startPan(p);return}
+  if(!drawingEnabled()||tool==="pan"||!inImage(p)){startPan(p);return}
   gesture={type:tool==="erase"||tool==="text"?"tap":"draw",mode:tool,x:p.x,y:p.y,moved:false};
   if(gesture.type==="draw"){draft={type:tool,color,width:width/scale,points:[point(p)]};scheduleRender()}
   if(touch&&!fitMode){
@@ -281,11 +283,11 @@ function movePinch(){
 let lastReviewTap=null;
 function reviewTap(p){const now=Date.now();if(lastReviewTap&&now-lastReviewTap.t<330&&Math.hypot(p.x-lastReviewTap.x,p.y-lastReviewTap.y)<25){lastReviewTap=null;if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}else lastReviewTap={...p,t:now}}
 function finishSingle(p){
-  const g=gesture,previousRevision=revision;stopHold();
+  const g=gesture;stopHold();if(!drawingEnabled()){resetInteraction();return}
   if(g?.type==="draw"&&draft){const q=point(p);if(!["pen","highlight"].includes(draft.type))draft.points=[draft.points[0],q];else if(draft.points.length<2500)draft.points.push(q);const m=draft;draft=null;addMark(m)}
   else if(g?.type==="tap"&&!g.moved)tapAction(g.mode,point(p));
   resetInteraction();
-  if(revision!==previousRevision&&!focusMode)setDrawingFocus(true)
+  
 }
 function syncTouches(e){
   const next=new Map();for(const t of e.touches){if(pointers.has(t.identifier)||view.contains(t.target))next.set(t.identifier,localPoint(t.clientX,t.clientY))}
@@ -314,7 +316,7 @@ function touchEnd(e){
   if(project)preventNativeGesture(e);if(inputKind!=="touch")return;
   const was=pointers.size,g=gesture;syncTouches(e);
   if(!pointers.size){
-    if(was===1&&e.changedTouches.length){const t=e.changedTouches[0],p=localPoint(t.clientX,t.clientY);if(g?.type==="draw"||g?.type==="tap")finishSingle(p);else{if((remote||mode==="review")&&g?.type==="pan"&&!g.fromPinch&&!g.moved&&Math.hypot(p.x-g.x,p.y-g.y)<8)reviewTap(p);resetInteraction()}}else resetInteraction()
+    if(was===1&&e.changedTouches.length){const t=e.changedTouches[0],p=localPoint(t.clientX,t.clientY);if(g?.type==="draw"||g?.type==="tap")finishSingle(p);else{if(!drawingEnabled()&&g?.type==="pan"&&!g.fromPinch&&!g.moved&&Math.hypot(p.x-g.x,p.y-g.y)<8)reviewTap(p);resetInteraction()}}else resetInteraction()
   }else if(pointers.size===1){startPan([...pointers.values()][0]);gesture.fromPinch=true}
   else if(pointers.size===2)startPinch();
 }
@@ -331,7 +333,7 @@ view.addEventListener("pointermove",e=>{if(inputKind!=="mouse"||e.pointerId!==mo
 view.addEventListener("pointerup",e=>{if(inputKind==="mouse"&&e.pointerId===mouseId)finishSingle(localPoint(e.clientX,e.clientY))});
 for(const type of ["pointercancel","lostpointercapture"])view.addEventListener(type,e=>{if(inputKind==="mouse"&&e.pointerId===mouseId)resetInteraction()});
 window.addEventListener("blur",resetInteraction);window.addEventListener("pagehide",resetInteraction);document.addEventListener("visibilitychange",()=>{if(document.hidden)resetInteraction()});
-view.addEventListener("dblclick",e=>{if(project&&(remote||mode==="review")){e.preventDefault();const p=localPoint(e.clientX,e.clientY);if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}});
+view.addEventListener("dblclick",e=>{if(project&&!drawingEnabled()){e.preventDefault();const p=localPoint(e.clientX,e.clientY);if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}});
 view.addEventListener("wheel",e=>{if(!project||pointers.size||!(e.ctrlKey||e.metaKey))return;e.preventDefault();const p=localPoint(e.clientX,e.clientY);zoom(scale*Math.exp(-clamp(e.deltaY,-100,100)*.01),p.x,p.y)},{passive:false});
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{resetInteraction();tool=b.dataset.tool;controls()});document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{color=b.dataset.color;controls()});$("width").oninput=()=>{width=Number($("width").value);controls()};$("undo").onclick=undo;$("redo").onclick=redo;for(const n of ["undo","redo","quickUndo","quickRedo","clear","plus","minus","fit"]){$(n).addEventListener("dblclick",e=>e.preventDefault());$(n).addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault()})}$("clear").onclick=()=>{if(project?.marks.length&&confirm(T("clear")+"?"))commit({kind:"clear",marks:project.marks.slice()})};$("minus").onclick=()=>{resetInteraction();zoom(scale/1.3)};$("plus").onclick=()=>{resetInteraction();zoom(scale*1.3)};$("fit").onclick=()=>{resetInteraction();fit()};window.addEventListener("resize",resizeView);if(typeof ResizeObserver!=="undefined"){let resizeFrame=0;const observer=new ResizeObserver(()=>{if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resizeView()})});observer.observe(view)}
 $("upload").onclick=()=>{requestPersistence();$("file").click()};$("file").onchange=async()=>{const input=$("file"),file=input.files[0];if(!file)return;try{if(file.size>30*1024*1024)throw Error("file too large");const name=file.name,type=file.type;const bytes=await file.arrayBuffer();const stable=new File([bytes],name,{type});input.value="";await create(stable)}catch{input.value="";status("bad",true)}};$("blank").onclick=()=>{requestPersistence();create(null)};$("name").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.name=$("name").value.slice(0,100);changed(false)}};$("notes").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.comment=$("notes").value.slice(0,2000);$("noteCount").textContent=project.comment.length+" / 2000";changed(false)}};$("notes").onblur=()=>{if(dirty&&!remote)saveNow().then(list)};$("name").onblur=()=>{if(project)(dirty?saveNow():queue).then(list)};$("save").onclick=()=>saveNow().then(list);$("refresh").onclick=()=>{list();refreshActivity();flushShares()};$("boardRefresh").onclick=()=>refreshBoard();$("boardMore").onclick=()=>refreshBoard(true);$("jumpNew").onclick=()=>{if(!busy)$("newProjectDialog").showModal()};$("newProjectCancel").onclick=()=>$("newProjectDialog").close();$("newPhoto").onclick=()=>{$("newProjectDialog").close();$("upload").click()};$("newBlank").onclick=()=>{$("newProjectDialog").close();$("blank").click()};$("jumpMine").onclick=()=>$("my-board").scrollIntoView({block:"start",behavior:"smooth"});$("jumpShared").onclick=()=>{$("shared-board").scrollIntoView({block:"start",behavior:"smooth"});refreshBoard()};
