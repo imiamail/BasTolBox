@@ -66,4 +66,4 @@ refresh();
 
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
-(()=>{if(!document.getElementById("home-pane"))return;const c=document.createElement("link");c.rel="stylesheet";c.href="home-paths.css?v=20261215-markup-3";document.head.append(c);const s=document.createElement("script");s.src="hvac-data.js?v=20261215-markup-3";s.onload=()=>{const j=document.createElement("script");j.src="home-paths.js?v=20261215-markup-4";document.body.append(j)};document.body.append(s)})();
+(()=>{if(!document.getElementById("home-pane"))return;const c=document.createElement("link");c.rel="stylesheet";c.href="home-paths.css?v=20261215-markup-3";document.head.append(c);const s=document.createElement("script");s.src="hvac-data.js?v=20261215-markup-3";s.onload=()=>{const j=document.createElement("script");j.src="home-paths.js?v=20261215-markup-5";document.body.append(j)};document.body.append(s)})();
