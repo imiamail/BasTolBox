@@ -245,7 +245,7 @@ async function updateProjectMeta(pid,patch){
         req.onsuccess=()=>{const p=req.result;if(!p){tx.abort();return}store.put({...p,...patch})};
         tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Missing project"));
       });
-      status("saved");
+      if(!dirty)status("saved");
     }
     await list();return true;
   }catch{status("failed",true);return false}finally{busy=false}

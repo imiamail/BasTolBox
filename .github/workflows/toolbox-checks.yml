@@ -22,10 +22,11 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html'];
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html'];
           for (const p of pages) {
             const text = fs.readFileSync(p,'utf8');
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
+            for(const m of text.matchAll(/<(?:script|link|img|a)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/gi)){const target=m[1].split(/[?#]/)[0].replace(/^\.\//,'');if(/^[\w./-]+\.(html|js|css|svg|jpg|png|webmanifest)$/.test(target))assert.ok(fs.existsSync(target),p+' missing '+target);}
           }
           new vm.Script(fs.readFileSync('sw.js','utf8'),{filename:'sw.js'});
           new vm.Script(fs.readFileSync('field-training-depth.js','utf8'),{filename:'field-training-depth.js'});
@@ -37,7 +38,8 @@ jobs:
           new vm.Script(fs.readFileSync('academy-hub.js','utf8'),{filename:'academy-hub.js'});
           new vm.Script(fs.readFileSync('entrance-academy.js','utf8'),{filename:'entrance-academy.js'});
           for(const p of ['home-paths.js','hvac-data.js','hvac-academy.js','learning-studio.js','learning-labs.js','field-markup.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
-          console.log('Script syntax and ten guide anchors OK');
+          for(const file of fs.readdirSync('.').filter(p=>p.endsWith('.js')))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+          console.log('All root scripts, nine pages, local asset references and ten guide anchors OK');
           NODE
       - name: Verify BAS virtual lab model
         run: node qa/bas-lab-checks.cjs
@@ -305,6 +307,10 @@ jobs:
               await p.locator('.hv-exam-modes button').nth(1).click();
               for(let i=0;i<24;i++){await p.locator('.hv-quiz .ls-options button').first().click();await p.locator('.hv-quiz .ls-primary').click();}
               assert.match(await p.locator('.hv-quiz .ls-stat').textContent(),/\/ 24/);
+              await p.locator('.hv-quiz button').last().click();
+              assert.equal(new URL(p.url()).hash,'#courses');
+              await p.reload();await p.locator('.hv-course').first().waitFor();
+              assert.equal(await p.locator('.hv-course').count(),13);
               await p.locator('#hv-tabs button').nth(0).click();
               await p.locator('.hv-course').nth(4).locator('button').click();
               assert.equal(await p.locator('.hv-diagram .hv-flow').count(),2);
@@ -313,6 +319,8 @@ jobs:
               assert.match(await p.locator('#hv-title').textContent(),/automatisation/);
               await p.locator('#language').selectOption('ru');
               assert.equal(await p.locator('input[type=file]').count(),1);
+              assert.match(await p.locator('#ls-home').getAttribute('href'),/lang=ru/);
+              assert.match(await p.locator('#hv-credits').getAttribute('href'),/lang=ru#image-credits/);
               await p.goto('http://localhost:8080/index.html?lang=ru');
               await p.locator('#mb-paths [data-path="markup"]').click();
               await p.locator('#blank').click();
@@ -390,6 +398,11 @@ jobs:
               assert.equal(touchRegression.canceled,true);
               assert.equal(touchRegression.fit,100);
               assert.equal(touchRegression.moving,'false');
+              await p.locator('#plus').click();await p.locator('#plus').click();
+              const download= p.waitForEvent('download');await p.locator('#export').click();
+              const exported=await download, data=require('node:fs').readFileSync(await exported.path());
+              assert.equal(data.readUInt32BE(16),1600);assert.equal(data.readUInt32BE(20),1000);
+              await p.locator('#fit').click();
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               if(process.env.TEST_BROWSER==='chromium'){
                 const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -470,6 +483,8 @@ jobs:
               }
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
+              const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
+              assert.equal(cacheRevision,'20261215-audit-1');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
