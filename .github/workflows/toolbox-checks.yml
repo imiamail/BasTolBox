@@ -22,7 +22,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','professional.html'];
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','professional.html','learning-studio.html','hvac-academy.html'];
           for (const p of pages) {
             const text = fs.readFileSync(p,'utf8');
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
@@ -36,6 +36,7 @@ jobs:
           new vm.Script(fs.readFileSync('cec-academy.js','utf8'),{filename:'cec-academy.js'});
           new vm.Script(fs.readFileSync('academy-hub.js','utf8'),{filename:'academy-hub.js'});
           new vm.Script(fs.readFileSync('entrance-academy.js','utf8'),{filename:'entrance-academy.js'});
+          for(const p of ['home-paths.js','hvac-data.js','hvac-academy.js','learning-studio.js','learning-labs.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
           console.log('Script syntax and ten guide anchors OK');
           NODE
       - name: Verify multilingual apprenticeship and entrance content
@@ -217,7 +218,7 @@ jobs:
               await p.locator('#actuated').check();
               assert.equal(await p.locator('#contact-out').textContent(),'CLOSED');
               assert.equal(await p.locator('#fiber-out').textContent(),'0.900 dB');
-              await p.locator('[data-tab="academy"]').click();
+              await p.goto('http://localhost:8080/professional.html?lang=ru#academy');
               await p.locator('#quiz-options button').nth(1).click();
               assert.match(await p.locator('#quiz-feedback').textContent(),/Correct/);
               await p.locator('[data-tab="field"]').click();
