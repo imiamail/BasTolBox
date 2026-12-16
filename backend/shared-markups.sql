@@ -19,7 +19,7 @@ alter table markup_private.drawings enable row level security;
 revoke all on markup_private.drawings from public, anon, authenticated;
 create index if not exists markup_public_order on markup_private.drawings (updated_at desc,id) where is_public;
 
-create or replace function public.markup_publish(p_id text,p_token text,p_title text,p_comment text,p_width integer,p_height integer,p_image text,p_thumb text,p_activate boolean default false)
+create or replace function markup_private.publish(p_id text,p_token text,p_title text,p_comment text,p_width integer,p_height integer,p_image text,p_thumb text,p_activate boolean default false)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare h bytea; oldrow markup_private.drawings%rowtype;
 begin
@@ -42,6 +42,7 @@ begin
    if (select count(*) from markup_private.drawings)>=1000 then return false; end if;
  end if;
  if (oldrow.id is null or not oldrow.is_public) and (select count(*) from markup_private.drawings where is_public)>=100 then return false; end if;
+ if (select coalesce(sum(octet_length(image)::bigint+octet_length(thumb)::bigint),0) from markup_private.drawings where is_public and id<>p_id)+octet_length(p_image)+octet_length(p_thumb)>80000000 then return false; end if;
  insert into markup_private.drawings as d(id,owner_hash,is_public,title,comment,width,height,image,thumb,updated_at)
  values(p_id,h,true,p_title,p_comment,p_width,p_height,p_image,p_thumb,pg_catalog.now())
  on conflict(id) do update set is_public=true,title=excluded.title,comment=excluded.comment,width=excluded.width,height=excluded.height,image=excluded.image,thumb=excluded.thumb,updated_at=excluded.updated_at
@@ -49,7 +50,7 @@ begin
  return found;
 end $$;
 
-create or replace function public.markup_unpublish(p_id text,p_token text)
+create or replace function markup_private.unpublish(p_id text,p_token text)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare h bytea; oldrow markup_private.drawings%rowtype;
 begin
@@ -68,18 +69,32 @@ begin
  return true;
 end $$;
 
-create or replace function public.markup_list(p_offset integer default 0)
+create or replace function markup_private.list(p_offset integer default 0)
 returns jsonb language sql stable security definer set search_path = '' as $$
  select coalesce(jsonb_agg(to_jsonb(x) order by x.updated_at desc,x.id),'[]'::jsonb)
  from (select id,title,comment,thumb,updated_at from markup_private.drawings where is_public
  order by updated_at desc,id limit 30 offset least(greatest(coalesce(p_offset,0),0),100)) x
 $$;
 
-create or replace function public.markup_read(p_id text)
+create or replace function markup_private.read(p_id text)
 returns jsonb language sql stable security definer set search_path = '' as $$
  select to_jsonb(x) from (select id,title,comment,width,height,image,updated_at from markup_private.drawings where is_public and id=p_id) x
 $$;
 
+-- Public invoker wrappers; privileged implementations live outside the exposed API schema.
+create or replace function public.markup_publish(p_id text,p_token text,p_title text,p_comment text,p_width integer,p_height integer,p_image text,p_thumb text,p_activate boolean default false)
+returns boolean language sql security invoker set search_path='' as $$
+ select markup_private.publish(p_id,p_token,p_title,p_comment,p_width,p_height,p_image,p_thumb,p_activate)
+$$;
+create or replace function public.markup_unpublish(p_id text,p_token text)
+returns boolean language sql security invoker set search_path='' as $$ select markup_private.unpublish(p_id,p_token) $$;
+create or replace function public.markup_list(p_offset integer default 0)
+returns jsonb language sql stable security invoker set search_path='' as $$ select markup_private.list(p_offset) $$;
+create or replace function public.markup_read(p_id text)
+returns jsonb language sql stable security invoker set search_path='' as $$ select markup_private.read(p_id) $$;
+grant usage on schema markup_private to anon,authenticated;
+revoke all on all functions in schema markup_private from public,anon,authenticated;
+grant execute on function markup_private.publish(text,text,text,text,integer,integer,text,text,boolean),markup_private.unpublish(text,text),markup_private.list(integer),markup_private.read(text) to anon,authenticated;
 revoke all on function public.markup_publish(text,text,text,text,integer,integer,text,text,boolean) from public,anon,authenticated;
 revoke all on function public.markup_unpublish(text,text) from public,anon,authenticated;
 revoke all on function public.markup_list(integer) from public,anon,authenticated;

@@ -132,14 +132,14 @@ jobs:
               assert.equal(await p.locator('#search').inputValue(),'Contre-écrou');
               assert.equal(await p.locator('[data-reading-anchor="fitting-4"]').count(),1);
               assert.ok(p.url().includes('fittings.html'));
-              await p.goto('http://localhost:8080/field-guides.html#fiber-pro');
+              await p.goto('http://localhost:8080/field-guides.html?lang=en#fiber-pro');
               assert.equal(await p.locator('#fp-out').textContent(),'1.320 dB');
               await p.locator('#fiber-pro > .field-depth').waitFor();
               await p.locator('#mp-check').click();
               assert.match(await p.locator('#mp-out').textContent(),/Correct/);
               await p.locator('#ep-grade').click();
               assert.match(await p.locator('#ep-score').textContent(),/0 \/ 12/);
-              await p.goto('http://localhost:8080/index.html?section=network');
+              await p.goto('http://localhost:8080/index.html?section=network&lang=en');
               await p.locator('#mb-subject-library').waitFor();
               assert.equal(await p.locator('#mb-subject-library .mb-topic-grid button').count(),7);
               await p.locator('#mb-subject-library .mb-topic-grid button').nth(5).click();
