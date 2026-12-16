@@ -120,6 +120,13 @@ jobs:
               await p.locator('#base-find').fill('');
               assert.equal(await p.locator('#base-find-results a').count(),0);
               assert.equal(await p.locator('link[rel=manifest]').getAttribute('href'),'manifest.webmanifest');
+              await p.goto('http://localhost:8080/fittings.html?lang=fr');
+              await p.locator('#search').fill('Contre-écrou');
+              await p.locator('[data-reading-anchor="fitting-4"]').waitFor();
+              await p.locator('[data-dock="language"]').click();await p.locator('[data-dock-language="hi"]').click();
+              assert.equal(await p.locator('#search').inputValue(),'Contre-écrou');
+              assert.equal(await p.locator('[data-reading-anchor="fitting-4"]').count(),1);
+              assert.ok(p.url().includes('fittings.html'));
               await p.goto('http://localhost:8080/field-guides.html#fiber-pro');
               assert.equal(await p.locator('#fp-out').textContent(),'1.320 dB');
               await p.locator('#fiber-pro > .field-depth').waitFor();
@@ -511,7 +518,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-language-5');
+              assert.equal(cacheRevision,'20261215-language-6');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');

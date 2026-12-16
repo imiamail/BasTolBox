@@ -50,18 +50,40 @@ const partialText={en:"Original text retained where translation is not yet avail
 const partialLabel=code=>partialText[code]||partialText.en;
 function setPreferred(code){try{localStorage.setItem("bas.language",code);const u=new URL(location.href);u.searchParams.set("lang",code);history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch{}}
 function showPartial(code){let n=q("#mb-partial-language");if(!n){n=el("p","mb-partial-language");n.id="mb-partial-language";n.setAttribute("role","status");(q("main")||document.body).prepend(n)}n.textContent=partialLabel(code);n.lang=code;n.dir=["ar","ur"].includes(code)?"rtl":"ltr"}
+// Preserve the actual reading anchor, not only the old pixel offset.
+// Stable anchors survive translated content changing its height.
+function anchorSelector(node){
+ if(node.id)return "#"+CSS.escape(node.id);
+ if(node.dataset.readingAnchor)return '[data-reading-anchor="'+CSS.escape(node.dataset.readingAnchor)+'"]';
+ return null
+}
+function readingState(){
+ const candidates=qa("main [data-reading-anchor], main section[id], main article[id], #home-pane [data-reading-anchor], #field-guide, #out, #editor").filter(n=>n.getClientRects().length);
+ const line=Math.min(130,window.innerHeight*.25);let best=null,rank=Infinity;
+ for(const n of candidates){const r=n.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)continue;const score=r.top<=line&&r.bottom>line?Math.abs(r.top-line)*.25:Math.abs(r.top-line)+100;if(score<rank){rank=score;best=n}}
+ const details=qa("main details[open]").map(n=>{const parent=n.closest("[data-reading-anchor], section[id], article[id], #field-guide");const selector=parent&&anchorSelector(parent);return selector?{selector,index:qa("details",parent).indexOf(n)}:null}).filter(Boolean);
+ return {y:scrollY,selector:best&&anchorSelector(best),offset:best?best.getBoundingClientRect().top:0,details}
+}
+function restoreReading(saved){
+ if(!saved)return;
+ for(const d of saved.details||[]){const parent=q(d.selector),node=parent&&qa("details",parent)[d.index];if(node)node.open=true}
+ const n=saved.selector&&q(saved.selector);
+ if(n&&n.getClientRects().length)scrollTo({top:scrollY+n.getBoundingClientRect().top-saved.offset,behavior:"instant"});
+ else scrollTo({top:saved.y,behavior:"instant"})
+}
+function afterLanguage(saved){requestAnimationFrame(()=>requestAnimationFrame(()=>restoreReading(saved)))}
 function selectLocale(code){
  const target=languagePicker(),supported=Array.from(target?.options||[]).some(o=>o.value===code&&!o.disabled);
- const y=window.scrollY;
+ const saved=readingState();
  if(!supported){
-   document.documentElement.dataset.mbLocale=code;setPreferred(code);showPartial(code);renderDock();return
+   document.documentElement.dataset.mbLocale=code;setPreferred(code);showPartial(code);renderDock();afterLanguage(saved);return
  }
  delete document.documentElement.dataset.mbLocale;q("#mb-partial-language")?.remove();
  setPreferred(code);
  if(target.value!==code){target.value=code;target.dispatchEvent(new Event("change",{bubbles:true}));}
  // The page's own renderer owns the active lesson and input values.
  // Restore the reading position after its synchronous render.
- requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:y,behavior:"instant"})));
+ afterLanguage(saved);
  renderDock();
 }
 function initialLocale(){
@@ -105,5 +127,5 @@ function mountSources(){if(!location.pathname.endsWith("about-project.html")||q(
 let pending=false;function sync(){renderDock();mountLibrary();mountSources()}function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;sync()})}
 if(mainApp){new MutationObserver(schedule).observe(pane,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});new MutationObserver(schedule).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});const sn=q("#v11-subnav");if(sn)new MutationObserver(schedule).observe(sn,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});const section=new URLSearchParams(location.search).get("section");if(section&&findNav(section)){restoring=true;try{findNav(section).click()}finally{restoring=false}const u=new URL(location.href);u.searchParams.delete("section");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-mb-locale"]});
-const picker=languagePicker();picker?.addEventListener("change",()=>{delete document.documentElement.dataset.mbLocale;q("#mb-partial-language")?.remove();setPreferred(picker.value);schedule()});sync();
+const picker=languagePicker();picker?.addEventListener("change",()=>{const saved=readingState();afterLanguage(saved)},{capture:true});picker?.addEventListener("change",()=>{delete document.documentElement.dataset.mbLocale;q("#mb-partial-language")?.remove();setPreferred(picker.value);schedule()});sync();
 })();
