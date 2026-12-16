@@ -39,6 +39,8 @@ jobs:
           for(const p of ['home-paths.js','hvac-data.js','hvac-academy.js','learning-studio.js','learning-labs.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
           console.log('Script syntax and ten guide anchors OK');
           NODE
+      - name: Verify BAS virtual lab model
+        run: node qa/bas-lab-checks.cjs
       - name: Verify multilingual apprenticeship and entrance content
         run: |
           node <<'NODE'
@@ -285,6 +287,13 @@ jobs:
               assert.equal(await p.locator('.hv-course').count(),13);
               assert.equal(await p.evaluate(()=>MB_HVAC.topics.reduce((n,t)=>n+t.questions.length,0)),44);
               assert.equal(await p.locator('#language option').count(),12);
+              await p.locator('#hv-tabs button').nth(2).click();
+              await p.locator('.bas-live').first().waitFor();
+              assert.equal(await p.locator('.bas-meter').count(),4);
+              await p.locator('.bas-controls select').nth(1).selectOption('lock');
+              assert.equal(await p.locator('.bas-meter strong').nth(1).textContent(),'0%');
+              await p.locator('.bas-pointmap button').first().click();
+              assert.match(await p.locator('.bas-pointmap + p').textContent(),/Аналоговый вход/);
               await p.locator('#hv-tabs button').nth(1).click();
               assert.equal(await p.locator('.hv-exam-modes button').count(),3);
               await p.locator('.hv-exam-modes button').nth(1).click();
