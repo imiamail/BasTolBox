@@ -417,8 +417,9 @@ async function renderLibrary(){
     if(!projects.length)fragment.append(document.createTextNode(T("none")));root.replaceChildren(fragment);librarySignature=signature;
   }catch{librarySignature="";$("libraryStatus").textContent=T("libraryFailed")}
 }
+let sharingBusy=false,pendingLocalOpen=null;
 async function openLocal(pid){
- if(busy)return;
+ if(busy){if(sharingBusy)pendingLocalOpen=pid;return}
  if(!remote&&project?.id===pid){$("editor").scrollIntoView({block:"start",behavior:"instant"});return}
  busy=true;$("libraryStatus").textContent=T("opening");
  try{if(!await canSwitch())return;const p=await db("readonly",s=>s.get(pid));if(!p)throw Error("missing");await open(p);$("editor").scrollIntoView({block:"start",behavior:"instant"});list()}
@@ -509,7 +510,7 @@ async function requestUnpublish(p){
  return !!latest&&!latest.shared&&!latest.syncIntent
 }
 async function toggleShare(pid){
- if(!shareReady||busy)return;busy=true;$("name").readOnly=true;$("notes").readOnly=true;resetInteraction();
+ if(!shareReady||busy)return;busy=true;sharingBusy=true;$("name").readOnly=true;$("notes").readOnly=true;resetInteraction();controls();
  try{
   if(!remote&&project?.id===pid&&dirty&&!await saveNow(false))return;
   await queue;
@@ -518,7 +519,7 @@ async function toggleShare(pid){
   if(!p.shared&&!confirm(T("publicConfirm")))return;
   if(p.shared){await stageShare(p,"unpublish")}else{await stageShare(p,"publish")}
   controls();list();flushShares()
- }catch{setShareState(pid,"shareFailed")}finally{busy=false;controls()}
+ }catch{setShareState(pid,"shareFailed")}finally{sharingBusy=false;busy=false;controls();const next=pendingLocalOpen;pendingLocalOpen=null;if(next)openLocal(next)}
 }
 $("shareProject").onclick=()=>{if(project&&!remote)toggleShare(project.id)};
 $("shareRetry").onclick=async()=>{if(!project||remote||!project.shared||busy)return;const pid=project.id;if(dirty&&!await saveNow(false))return;const p=await db("readonly",s=>s.get(pid));if(!p)return;if(!p.syncIntent){if(!confirm(T("publicConfirm")))return;await stageShare(p,"publish")}await flushShares()};
