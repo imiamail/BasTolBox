@@ -98,7 +98,11 @@ jobs:
           node qa/field-markup-checks.cjs
       - name: Smoke test calculations and offline pages
         run: |
-          python3 -m http.server 8080 > /tmp/toolbox-server.log 2>&1 &
+          # Test an isolated static copy with sharing disabled; never hit the production board.
+          mkdir -p /tmp/mybas-smoke
+          tar --exclude=.git --exclude=node_modules -cf - . | tar -xf - -C /tmp/mybas-smoke
+          printf 'window.MB_SHARE_CONFIG=Object.freeze({url:"",key:""});\n' > /tmp/mybas-smoke/field-share-config.js
+          python3 -m http.server 8080 --directory /tmp/mybas-smoke > /tmp/toolbox-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://localhost:8080/ >/dev/null && break; sleep 1; done
           node <<'NODE'
           const engine = require('playwright')[process.env.TEST_BROWSER], assert = require('node:assert/strict');

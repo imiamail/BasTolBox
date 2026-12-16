@@ -73,7 +73,7 @@ async function stroke(p,dy=0){
  await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('boardStatus').textContent==='No shared drawings yet.');
  assert.equal(records.get(id).active,false);assert.equal((await localRows(p)).length,1);
  await p.locator('#blank').click();await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);
- const recovery=await browser.newContext({serviceWorkers:'block'});const rp=await recovery.newPage();await rp.goto(base);
+ const recovery=await browser.newContext({serviceWorkers:'block'});await recovery.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"",key:""};'}));const rp=await recovery.newPage();await rp.goto(base);
  await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await rp.waitForFunction(()=>document.querySelectorAll('#library .saved').length===1);
  const restored=await localRows(rp);assert.equal(restored[0].id,id);assert.equal(restored[0].marks,3);assert.equal(restored[0].comment,'Use the red route above the ceiling.');
