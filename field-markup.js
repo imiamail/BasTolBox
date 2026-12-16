@@ -85,7 +85,8 @@ undo:"Undo|Отмена|Скасувати|Annuler|Deshacer|تراجع|पूर
 redo:"Redo|Повтор|Повторити|Rétablir|Rehacer|إعادة|फिर करें|ਦੁਹਰਾਓ|دوبارہ|I-redo|重做|重做",
 clear:"Clear marks|Очистить разметку|Очистити розмітку|Effacer marques|Borrar marcas|مسح العلامات|चिह्न हटाएं|ਨਿਸ਼ਾਨ ਹਟਾਓ|نشانات مٹائیں|Alisin ang marka|清除标注|清除標註",
 fit:"Fit|Вписать|Вписати|Ajuster|Ajustar|ملاءمة|फिट|ਫਿੱਟ|فٹ|Fit|适应|符合",
-hint:"Draw with one finger. Pinch or drag with two fingers. Hold still for a moment, then drag to move when zoomed.|Рисуй одним пальцем. Двумя пальцами увеличивай и перемещай. На увеличенном фото удержи палец, затем двигай план.|Малюй одним пальцем. Двома пальцями збільшуй і переміщуй. На збільшеному фото затримай палець, потім рухай план.|Dessinez avec un doigt. Pincez ou déplacez avec deux doigts. Sur une image agrandie, maintenez un doigt puis glissez.|Dibuja con un dedo. Pellizca o desplaza con dos dedos. Con zoom, mantén pulsado y arrastra.|ارسم بإصبع واحد. كبّر وحرّك بإصبعين. عند التكبير اضغط مطولاً ثم اسحب للتحريك.|एक उंगली से बनाएं। दो उंगलियों से ज़ूम या खिसकाएं। ज़ूम पर उंगली रोकें, फिर खिसकाएं।|ਇੱਕ ਉਂਗਲ ਨਾਲ ਬਣਾਓ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਜ਼ੂਮ ਜਾਂ ਹਿਲਾਓ। ਜ਼ੂਮ ਕਰਨ ਮਗਰੋਂ ਉਂਗਲ ਰੋਕ ਕੇ ਖਿੱਚੋ।|ایک انگلی سے بنائیں۔ دو انگلیوں سے زوم یا حرکت دیں۔ زوم پر انگلی روک کر پھر کھینچیں۔|Gumuhit gamit ang isang daliri. Mag-pinch o mag-drag gamit ang dalawang daliri. Kapag naka-zoom, hawakan sandali at i-drag.|单指绘制，双指缩放或平移。放大后长按再拖动可移动图片。|單指繪製，雙指縮放或平移。放大後長按再拖曳可移動圖片。",
+hint:"Swipe to move. Hold briefly, then draw. Pinch to zoom.|Свайп — перемещение. Задержи палец, затем рисуй. Два пальца — масштаб.|Свайп — переміщення. Затримай палець, потім малюй. Два пальці — масштаб.|Glissez pour déplacer. Maintenez brièvement, puis dessinez. Pincez pour zoomer.|Desliza para mover. Mantén pulsado un instante y dibuja. Pellizca para ampliar.|اسحب للتحريك. اضغط لحظة ثم ارسم. كبّر بإصبعين.|खिसकाने के लिए स्वाइप करें। थोड़ी देर रोकें, फिर बनाएं। दो उंगलियों से ज़ूम करें।|ਹਿਲਾਉਣ ਲਈ ਸਵਾਈਪ ਕਰੋ। ਥੋੜ੍ਹਾ ਰੋਕੋ, ਫਿਰ ਬਣਾਓ। ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਜ਼ੂਮ ਕਰੋ।|حرکت کے لیے سوائپ کریں۔ لمحہ بھر روکیں، پھر بنائیں۔ دو انگلیوں سے زوم کریں۔|Mag-swipe para ilipat. Hawakan sandali, saka gumuhit. Pinch para mag-zoom.|滑动移动，短按停留后绘制，双指缩放。|滑動移動，短按停留後繪製，雙指縮放。",
+drawReady:"Draw now|Рисуй|Малюй|Dessinez|Dibuja|ارسم الآن|अब बनाएं|ਹੁਣ ਬਣਾਓ|اب بنائیں|Gumuhit na|现在绘制|現在繪製",
 original:"Marks are editable separately; the background is not changed by drawing.|Разметка редактируется отдельно, фон при рисовании не меняется.|Розмітка редагується окремо, фон не змінюється.|Les annotations sont séparées du fond.|Las marcas se editan sin cambiar el fondo.|العلامات منفصلة عن الخلفية.|चिह्न पृष्ठभूमि से अलग संपादित होते हैं।|ਨਿਸ਼ਾਨ ਪਿਛੋਕੜ ਤੋਂ ਵੱਖ ਸੋਧੇ ਜਾਂਦੇ ਹਨ।|نشانات پس منظر سے الگ ہیں۔|Hiwalay ang mga marka sa background.|标注与底图分开编辑。|標註與底圖分開編輯。",
 projects:"My saved markups|Мои сохранённые проекты|Мої збережені проєкти|Mes annotations|Mis proyectos guardados|مشاريعي المحفوظة|मेरे सहेजे प्रोजेक्ट|ਮੇਰੇ ਸੰਭਾਲੇ ਪ੍ਰੋਜੈਕਟ|میرے محفوظ پروجیکٹ|Mga naka-save na proyekto|我的已保存项目|我的已儲存專案",
 refresh:"Refresh|Обновить|Оновити|Actualiser|Actualizar|تحديث|रीफ़्रेश|ਰਿਫ੍ਰੈਸ਼|تازہ کریں|I-refresh|刷新|重新整理",
@@ -158,7 +159,7 @@ function drawingEnabled(){return !!project&&!remote&&mode==="markup"&&focusMode&
   $("tools").hidden=!edit||focusMode;document.querySelector(".settings").hidden=!edit||focusMode;$("focusToggle").hidden=!edit&&!reviewFocus;$("focusToggle").setAttribute("aria-pressed",String(focusMode||reviewFocus));$("focusLabel").textContent=T(focusMode||reviewFocus?"showTools":"focus");$("quickHistory").hidden=true;$("quickUndo").disabled=!edit||!project?.undo.length;$("quickRedo").disabled=!edit||!project?.redo.length;document.body.classList.toggle("markup-focus",edit&&focusMode);document.body.classList.toggle("markup-review",on&&reviewFocus);
   $("modeMarkup").disabled=remote;$("modeMarkup").setAttribute("aria-pressed",String(edit));$("modeReview").setAttribute("aria-pressed",String(on&&!edit));
   $("editor").dataset.mode=edit?"markup":"review";$("viewOnly").hidden=!remote;$("originalHint").hidden=remote;
-  $("editor").dataset.drawing=String(drawingEnabled());$("hint").textContent=T(edit?(focusMode?"hint":"lockedHint"):"reviewHint");$("focusToggle").firstElementChild.textContent=focusMode||reviewFocus?"✓":"✎";
+  $("editor").dataset.drawing=String(drawingEnabled());$("drawGestureHint").textContent=T($("editor").dataset.armed==="true"?"drawReady":"hint");$("hint").textContent=T(edit?(focusMode?"hint":"lockedHint"):"reviewHint");$("focusToggle").firstElementChild.textContent=focusMode||reviewFocus?"✓":"✎";
   $("notes").readOnly=!edit;$("notes").placeholder=edit?T("notesHint"):T("noNotes");
   $("notePolicy").textContent=T(remote||project?.shared?"notesPublic":"notesPrivacy");$("noteCount").textContent=($("notes").value.length)+" / 2000";
   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));document.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
@@ -249,27 +250,40 @@ function eraseAt(p){if(!drawingEnabled())return;for(let i=project.marks.length-1
 function preventNativeGesture(e){if(project&&e.cancelable)e.preventDefault()}
 for(const type of ["gesturestart","gesturechange","gestureend","contextmenu"])view.addEventListener(type,preventNativeGesture,{passive:false,capture:true});
 function point(p){const q=imagePoint(p.x,p.y);return {x:clamp(q.x,0,project.w),y:clamp(q.y,0,project.h)}}
-let holdTimer=0,inputKind=null,mouseId=null;
+const DRAW_HOLD_MS=220, SWIPE_SLOP=8, STROKE_SLOP=5;
+ let holdTimer=0,inputKind=null,mouseId=null;
+ function setArmed(on){$("editor").dataset.armed=String(on);$("drawGestureHint").textContent=T(on?"drawReady":"hint")}
 function stopHold(){clearTimeout(holdTimer);holdTimer=0}
 function moving(on){view.dataset.moving=String(on);if(on)$("editor").dataset.interacting="true";else if(!pointers.size)$("editor").dataset.interacting="false"}
-function resetInteraction(){stopHold();draft=null;pointers.clear();gesture=null;inputKind=null;mouseId=null;moving(false);$("editor").dataset.interacting="false";scheduleRender();if(project)requestAnimationFrame(resizeView)}
+function resetInteraction(){stopHold();setArmed(false);draft=null;pointers.clear();gesture=null;inputKind=null;mouseId=null;moving(false);$("editor").dataset.interacting="false";scheduleRender();if(project)requestAnimationFrame(resizeView)}
 function pinch(){const [a,b]=[...pointers.values()];return {distance:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
-function startPan(p){stopHold();draft=null;gesture={type:"pan",x:p.x,y:p.y,left:offsetX,top:offsetY};moving(true);scheduleRender()}
-function startPinch(){stopHold();lastReviewTap=null;draft=null;gesture={type:"pinch",last:pinch()};moving(true);scheduleRender()}
+function startPan(p){stopHold();setArmed(false);draft=null;gesture={type:"pan",x:p.x,y:p.y,left:offsetX,top:offsetY};moving(true);scheduleRender()}
+function startPinch(){stopHold();setArmed(false);lastReviewTap=null;draft=null;gesture={type:"pinch",last:pinch()};moving(true);scheduleRender()}
 function tapAction(mode,p){if(mode==="erase"){eraseAt(p);return}const t=$("labelText").value.trim();if(!t){status("label");$("labelText").focus();return}addMark({type:"text",color,width:width/scale,font:Math.max(14,width*4)/scale,text:t,points:[p]})}
+function armDrawing(p,touch){
+  gesture={type:tool==="erase"||tool==="text"?"tap":"draw",mode:tool,x:p.x,y:p.y,moved:false,touch};
+  if(gesture.type==="draw")draft={type:tool,color,width:width/scale,points:[point(p)]};
+  if(touch)setArmed(true);
+  scheduleRender()
+}
 function beginSingle(p,touch){
   $("editor").dataset.interacting="true";
   if(!drawingEnabled()||tool==="pan"||!inImage(p)){startPan(p);return}
-  gesture={type:tool==="erase"||tool==="text"?"tap":"draw",mode:tool,x:p.x,y:p.y,moved:false};
-  if(gesture.type==="draw"){draft={type:tool,color,width:width/scale,points:[point(p)]};scheduleRender()}
-  if(touch&&!fitMode){
-    const g=gesture;holdTimer=setTimeout(()=>{if(gesture===g&&!g.moved&&pointers.size===1)startPan([...pointers.values()][0])},750)
-  }
+  if(!touch){armDrawing(p,false);return}
+  // A normal finger swipe always pans; drawing needs a stationary hold first.
+  const pending=gesture={type:"pending",x:p.x,y:p.y};
+  holdTimer=setTimeout(()=>{
+    if(gesture!==pending||!drawingEnabled()||pointers.size!==1)return;
+    const q=[...pointers.values()][0];
+    if(Math.hypot(q.x-pending.x,q.y-pending.y)>=SWIPE_SLOP){startPan({x:pending.x,y:pending.y});moveSingle(q);return}
+    if(inImage(q))armDrawing(q,true);else startPan(q)
+  },DRAW_HOLD_MS)
 }
 function moveSingle(p){
+  if(gesture?.type==="pending"){if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>=SWIPE_SLOP){const origin={x:gesture.x,y:gesture.y};startPan(origin);moveSingle(p)}return}
   if(gesture?.type==="pan"){if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>8){gesture.moved=true;lastReviewTap=null}setPosition(gesture.left+p.x-gesture.x,gesture.top+p.y-gesture.y);return}
   if(!gesture)return;
-  if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>7){gesture.moved=true;stopHold()}
+  if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>=(gesture.type==="draw"?STROKE_SLOP:SWIPE_SLOP)){gesture.moved=true;stopHold()}
   if(!draft)return;const q=point(p);
   if(["pen","highlight"].includes(draft.type)){const last=draft.points[draft.points.length-1];if(draft.points.length<2500&&Math.hypot(q.x-last.x,q.y-last.y)>=.8/scale)draft.points.push(q)}else draft.points=[draft.points[0],q];
   scheduleRender()
@@ -284,8 +298,8 @@ let lastReviewTap=null;
 function reviewTap(p){const now=Date.now();if(lastReviewTap&&now-lastReviewTap.t<330&&Math.hypot(p.x-lastReviewTap.x,p.y-lastReviewTap.y)<25){lastReviewTap=null;if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}else lastReviewTap={...p,t:now}}
 function finishSingle(p){
   const g=gesture;stopHold();if(!drawingEnabled()){resetInteraction();return}
-  if(g?.type==="draw"&&draft){const q=point(p);if(!["pen","highlight"].includes(draft.type))draft.points=[draft.points[0],q];else if(draft.points.length<2500)draft.points.push(q);const m=draft;draft=null;addMark(m)}
-  else if(g?.type==="tap"&&!g.moved)tapAction(g.mode,point(p));
+  if(g?.type==="draw"&&draft&&(!g.touch||g.moved||Math.hypot(p.x-g.x,p.y-g.y)>=STROKE_SLOP)){const q=point(p);if(!["pen","highlight"].includes(draft.type))draft.points=[draft.points[0],q];else if(draft.points.length<2500)draft.points.push(q);const m=draft;draft=null;addMark(m)}
+  else if(g?.type==="tap"&&!g.moved&&Math.hypot(p.x-g.x,p.y-g.y)<SWIPE_SLOP)tapAction(g.mode,point(p));
   resetInteraction();
   
 }
@@ -301,7 +315,7 @@ function touchStart(e){
   syncTouches(e);
   if(pointers.size===1){stopHold();draft=null;gesture=null;moving(false);beginSingle([...pointers.values()][0],true)}
   else if(pointers.size===2)startPinch();
-  else if(pointers.size>2){stopHold();draft=null;gesture={type:"blocked"};moving(true);scheduleRender()}
+  else if(pointers.size>2){stopHold();setArmed(false);draft=null;gesture={type:"blocked"};moving(true);scheduleRender()}
 }
 function touchMove(e){
   if(!project)return;preventNativeGesture(e);
@@ -310,7 +324,7 @@ function touchMove(e){
   if(pointers.size===2){if(!same||gesture?.type!=="pinch")startPinch();else movePinch()}
   else if(pointers.size===1){const p=[...pointers.values()][0];if(!same||gesture?.type==="pinch"||gesture?.type==="blocked")startPan(p);else moveSingle(p)}
   else if(!pointers.size)resetInteraction();
-  else{stopHold();draft=null;gesture={type:"blocked"};scheduleRender()}
+  else{stopHold();setArmed(false);draft=null;gesture={type:"blocked"};scheduleRender()}
 }
 function touchEnd(e){
   if(project)preventNativeGesture(e);if(inputKind!=="touch")return;
