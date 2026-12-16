@@ -382,6 +382,7 @@ jobs:
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               // Review mode cannot create marks. Notes remain attached to the same IndexedDB record.
               const localBefore=await p.locator('#library .saved').count();
+              await p.locator('#library .saved[data-active=true]').waitFor();
               const currentId=await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id');
               await p.locator('#notes').fill('Route above ceiling – room 204');
               await p.locator('#modeReview').click();
@@ -392,6 +393,7 @@ jobs:
               assert.equal(await p.locator('#library .saved').count(),localBefore);
               await p.reload();
               await p.waitForFunction(()=>document.getElementById('notes').value==='Route above ceiling – room 204');
+              await p.locator('#library .saved[data-active=true]').waitFor();
               assert.equal(await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id'),currentId);
               assert.equal(await p.locator('#shareProject').isDisabled(),true);
               assert.equal(await p.locator('#sharedLibrary .sharedCard').count(),0);
@@ -534,7 +536,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-share-1');
+              assert.equal(cacheRevision,'20261215-share-2');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
