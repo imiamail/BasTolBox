@@ -23,8 +23,8 @@ commentFailed:"Comment not confirmed. Try again.|Комментарий не п�
 commentSent:"Comment sent|Комментарий отправлен|Коментар надіслано|Commentaire envoyé|Comentario enviado|تم إرسال التعليق|टिप्पणी भेजी गई|ਟਿੱਪਣੀ ਭੇਜੀ ਗਈ|تبصرہ بھیج دیا گیا|Naipadala ang komento|评论已发送|留言已傳送",
 removeComment:"Remove comment|Удалить комментарий|Видалити коментар|Supprimer le commentaire|Eliminar comentario|حذف التعليق|टिप्पणी हटाएँ|ਟਿੱਪਣੀ ਹਟਾਓ|تبصرہ حذف کریں|Alisin ang komento|删除评论|刪除留言",
 discussionUnavailable:"Discussion unavailable or drawing no longer shared.|Обсуждение недоступно или рисунок больше не опубликован.|Обговорення недоступне або рисунок більше не опубліковано.|Discussion indisponible ou dessin retiré.|Conversación no disponible o dibujo retirado.|النقاش غير متاح أو الرسم غير مشترك.|चर्चा उपलब्ध नहीं या चित्र अब साझा नहीं है।|ਚਰਚਾ ਉਪਲਬਧ ਨਹੀਂ ਜਾਂ ਚਿੱਤਰ ਸਾਂਝਾ ਨਹੀਂ।|گفتگو دستیاب نہیں یا ڈرائنگ شیئر نہیں۔|Hindi available ang talakayan o hindi na shared ang drawing.|讨论不可用或图纸已取消共享。|討論不可用或圖面已取消共享。",
-focus:"Focus mode|Чистый холст|Чисте полотно|Mode concentration|Modo enfoque|وضع التركيز|फ़ोकस मोड|ਫੋਕਸ ਮੋਡ|فوکس موڈ|Focus mode|专注模式|專注模式",
-showTools:"Show tools|Показать инструменты|Показати інструменти|Afficher les outils|Mostrar herramientas|إظهار الأدوات|टूल दिखाएँ|ਟੂਲ ਵੇਖਾਓ|ٹول دکھائیں|Ipakita ang tools|显示工具|顯示工具",
+focus:"Start drawing|Начать рисование|Почати малювання|Commencer à dessiner|Empezar a dibujar|بدء الرسم|चित्र बनाना शुरू करें|ਚਿੱਤਰ ਬਣਾਉਣਾ ਸ਼ੁਰੂ ਕਰੋ|ڈرائنگ شروع کریں|Magsimulang gumuhit|开始绘制|開始繪製",
+showTools:"Done|Готово|Готово|Terminé|Listo|تم|हो गया|ਹੋ ਗਿਆ|ہو گیا|Tapos na|完成|完成",
 backup:"Back up projects|Резервная копия проектов|Резервна копія проєктів|Sauvegarder les projets|Respaldar proyectos|نسخ المشاريع احتياطياً|प्रोजेक्ट बैकअप|ਪ੍ਰੋਜੈਕਟ ਬੈਕਅੱਪ|پروجیکٹ بیک اپ|Backup ng projects|备份项目|備份專案",
 restore:"Restore backup|Восстановить копию|Відновити копію|Restaurer la sauvegarde|Restaurar copia|استعادة النسخة|बैकअप बहाल करें|ਬੈਕਅੱਪ ਬਹਾਲ ਕਰੋ|بیک اپ بحال کریں|I-restore ang backup|恢复备份|還原備份",
 backupWarning:"The backup contains private drawings and ownership keys. Keep it secure. Do not share this file.|Копия содержит личные рисунки и ключи владельца. Храни её в безопасности, не отправляй другим.|Копія містить приватні рисунки й ключі власника. Зберігай безпечно, не надсилай іншим.|La sauvegarde contient des dessins privés et des clés de propriété. Gardez-la en sécurité, ne la partagez pas.|La copia contiene dibujos privados y claves de propiedad. Guárdala de forma segura, no la compartas.|تتضمن النسخة رسومات خاصة ومفاتيح ملكية. احفظها بأمان ولا تشاركها.|बैकअप में निजी चित्र और स्वामित्व कुंजियाँ हैं। सुरक्षित रखें, साझा न करें।|ਬੈਕਅੱਪ ਵਿੱਚ ਨਿੱਜੀ ਚਿੱਤਰ ਤੇ ਮਾਲਕੀ ਕੁੰਜੀਆਂ ਹਨ। ਸੁਰੱਖਿਅਤ ਰੱਖੋ, ਸਾਂਝਾ ਨਾ ਕਰੋ।|بیک اپ میں نجی ڈرائنگ اور ملکیت کی چابیاں ہیں۔ محفوظ رکھیں، شیئر نہ کریں۔|May pribadong drawing at ownership key ang backup. Ingatan ito at huwag ibahagi.|备份包含私密图纸和所有权密钥。请妥善保管，不要分享。|備份包含私人圖面和所有權金鑰。請妥善保管，不要分享。",
@@ -153,7 +153,7 @@ function controls(){
   for(const n of ["save","name"])$(n).disabled=!on||remote;
   $("name").readOnly=!edit;$("export").disabled=!on;
   $("undo").disabled=!edit||!project?.undo.length;$("redo").disabled=!edit||!project?.redo.length;$("clear").disabled=!edit||!project?.marks.length;
-  $("tools").hidden=!edit||focusMode;document.querySelector(".settings").hidden=!edit||focusMode;$("focusToggle").hidden=!edit;$("focusToggle").setAttribute("aria-pressed",String(focusMode));$("focusLabel").textContent=T(focusMode?"showTools":"focus");$("quickHistory").hidden=!edit||!focusMode;$("quickUndo").disabled=!edit||!project?.undo.length;$("quickRedo").disabled=!edit||!project?.redo.length;document.body.classList.toggle("markup-focus",edit&&focusMode);
+  $("tools").hidden=!edit||focusMode;document.querySelector(".settings").hidden=!edit||focusMode;$("focusToggle").hidden=!edit;$("focusToggle").setAttribute("aria-pressed",String(focusMode));$("focusLabel").textContent=T(focusMode?"showTools":"focus");$("quickHistory").hidden=true;$("quickUndo").disabled=!edit||!project?.undo.length;$("quickRedo").disabled=!edit||!project?.redo.length;document.body.classList.toggle("markup-focus",edit&&focusMode);
   $("modeMarkup").disabled=remote;$("modeMarkup").setAttribute("aria-pressed",String(edit));$("modeReview").setAttribute("aria-pressed",String(on&&!edit));
   $("editor").dataset.mode=edit?"markup":"review";$("viewOnly").hidden=!remote;$("originalHint").hidden=remote;
   $("hint").textContent=T(edit?"hint":"reviewHint");
@@ -164,8 +164,9 @@ function controls(){
   updateShareControls();updateDiscussionControls()
 }
 function setMode(next){if(!project||busy||remote&&next==="markup")return;resetInteraction();mode=next;if(next!=="markup")focusMode=false;controls();resizeView();if(dirty&&!remote)saveNow()}
-$("focusToggle").onclick=()=>{if(!project||busy||remote||mode!=="markup")return;resetInteraction();focusMode=!focusMode;controls();resizeView();$("viewport").scrollIntoView({block:"center",behavior:"instant"})};$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
-$("modeMarkup").onclick=()=>setMode("markup");$("modeReview").onclick=()=>setMode("review");
+function setDrawingFocus(next){if(!project||busy||remote||mode!=="markup"||focusMode===next)return;resetInteraction();if(next&&tool==="text"&&!$("labelText").value.trim()){status("label");$("labelText").focus();return}focusMode=next;controls();resizeView();if(!next){$("editor").scrollIntoView({block:"start",behavior:"instant"});if(dirty)saveNow()}}
+$("focusToggle").onclick=()=>setDrawingFocus(!focusMode);$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
+$("modeMarkup").onclick=()=>{if(remote||busy||!project)return;if(mode!=="markup")setMode("markup");else setDrawingFocus(true)};$("modeReview").onclick=()=>setMode("review");
 // A viewport-sized raster avoids huge GPU layers when a large photo is zoomed.
 let offsetX=0,offsetY=0,viewW=0,viewH=0,dpr=1,cameraFit=1;
 const MAX_ZOOM=8, MIN_PINCH=24, clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -272,10 +273,11 @@ function movePinch(){
 let lastReviewTap=null;
 function reviewTap(p){const now=Date.now();if(lastReviewTap&&now-lastReviewTap.t<330&&Math.hypot(p.x-lastReviewTap.x,p.y-lastReviewTap.y)<25){lastReviewTap=null;if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}else lastReviewTap={...p,t:now}}
 function finishSingle(p){
-  const g=gesture;stopHold();
+  const g=gesture,previousRevision=revision;stopHold();
   if(g?.type==="draw"&&draft){const q=point(p);if(!["pen","highlight"].includes(draft.type))draft.points=[draft.points[0],q];else if(draft.points.length<2500)draft.points.push(q);const m=draft;draft=null;addMark(m)}
   else if(g?.type==="tap"&&!g.moved)tapAction(g.mode,point(p));
-  resetInteraction()
+  resetInteraction();
+  if(revision!==previousRevision&&!focusMode)setDrawingFocus(true)
 }
 function syncTouches(e){
   const next=new Map();for(const t of e.touches){if(pointers.has(t.identifier)||view.contains(t.target))next.set(t.identifier,localPoint(t.clientX,t.clientY))}

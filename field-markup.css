@@ -36,7 +36,7 @@ html{scrollbar-gutter:stable}
 #editor button,.project button,.savedActions button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #editor button{flex-shrink:0}
 #editor .history{min-height:44px}
-#editor[data-interacting=true] .toolbar,#editor[data-interacting=true] .settings,#editor[data-interacting=true] .modeBar,#editor[data-interacting=true] .zoom{opacity:0;pointer-events:none}
+body:not(.markup-focus) #editor[data-interacting=true] .toolbar,body:not(.markup-focus) #editor[data-interacting=true] .settings,body:not(.markup-focus) #editor[data-interacting=true] .modeBar,body:not(.markup-focus) #editor[data-interacting=true] .zoom{opacity:0;pointer-events:none}
 #editor .toolbar,#editor .settings,#editor .modeBar,#editor .zoom{transition:opacity .12s}
 #quickHistory{display:inline-flex;gap:6px;flex:0 0 auto;min-width:0}
 #quickHistory button{padding-inline:9px;font-size:12px}
@@ -60,3 +60,13 @@ html{scrollbar-gutter:stable}
 .markupJump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.markupJump button{flex-wrap:wrap;align-content:center;gap:4px;min-height:70px;padding:9px 5px;font-size:clamp(11px,2.9vw,14px);overflow-wrap:anywhere;line-height:1.25}.markupJump button>span:first-child{flex-basis:100%;text-align:center;line-height:1;font-size:24px}.markupJump .newProjectTab{background:linear-gradient(145deg,#167f74,#123f46);border-color:#156c65;color:white;box-shadow:0 4px 12px #123f4622}.markupJump .newProjectTab>span:first-child{color:white}#newProjectDialog{width:min(420px,calc(100% - 32px));max-width:100%;padding:20px;border:1px solid #cfe1db;border-radius:23px;background:#f8fcfa;color:#163139;box-shadow:0 20px 70px #123f4640}#newProjectDialog::backdrop{background:#102e3a66;backdrop-filter:blur(4px)}.newProjectHeading h2{margin:6px 0}.newProjectChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.newProjectChoices button{display:grid;place-items:center;gap:10px;min-height:104px;white-space:normal}.newProjectChoices button span:first-child{font-size:32px;line-height:1}#newProjectCancel{width:100%}
 
 #libraryStatus{font-size:13px;color:#466760;margin:6px 0}#libraryStatus:empty{display:none}.saved,.sharedCard{overflow-anchor:none}.localThumb,.sharedThumb{contain:paint}.saved .open{touch-action:manipulation}
+
+/* Drawing session: keep a single exit action visible between strokes. */
+body.markup-focus{overflow:hidden;overscroll-behavior:none}
+body.markup-focus.mb-dock-active{padding-bottom:0!important}
+body.markup-focus header.top,body.markup-focus #mb-bottom-dock,body.markup-focus #mb-section-sheet,body.markup-focus #mb-language-sheet{display:none!important}
+body.markup-focus #editor:not([hidden]){position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;margin:0;border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));overflow:hidden;background:#edf3f2}
+body.markup-focus #editor .modeSegment,body.markup-focus #editor .shareStrip,body.markup-focus #editor .zoom,body.markup-focus #editor .viewTag,body.markup-focus #editor #textRow,body.markup-focus #editor .toolbar,body.markup-focus #editor .settings{display:none!important}
+body.markup-focus #editor .modeBar{flex:0 0 auto;justify-content:flex-end;opacity:1;pointer-events:auto;margin:0;padding:0;background:none;border:0;box-shadow:none}
+body.markup-focus #focusToggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:100px;font-size:15px;background:#0e766a;color:white;border-color:#0e766a;box-shadow:none}
+body.markup-focus #viewport{flex:1 1 0;min-height:0;height:auto;width:100%;max-height:none;margin:0}
