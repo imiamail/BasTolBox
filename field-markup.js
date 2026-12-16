@@ -97,7 +97,7 @@ function markSync(p,action){p.syncIntent=action;p.syncVersion=id()}
 function saveNow(sync=true){
   cancelSave();if(!project||remote)return Promise.resolve(true);if(!dirty||writingRevision===revision)return queue;
   const rev=revision;
-  if(sync&&project.shared&&project.syncIntent!=="unpublish")markSync(project,project.syncIntent==="publish"?"publish":"update");
+  if(sync&&project.shared&&project.syncIntent!=="unpublish"){markSync(project,project.syncIntent==="publish"?"publish":"update");setShareState(project.id,"sharePending")}
   const snap=clone(project);snap.updated=Date.now();project.updated=snap.updated;writingRevision=rev;
   try{snap.thumbnail=makeThumb(snap,bg);project.thumbnail=snap.thumbnail}catch{}
   status("saving");
@@ -126,8 +126,8 @@ function controls(){
   $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!edit||tool==="pan");$("widthVal").textContent=width;
   updateShareControls()
 }
-function setMode(next){if(!project||remote&&next==="markup")return;resetInteraction();mode=next;if(next!=="markup")focusMode=false;controls();resizeView();if(dirty&&!remote)saveNow()}
-$("focusToggle").onclick=()=>{if(!project||remote||mode!=="markup")return;resetInteraction();focusMode=!focusMode;controls();resizeView();$("viewport").scrollIntoView({block:"center",behavior:"instant"})};$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
+function setMode(next){if(!project||busy||remote&&next==="markup")return;resetInteraction();mode=next;if(next!=="markup")focusMode=false;controls();resizeView();if(dirty&&!remote)saveNow()}
+$("focusToggle").onclick=()=>{if(!project||busy||remote||mode!=="markup")return;resetInteraction();focusMode=!focusMode;controls();resizeView();$("viewport").scrollIntoView({block:"center",behavior:"instant"})};$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
 $("modeMarkup").onclick=()=>setMode("markup");$("modeReview").onclick=()=>setMode("review");
 // A viewport-sized raster avoids huge GPU layers when a large photo is zoomed.
 let offsetX=0,offsetY=0,viewW=0,viewH=0,dpr=1,cameraFit=1;
@@ -367,9 +367,9 @@ async function rpc(name,args={}){
 }
 function updateShareControls(){
  const p=project,on=!!p&&!remote,wanted=on&&!!p.shared,state=wanted?(shareStates.get(p.id)||(p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed")):"privateOnly";
- $("shareProject").hidden=!on;$("shareProject").disabled=!on||!shareReady;$("shareProject").setAttribute("aria-checked",String(wanted));
+ $("shareProject").hidden=!on;$("shareProject").disabled=!on||!shareReady||busy;$("shareProject").setAttribute("aria-checked",String(wanted));
  $("shareLabel").textContent=T("share");$("shareInfo").textContent=T(!shareReady?"shareUnavailable":state);$("shareInfo").hidden=!on;
- $("shareRetry").hidden=!wanted||!["shareFailed","offlineSync","sharePending"].includes(state);$("shareRetry").disabled=!shareReady;
+ $("shareRetry").hidden=!wanted||!["shareFailed","offlineSync","sharePending"].includes(state);$("shareRetry").disabled=!shareReady||busy;
 }
 function setShareState(pid,state){shareStates.set(pid,state);updateShareControls();for(const row of document.querySelectorAll(".saved[data-project-id]"))if(row.dataset.projectId===pid){const node=row.querySelector(".shareState");if(node)node.textContent=T(state);const toggle=row.querySelector(".shareToggle");if(toggle)toggle.dataset.state=state}}
 // Persistent per-project outbox. Network completion never replaces local drawing data.
@@ -388,11 +388,12 @@ async function stageShare(p,action){
  if(result){mirrorSync(result);setShareState(p.id,"sharePending")}return result
 }
 function scheduleShareFlush(){if(!shareReady)return;clearTimeout(shareFlushTimer);shareFlushTimer=setTimeout(()=>flushShares(),850)}
-let flushing=false,flushAgain=false,flushPromise=Promise.resolve(false);
+let flushing=false,flushAgain=false,flushPromise=Promise.resolve(false),retryTimer=0,retryDelay=3000;
+function scheduleRetry(){clearTimeout(retryTimer);if(!shareReady||!navigator.onLine||document.hidden)return;retryTimer=setTimeout(()=>flushShares(),retryDelay);retryDelay=Math.min(60000,retryDelay*2)}
 function flushShares(){
  if(!shareReady)return Promise.resolve(false);
  if(flushing){flushAgain=true;return flushPromise}
- flushing=true;flushPromise=(async()=>{
+ clearTimeout(retryTimer);flushing=true;flushPromise=(async()=>{
   let all=true;
   try{
    const rows=await db("readonly",s=>s.getAll());
@@ -408,13 +409,12 @@ function flushShares(){
      const done=await patchStored(p.id,latest=>{if(latest.syncVersion!==version)return false;latest.syncIntent=null;latest.shareConfirmed=action!=="unpublish";latest.shared=action!=="unpublish"});
      if(done){
       // A newer in-memory edit can be waiting for its IndexedDB commit.
-      if(remote||project?.id!==done.id||project.syncVersion===version)mirrorSync(done);
-      setShareState(p.id,action==="unpublish"?"privateOnly":"published")
+      if(remote||project?.id!==done.id||project.syncVersion===version){mirrorSync(done);setShareState(p.id,action==="unpublish"?"privateOnly":"published")}else{flushAgain=true;setShareState(p.id,"sharePending")}
      }else flushAgain=true;
     }catch{setShareState(p.id,navigator.onLine?"shareFailed":"offlineSync");all=false}
    }
-   refreshBoard();await list();return all
-  }catch{return false}
+   refreshBoard();await list();if(all)retryDelay=3000;else scheduleRetry();return all
+  }catch{scheduleRetry();return false}
   finally{flushing=false;if(flushAgain){flushAgain=false;scheduleShareFlush()}}
  })();return flushPromise
 }
@@ -435,7 +435,8 @@ async function toggleShare(pid){
 }
 $("shareProject").onclick=()=>{if(project&&!remote)toggleShare(project.id)};
 $("shareRetry").onclick=async()=>{if(!project||remote||!project.shared||busy)return;const pid=project.id;if(dirty&&!await saveNow(false))return;const p=await db("readonly",s=>s.get(pid));if(!p)return;if(!p.syncIntent){if(!confirm(T("publicConfirm")))return;await stageShare(p,"publish")}await flushShares()};
-window.addEventListener("online",()=>{flushShares();refreshBoard()});
+window.addEventListener("online",()=>{retryDelay=3000;flushShares();refreshBoard()});
+window.addEventListener("offline",()=>{clearTimeout(retryTimer);if(project&&!remote&&project.syncIntent)setShareState(project.id,"offlineSync")});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shareReady){flushShares();refreshBoard()}});
 function renderBoard(){
  const root=$("sharedLibrary");root.replaceChildren();$("boardRefresh").disabled=!shareReady;$("boardMore").hidden=!boardMore;

@@ -48,3 +48,6 @@ html{scrollbar-gutter:stable}
 .markup-focus #editor .modeBar{gap:6px}
 .markup-focus .mb-bottom-dock{display:none!important}
 .backupBox{margin-top:16px;border-top:1px solid #dce8e4;padding-top:12px}.backupBox .actions button{flex:1;font-size:13px}.backupBox #backupStatus{font-size:12px;color:#35645c}
+
+/* Keep native double-tap zoom disabled on the rapid-action controls without disabling accessible page zoom. */
+#quickHistory,#editor .history,#editor .zoom{touch-action:manipulation}#editor .zoom{min-height:44px}#editor #zoomValue{width:65px;flex:none}#editor button:disabled{transform:none}

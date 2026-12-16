@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict'),engine=require('playwright')[process.env.TEST_BROWSER||'chromium'];
 const origin='http://localhost:8081',base=origin+'/field-markup.html?lang=en';
-const records=new Map(),requests=[];
+const records=new Map(),requests=[];let unavailable=false;
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey, content-type, authorization','cache-control':'no-store'};
 const publicRow=(p,full=false)=>({id:p.p_id,title:p.p_title,comment:p.p_comment,width:p.p_width,height:p.p_height,thumb:p.p_thumb,updated_at:p.updated_at,...(full?{image:p.p_image}:{})});
 async function install(ctx){
  await ctx.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"https://markup-test.supabase.co",key:"sb_publishable_test_only_123456789"};'}));
  await ctx.route('https://markup-test.supabase.co/rest/v1/rpc/**',async r=>{
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
-  const name=r.request().url().split('/').at(-1),a=r.request().postDataJSON();requests.push({name,args:a});
+  const name=r.request().url().split('/').at(-1),a=r.request().postDataJSON();requests.push({name,args:a});if(unavailable&&['markup_publish','markup_unpublish'].includes(name))return r.fulfill({status:503,headers:cors,contentType:'application/json',body:'{}'});
   const old=records.get(a.p_id);let result;
   if(name==='markup_list')result=[...records.values()].filter(x=>x.active).slice(a.p_offset,a.p_offset+30).map(x=>publicRow(x));
   else if(name==='markup_read')result=old?.active?publicRow(old,true):null;
@@ -56,11 +56,20 @@ async function stroke(p,dy=0){
  assert.equal(await q.locator('#modeMarkup').isDisabled(),true);assert.equal(await q.locator('#name').isDisabled(),true);assert.equal(await q.locator('#notes').evaluate(n=>n.readOnly),true);
  assert.equal(await q.locator('#notes').inputValue(),'Use the red route above the ceiling.');
  await q.locator('#plus').click();await stroke(q);assert.equal(await q.locator('#undo').isDisabled(),true);assert.equal((await localRows(q)).length,0);
+ unavailable=true;
  await p.locator('#modeMarkup').click();await p.locator('#notes').fill('Updated note for Room 205');await waitSaved(p);
+ await p.waitForFunction(()=>document.getElementById('shareInfo').textContent.includes('Sync not confirmed'));
+ assert.equal(records.get(id).p_comment,'Use the red route above the ceiling.');
+ await p.reload();await p.waitForFunction(()=>document.getElementById('notes').value==='Updated note for Room 205');
+ assert.equal((await localRows(p))[0].id,id);unavailable=false;
+ await p.locator('#refresh').click();
  await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
  assert.equal(records.get(id).p_comment,'Updated note for Room 205');
  await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('sharedLibrary').textContent.includes('Updated note for Room 205'));
- await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareProject').getAttribute('aria-checked')==='false');
+ unavailable=true;await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent.includes('Sync not confirmed'));
+ assert.equal(records.get(id).active,true);
+ await p.reload();await p.waitForFunction(()=>document.getElementById('notes').value==='Updated note for Room 205');unavailable=false;
+ await p.locator('#refresh').click();await p.waitForFunction(()=>document.getElementById('shareProject').getAttribute('aria-checked')==='false');
  await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('boardStatus').textContent==='No shared drawings yet.');
  assert.equal(records.get(id).active,false);assert.equal((await localRows(p)).length,1);
  await p.locator('#blank').click();await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);
