@@ -81,4 +81,18 @@ const credits=(70000+3519.45+1123.07)*.08;
 const abDue=((124800*.1-1224)-credits-(credits-4896)*.25)/26;
 assert.equal(capped['Alberta tax'],'$'+abDue.toFixed(2));
 checks+=3;
+
+// Independent physical / boundary cases.
+value('electric',2,{0:110,1:'2 0 -1 -2 -3',2:'95 125 145 165 195',3:1,4:'95 125 145 165 195'},'Ampacity candidate only','AWG 0');
+value('electric',2,{0:130,1:'0 -1 -2 -3',2:'125 145 165 195',3:1,4:'125 145 165 195'},'Ampacity candidate only','AWG 00');
+invalid('electric',2,{0:20,1:'12 12',2:'20 25',3:1,4:'20 25'});
+value('electric',8,{0:208,1:10,2:.8},'Real power',Math.sqrt(3)*208*10*.8);
+value('electric',1,{0:120,1:10,2:30,3:5,4:0,5:0},'Drop',3);
+value('electric',1,{0:208,1:10,2:30,3:5,4:1,5:0},'Drop',Math.sqrt(3)*10*30*5/1000);
+value('bas',6,{0:1,1:0,2:25,3:3950,4:10000},'Resistance',10000);
+value('bas',6,{0:1,1:1,2:10000,3:3950,4:10000},'Temperature',25);
+invalid('bas',6,{0:1,1:0,2:-274,3:3950,4:10000});
+invalid('bas',6,{0:1,1:1,2:0,3:3950,4:10000});
+value('payroll',1,{0:'10 10 10 10 10 6 0',1:'10 10 10 10 10 0 0',2:25},'Gross',2925);
+
 console.log(checks+' numeric and invalid-input checks passed across 43 non-EMT calculators.');

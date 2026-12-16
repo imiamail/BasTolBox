@@ -72,6 +72,7 @@ jobs:
         run: |
           node qa/emt-checks.cjs
           node qa/calculator-checks.cjs
+          node qa/hvac-checks.cjs
       - name: Check offline cache contract
         run: |
           node <<'NODE'
