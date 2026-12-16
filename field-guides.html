@@ -27,7 +27,7 @@ $("symptom").addEventListener("change",trouble);$("check-point").addEventListene
  const code=language==='ru'?'ru':'en';document.documentElement.lang=code;
  const picker=document.createElement('select');picker.setAttribute('aria-label','Guide language');picker.style.cssText='max-width:120px;padding:5px;border-radius:6px';
  for(const [v,label] of [['en','English'],['ru','Русский']]){const opt=new Option(label,v);picker.add(opt)}picker.value=code;
- picker.onchange=()=>{const u=new URL(location.href);u.searchParams.set('lang',picker.value);try{localStorage.setItem('bas.language',picker.value)}catch{}location.href=u.href};document.querySelector('header>div')?.append(picker);
+ picker.onchange=()=>{const u=new URL(location.href);u.searchParams.set('lang',picker.value);try{localStorage.setItem('bas.language',picker.value);sessionStorage.setItem('mybas.guide.scroll',JSON.stringify({path:location.pathname,hash:location.hash,y:scrollY}))}catch{}location.href=u.href};window.addEventListener('load',()=>{try{const saved=JSON.parse(sessionStorage.getItem('mybas.guide.scroll'));sessionStorage.removeItem('mybas.guide.scroll');if(saved?.path===location.pathname&&saved.hash===location.hash)requestAnimationFrame(()=>scrollTo(0,saved.y))}catch{}});document.querySelector('header>div')?.append(picker);
  function mixed(raw){
   if(!cyr.test(raw))return raw;
   const at=raw.search(/\s+\/\s+(?=[\u0400-\u04ff])/);

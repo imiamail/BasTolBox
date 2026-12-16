@@ -325,6 +325,10 @@ jobs:
               await p.locator('#mb-paths [data-path="markup"]').click();
               await p.locator('#blank').click();
               await p.locator('#canvas').waitFor({state:'visible'});
+              for(const lang of ['fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','uk','en','ru']){
+                await p.locator('[data-dock="language"]').click();await p.locator('[data-dock-language="'+lang+'"]').click();
+                assert.equal(await p.locator('html').getAttribute('lang'),lang);assert.ok(p.url().includes('field-markup.html'));assert.equal(await p.locator('#canvas').isVisible(),true);
+              }
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               await p.locator('[data-tool="arrow"]').click();
               await p.locator('#canvas').scrollIntoViewIfNeeded();

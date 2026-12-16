@@ -57,3 +57,5 @@ body.mb-dock-active{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))
 #mb-section-sheet button:focus-visible,#mb-subject-library button:focus-visible,#mb-subject-library a:focus-visible{outline:3px solid #b54564;outline-offset:2px}
 @media(max-width:640px){#mb-subject-library .mb-lesson-card{grid-template-columns:1fr;gap:10px}#mb-subject-library .mb-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#mb-subject-library .mb-library-head{grid-template-columns:minmax(0,1fr) 95px}}
 @media print{#mb-bottom-dock,#mb-section-sheet,#mb-language-sheet{display:none!important}body.mb-dock-active{padding-bottom:0!important}}
+
+.mb-partial-language{margin:10px 0;padding:10px 13px;border:1px solid #c6d9e8;border-radius:12px;background:#edf5fa;color:#23425b;font:14px/1.45 system-ui,sans-serif}.mb-language-note{display:block;white-space:normal;font-size:10px;line-height:1.25}
