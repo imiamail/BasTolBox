@@ -324,7 +324,8 @@ jobs:
               assert.equal(await p.locator('#canvas').evaluate(n=>getComputedStyle(n).touchAction),'none');
               assert.equal(await p.locator('#canvas').evaluate(n=>!n.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
               assert.equal(await p.locator('.hero').evaluate(n=>n.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
-              const canvasBox=await p.locator('#canvas').boundingBox();
+              const imageRect=page=>page.locator('#viewport').evaluate(v=>{const r=v.getBoundingClientRect(),d=v.dataset;return {x:r.left+v.clientLeft+Number(d.imageX),y:r.top+v.clientTop+Number(d.imageY),width:Number(d.imageWidth),height:Number(d.imageHeight)}});
+              const canvasBox=await imageRect(p);
               await p.mouse.move(canvasBox.x+canvasBox.width*.25,canvasBox.y+canvasBox.height*.25);
               await p.mouse.down();await p.mouse.move(canvasBox.x+canvasBox.width*.65,canvasBox.y+canvasBox.height*.65,{steps:5});await p.mouse.up();
               await p.waitForFunction(()=>!document.getElementById("undo").disabled);
@@ -366,7 +367,7 @@ jobs:
                   await tp.locator('#blank').click();
                   await tp.waitForFunction(()=>!document.getElementById('canvas').closest('[hidden]')&&document.getElementById('status').textContent.includes('Saved'));
                   await tp.locator('#canvas').scrollIntoViewIfNeeded();
-                  const box=await tp.locator('#canvas').boundingBox();
+                  const box=await imageRect(tp);
                   const x=Math.round(box.x+box.width/2), y=Math.round(box.y+box.height*.2), endY=Math.round(box.y+box.height*.8);
                   const position=()=>tp.evaluate(()=>[scrollX,scrollY,document.getElementById('viewport').scrollLeft,document.getElementById('viewport').scrollTop]);
                   const before=await position(), cdp=await touch.newCDPSession(tp);
@@ -383,7 +384,7 @@ jobs:
                   await tp.locator('#plus').click();await tp.locator('#plus').click();
                   await tp.locator('#viewport').scrollIntoViewIfNeeded();
                   const vb=await tp.locator('#viewport').boundingBox(), cx=Math.round(vb.x+vb.width/2),cy=Math.round(vb.y+vb.height/2);
-                  const rect=()=>tp.locator('#canvas').boundingBox();
+                  const rect=()=>imageRect(tp);
                   const a=await rect(),pageBefore=await position();
                   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
                   await tp.waitForFunction(()=>document.getElementById('viewport').dataset.moving==='true');
@@ -407,6 +408,32 @@ jobs:
                   }
                   await tp.locator('#fit').click();assert.equal(await tp.locator('#zoomValue').textContent(),'100%');
                   assert.equal(await tp.locator('#undo').isEnabled(),false);
+                  await tp.locator('[data-tool="pen"]').click();await tp.locator('#viewport').scrollIntoViewIfNeeded();
+                  const vb3=await tp.locator('#viewport').boundingBox(),px=Math.round(vb3.x+vb3.width/2),py=Math.round(vb3.y+vb3.height/2);
+                  const pair=(d,dx=0,dy=0)=>[{x:px+dx-d,y:py+dy,id:1},{x:px+dx+d,y:py+dy,id:2}];
+                  const percent=async()=>Number((await tp.locator('#zoomValue').textContent()).replace('%',''));
+                  const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+                  for(let cycle=0;cycle<8;cycle++){
+                    await send('touchStart',pair(20));await send('touchMove',pair(100));
+                    await send('touchMove',pair(100,25,10));await send('touchEnd',[]);
+                    await send('touchStart',pair(100));await send('touchMove',pair(20));
+                    await send('touchEnd',[]);assert.ok(await percent()<=102,'Repeated inverse pinches must return near Fit');
+                  }
+                  await send('touchStart',pair(1));await send('touchMove',pair(100));await send('touchEnd',[]);
+                  assert.ok(await percent()<=800,'Close fingers cannot explode scale');
+                  for(let i=0;i<12;i++)if(await tp.locator('#plus').isEnabled())await tp.locator('#plus').click();
+                  assert.equal(await percent(),800);
+                  await tp.locator('#viewport').scrollIntoViewIfNeeded();
+                  await send('touchStart',pair(20));await send('touchMove',pair(110));await send('touchMove',pair(55));await send('touchEnd',[]);
+                  assert.ok(await percent()<800,'Reverse pinch must immediately shrink after reaching cap');
+                  await send('touchStart',pair(40));await send('touchCancel',[]);
+                  await tp.locator('#fit').click();await tp.locator('#viewport').scrollIntoViewIfNeeded();
+                  const ib=await rect(),sx=Math.round(ib.x+ib.width*.35),sy=Math.round(ib.y+ib.height*.35);
+                  await send('touchStart',[{x:sx,y:sy,id:3}]);await send('touchMove',[{x:sx+50,y:sy+30,id:3}]);await send('touchEnd',[]);
+                  await tp.waitForFunction(()=>!document.getElementById('undo').disabled);
+                  assert.equal(await percent(),100);
+                  const raster=await tp.locator('#canvas').evaluate(c=>[c.width,c.height,c.clientWidth,c.clientHeight]);
+                  assert.ok(raster[0]<=raster[2]*2+1&&raster[1]<=raster[3]*2+1,'Raster must stay viewport-sized');
                 } finally {await touch.close()}
               }
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
