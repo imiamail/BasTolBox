@@ -28,3 +28,5 @@ jobs:
           psql -h localhost -U postgres -d markup_test -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated;"
           psql -h localhost -U postgres -d markup_test -v ON_ERROR_STOP=1 -f backend/shared-markups.sql
           psql -h localhost -U postgres -d markup_test -v ON_ERROR_STOP=1 -f backend/shared-markups-test.sql
+          psql -h localhost -U postgres -d markup_test -v ON_ERROR_STOP=1 -f backend/shared-discussion.sql
+          psql -h localhost -U postgres -d markup_test -v ON_ERROR_STOP=1 -f backend/shared-discussion-test.sql
