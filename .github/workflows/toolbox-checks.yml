@@ -142,6 +142,8 @@ jobs:
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               assert.equal(await p.locator('#mb-paths .mb-path-card').count(),5);
+              assert.equal(await p.locator('#mb-paths .mb-path-card').first().getAttribute('data-path'),'markup');
+              assert.equal(await p.locator('#mb-paths .mb-quick-grid > *').count(),8);
               assert.deepEqual((await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path))).sort(),['calc','field','hvac','markup','study']);
               assert.match(await p.locator('#mb-paths [data-path="markup"]').getAttribute('href'),/field-markup\.html/);
               assert.equal(await p.locator('#home-pane .welcome-actions').isVisible(),false);
@@ -315,9 +317,11 @@ jobs:
               await p.locator('#canvas').waitFor({state:'visible'});
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               await p.locator('[data-tool="arrow"]').click();
+              await p.locator('#canvas').scrollIntoViewIfNeeded();
               const canvasBox=await p.locator('#canvas').boundingBox();
-              await p.mouse.move(canvasBox.x+20,canvasBox.y+20);
-              await p.mouse.down();await p.mouse.move(canvasBox.x+90,canvasBox.y+70,{steps:5});await p.mouse.up();
+              await p.mouse.move(canvasBox.x+canvasBox.width*.25,canvasBox.y+canvasBox.height*.25);
+              await p.mouse.down();await p.mouse.move(canvasBox.x+canvasBox.width*.65,canvasBox.y+canvasBox.height*.65,{steps:5});await p.mouse.up();
+              await p.waitForFunction(()=>!document.getElementById("undo").disabled);
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               assert.equal(await p.locator('#undo').isEnabled(),true);
               await p.reload();
