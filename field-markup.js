@@ -299,7 +299,7 @@ let lastReviewTap=null;
 function reviewTap(p){const now=Date.now();if(lastReviewTap&&now-lastReviewTap.t<330&&Math.hypot(p.x-lastReviewTap.x,p.y-lastReviewTap.y)<25){lastReviewTap=null;if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}else lastReviewTap={...p,t:now}}
 function finishSingle(p){
   const g=gesture;stopHold();if(!drawingEnabled()){resetInteraction();return}
-  if(g?.type==="draw"&&draft&&(!g.touch||g.moved||Math.hypot(p.x-g.x,p.y-g.y)>=STROKE_SLOP)){const q=point(p);if(!["pen","highlight"].includes(draft.type))draft.points=[draft.points[0],q];else if(draft.points.length<2500)draft.points.push(q);const m=draft;draft=null;addMark(m)}
+  if(g?.type==="draw"&&draft&&(g.moved||Math.hypot(p.x-g.x,p.y-g.y)>=STROKE_SLOP)){const q=point(p);if(!["pen","highlight"].includes(draft.type))draft.points=[draft.points[0],q];else if(draft.points.length<2500)draft.points.push(q);const m=draft;draft=null;addMark(m)}
   else if(g?.type==="tap"&&!g.moved&&Math.hypot(p.x-g.x,p.y-g.y)<SWIPE_SLOP)tapAction(g.mode,point(p));
   resetInteraction();
   
