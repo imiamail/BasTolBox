@@ -89,3 +89,10 @@ body:not(.markup-focus) #editor[data-drawing=false][data-interacting=true] .tool
 #editor #focusToggle>span:first-child{font-size:20px;line-height:1}
 #editor[data-drawing=false] #hint{font-weight:650}
 @media(max-width:550px){body:not(.markup-focus):not(.markup-review) #editor #focusToggle:not([hidden]){flex:1 1 100%}}
+
+/* Touch intent: unobtrusive instruction, then a clear ready indicator. */
+#drawGestureHint{display:none}
+body.markup-focus #drawGestureHint{display:block;flex:1 1 0;min-width:0;font-size:12px;line-height:1.3;font-weight:650;color:#456660;padding:4px 8px;overflow-wrap:anywhere}
+body.markup-focus #editor[data-armed=true] #drawGestureHint{color:#087367;font-weight:800}
+body.markup-focus #editor[data-armed=true] #drawGestureHint:before{content:"● ";color:#168d7d}
+@media(min-width:700px){body.markup-focus #drawGestureHint{font-size:14px}}
