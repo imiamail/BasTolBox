@@ -326,6 +326,18 @@ jobs:
               assert.equal(await p.locator('input[type=file]').count(),1);
               assert.match(await p.locator('#ls-home').getAttribute('href'),/lang=ru/);
               assert.match(await p.locator('#hv-credits').getAttribute('href'),/lang=ru#image-credits/);
+              await p.goto('http://localhost:8080/fittings.html?lang=en');
+              for(const lang of ['fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
+                await p.locator('#lang').selectOption(lang);
+                assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                assert.equal(await p.locator('#grid article').count(),27);
+                assert.equal(await p.locator('#grid article p').first().textContent(),await p.evaluate(l=>MB_FITTING_LOCALES[l].rows[0][1],lang));
+                const title=await p.evaluate(l=>MB_FITTING_LOCALES[l].rows[0][0],lang);assert.ok((await p.locator('#grid article h2').first().textContent()).includes(title));
+              }
+              await p.locator('[data-group="Flex"]').click();
+              const count=await p.locator('#grid article').count();
+              await p.locator('#lang').selectOption('ru');
+              assert.equal(await p.locator('#grid article').count(),count);
               await p.goto('http://localhost:8080/index.html?lang=ru');
               await p.locator('#mb-paths [data-path="markup"]').click();
               await p.locator('#blank').click();
@@ -493,7 +505,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-language-3');
+              assert.equal(cacheRevision,'20261215-language-4');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
