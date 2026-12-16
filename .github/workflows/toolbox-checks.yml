@@ -142,7 +142,8 @@ jobs:
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               assert.equal(await p.locator('#mb-paths .mb-path-card').count(),5);
-              assert.equal(await p.locator('#mb-paths .mb-path-card').first().getAttribute('data-path'),'markup');
+              assert.deepEqual(await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path)),['hvac','study','field','calc','markup']);
+              assert.equal(await p.locator('#mb-paths > :last-child').getAttribute('data-path'),'markup');
               assert.equal(await p.locator('#mb-paths .mb-quick-grid > *').count(),8);
               assert.deepEqual((await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path))).sort(),['calc','field','hvac','markup','study']);
               assert.match(await p.locator('#mb-paths [data-path="markup"]').getAttribute('href'),/field-markup\.html/);
@@ -318,6 +319,10 @@ jobs:
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               await p.locator('[data-tool="arrow"]').click();
               await p.locator('#canvas').scrollIntoViewIfNeeded();
+              assert.equal(await p.locator('#viewport').evaluate(n=>getComputedStyle(n).touchAction),'none');
+              assert.equal(await p.locator('#canvas').evaluate(n=>getComputedStyle(n).touchAction),'none');
+              assert.equal(await p.locator('#canvas').evaluate(n=>!n.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
+              assert.equal(await p.locator('.hero').evaluate(n=>n.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
               const canvasBox=await p.locator('#canvas').boundingBox();
               await p.mouse.move(canvasBox.x+canvasBox.width*.25,canvasBox.y+canvasBox.height*.25);
               await p.mouse.down();await p.mouse.move(canvasBox.x+canvasBox.width*.65,canvasBox.y+canvasBox.height*.65,{steps:5});await p.mouse.up();
@@ -331,6 +336,25 @@ jobs:
               assert.equal(await p.locator('#redo').isEnabled(),true);
               await p.locator('#redo').click();
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
+              if(process.env.TEST_BROWSER==='chromium'){
+                const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+                try {
+                  const tp=await touch.newPage();
+                  await tp.goto('http://localhost:8080/field-markup.html?lang=en');
+                  await tp.locator('#blank').click();
+                  await tp.waitForFunction(()=>!document.getElementById('canvas').closest('[hidden]')&&document.getElementById('status').textContent.includes('Saved'));
+                  await tp.locator('#canvas').scrollIntoViewIfNeeded();
+                  const box=await tp.locator('#canvas').boundingBox();
+                  const x=Math.round(box.x+box.width/2), y=Math.round(box.y+box.height*.2), endY=Math.round(box.y+box.height*.8);
+                  const position=()=>tp.evaluate(()=>[scrollX,scrollY,document.getElementById('viewport').scrollLeft,document.getElementById('viewport').scrollTop]);
+                  const before=await position(), cdp=await touch.newCDPSession(tp);
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+                  for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(y+(endY-y)*i/8)}]});
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+                  await tp.waitForFunction(()=>!document.getElementById('undo').disabled);
+                  assert.deepEqual(await position(),before,'Drawing must not scroll the page or plan');
+                } finally {await touch.close()}
+              }
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
