@@ -375,16 +375,16 @@ async function updateProjectMeta(pid,patch){
       if(!await saveNow())return false;
     }else{
       await queue;
-      const d=await getDb();
-      await new Promise((resolve,reject)=>{
-        const tx=d.transaction("projects","readwrite"),store=tx.objectStore("projects"),req=store.get(pid);
-        req.onsuccess=()=>{const p=req.result;if(!p){tx.abort();return}Object.assign(p,patch);p.updated=Date.now();store.put(p)};
-        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Missing project"));
+      const updated=await patchStored(pid,p=>{
+        Object.assign(p,patch);p.updated=Date.now();
+        if(p.shared&&"name" in patch&&p.syncIntent!=="unpublish")markSync(p,p.syncIntent==="publish"?"publish":"update");
       });
-      const updated=await db("readonly",s=>s.get(pid));if(updated?.shared&&"name" in patch){await stageShare(updated,updated.syncIntent==="publish"?"publish":"update");scheduleShareFlush()}if(!dirty&&!remote)status("saved");
+      if(!updated)throw Error("Missing project");
+      if(updated.syncIntent){setShareState(pid,"sharePending");scheduleShareFlush()}
+      if(!dirty&&!remote)status("saved");
     }
     await list();return true;
-  }catch{status("failed",true);return false}finally{busy=false}
+  }catch{status("failed",true);return false}finally{busy=false;controls()}
 }
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 function action(cls,icon,label){const b=make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;const i=make("span","projectIcon",icon);i.setAttribute("aria-hidden","true");b.append(i);return b}
