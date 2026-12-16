@@ -32,7 +32,7 @@ async function stroke(p,dy=0){
  const browser=await engine.launch();try{
  const owner=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),reader=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  await install(owner);await install(reader);
- const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+ const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.text().startsWith('Markup import failed:'))console.log(m.text())});q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  await p.goto(base);await p.locator('#displayName').fill('Journeyman');await p.locator('#blank').click();await waitSaved(p);
  await p.locator('#name').fill('BAS route 204');await p.locator('#notes').fill('Use the red route above the ceiling.');
  await stroke(p);await stroke(p,10);await stroke(p,20);await waitSaved(p);
@@ -92,7 +92,7 @@ async function stroke(p,dy=0){
  assert.equal(await p.evaluate(()=>window.originalCard===document.querySelector('#library .saved[data-active=true]')),true);
  const photo=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1320;c.height=1080;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.strokeStyle='black';for(let x=20;x<1320;x+=80){g.strokeRect(x,20,60,1040)}return c.toDataURL('image/png').split(',')[1]});
  await p.locator('#file').setInputFiles({name:'test-floor.png',mimeType:'image/png',buffer:Buffer.from(photo,'base64')});
- await p.waitForFunction(()=>document.getElementById('name').value==='test-floor'&&document.getElementById('status').textContent==='Saved on this device');
+ try{await p.waitForFunction(()=>document.getElementById('name').value==='test-floor'&&document.getElementById('status').textContent==='Saved on this device')}catch(e){console.error('Photo import state',await p.evaluate(()=>({name:document.getElementById('name').value,status:document.getElementById('status').textContent,editorHidden:document.getElementById('editor').hidden,rows:document.querySelectorAll('#library .saved').length})),errors);throw e}
  await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===3);
  const photoId=await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id');
  await stroke(p);await waitSaved(p);
