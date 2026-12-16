@@ -150,10 +150,12 @@ function saveNow(sync=true){
 }
 function changed(immediate=true){if(remote||!project)return;dirty=true;revision++;status("saving");clearTimeout(saveTimer);if(immediate){saveNow();return}saveTimer=setTimeout(saveNow,180);if(!saveDeadline)saveDeadline=setTimeout(saveNow,1000)}
 async function canSwitch(){if(remote||!project||!dirty){await queue;return true}return await saveNow()||confirm(T("unsaved"))}
+const startNearCanvas=document.createElement('button');startNearCanvas.id='startNearCanvas';startNearCanvas.type='button';startNearCanvas.className='primary';startNearCanvas.hidden=true;startNearCanvas.style.cssText='display:block;width:100%;min-height:48px;margin:8px 0 10px;touch-action:manipulation;font-size:16px';view.before(startNearCanvas);
 function drawingEnabled(){return !!project&&!remote&&mode==="markup"&&focusMode&&!busy}
  function controls(){
   const on=!!project,edit=on&&!remote&&mode==="markup";
   $("editor").hidden=!on;
+  startNearCanvas.hidden=!edit||focusMode;startNearCanvas.disabled=busy;startNearCanvas.textContent="✎  "+T("focus");$("focusToggle").disabled=busy;
   for(const n of ["save","name"])$(n).disabled=!on||remote;
   $("name").readOnly=!edit;$("export").disabled=!on;
   $("undo").disabled=!edit||!project?.undo.length;$("redo").disabled=!edit||!project?.redo.length;$("clear").disabled=!edit||!project?.marks.length;
@@ -171,6 +173,7 @@ function setMode(next){if(!project||busy||remote&&next==="markup")return;resetIn
 function setDrawingFocus(next){if(!project||busy||remote||mode!=="markup"||focusMode===next)return;resetInteraction();if(next&&tool==="text"&&!$("labelText").value.trim()){status("label");$("labelText").focus();return}focusMode=next;lastReviewTap=null;controls();resizeView();if(!next){$("editor").scrollIntoView({block:"start",behavior:"instant"});if(dirty)saveNow()}}
 function enterReview(){if(!project)return;resetInteraction();lastReviewTap=null;focusMode=false;mode="review";reviewFocus=true;controls();fit();if(dirty&&!remote)saveNow();$("focusToggle").focus({preventScroll:true})}
 function finishReview(){if(!reviewFocus)return;resetInteraction();lastReviewTap=null;reviewFocus=false;mode=remote?"review":"markup";controls();fit();$("editor").scrollIntoView({block:"start",behavior:"instant"});$("modeReview").focus({preventScroll:true})}
+startNearCanvas.onclick=()=>setDrawingFocus(true);
 $("focusToggle").onclick=()=>reviewFocus?finishReview():setDrawingFocus(!focusMode);$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
 $("modeMarkup").onclick=()=>{if(remote||busy||!project)return;if(mode!=="markup")setMode("markup");else $("focusToggle").focus({preventScroll:true})};$("modeReview").onclick=()=>{if(!busy)enterReview()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(reviewFocus||focusMode)){e.preventDefault();if(reviewFocus)finishReview();else setDrawingFocus(false)}});
