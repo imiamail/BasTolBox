@@ -36,9 +36,11 @@ markupMode:"Drawing tools|Инструменты|Інструменти|Outils d
 reviewMode:"Review|Просмотр|Перегляд|Consultation|Ver|عرض|देखें|ਵੇਖੋ|جائزہ|Review|查看|檢視",
 lockedHint:"Drawing is off. Drag or pinch to view; tap Start drawing to edit.|Рисование выключено. Перемещай и увеличивай фото; для рисования нажми «Начать рисование».|Малювання вимкнено. Переміщуй і збільшуй фото; для малювання натисни «Почати малювання».|Dessin désactivé. Déplacez ou zoomez ; appuyez sur Commencer à dessiner pour modifier.|Dibujo desactivado. Mueve o amplía; pulsa Empezar a dibujar para editar.|الرسم متوقف. حرّك الصورة أو كبّرها؛ اضغط بدء الرسم للتعديل.|चित्र बनाना बंद है। देखने के लिए खिसकाएँ या ज़ूम करें; संपादन के लिए चित्र बनाना शुरू करें दबाएँ।|ਡਰਾਇੰਗ ਬੰਦ ਹੈ। ਵੇਖਣ ਲਈ ਖਿੱਚੋ ਜਾਂ ਜ਼ੂਮ ਕਰੋ; ਸੋਧ ਲਈ ਡਰਾਇੰਗ ਸ਼ੁਰੂ ਕਰੋ।|ڈرائنگ بند ہے۔ دیکھنے کے لیے کھینچیں یا زوم کریں؛ ترمیم کے لیے ڈرائنگ شروع کریں دبائیں۔|Naka-off ang pagguhit. I-drag o i-zoom; pindutin ang Magsimulang gumuhit para mag-edit.|绘图已关闭。拖动或缩放查看；点击开始绘制进行编辑。|繪圖已關閉。拖曳或縮放檢視；點擊開始繪製進行編輯。",
 reviewHint:"Drag with one finger. Pinch to zoom; double-tap to zoom in or reset.|Двигай одним пальцем. Масштабируй двумя; двойное касание — увеличить или сбросить.|Рухай одним пальцем. Масштабуй двома; подвійний дотик — збільшити або скинути.|Glissez avec un doigt. Pincez pour zoomer ; double-tap pour agrandir ou réinitialiser.|Arrastra con un dedo. Pellizca para ampliar; doble toque para ampliar o restablecer.|اسحب بإصبع واحد. كبّر بإصبعين؛ انقر مرتين للتكبير أو إعادة الضبط.|एक उंगली से खिसकाएँ। दो से ज़ूम करें; डबल टैप से बढ़ाएँ या रीसेट करें।|ਇੱਕ ਉਂਗਲ ਨਾਲ ਖਿੱਚੋ। ਦੋ ਨਾਲ ਜ਼ੂਮ ਕਰੋ; ਡਬਲ ਟੈਪ ਨਾਲ ਵਧਾਓ ਜਾਂ ਰੀਸੈੱਟ ਕਰੋ।|ایک انگلی سے کھینچیں۔ دو سے زوم کریں؛ ڈبل ٹیپ سے بڑا یا ری سیٹ کریں۔|I-drag gamit ang isang daliri. Pinch para mag-zoom; double-tap para palakihin o i-reset.|单指平移，双指缩放；双击放大或复位。|單指平移，雙指縮放；雙擊放大或重設。",
-notes:"Project notes|Комментарий к рисунку|Коментар до рисунка|Notes du projet|Notas del proyecto|ملاحظات المشروع|प्रोजेक्ट नोट्स|ਪ੍ਰੋਜੈਕਟ ਨੋਟਸ|پروجیکٹ نوٹس|Mga tala ng proyekto|项目备注|專案備註",
+notes:"Project notes|Заметка к рисунку|Нотатка до рисунка|Notes du projet|Notas del proyecto|ملاحظات المشروع|प्रोजेक्ट नोट्स|ਪ੍ਰੋਜੈਕਟ ਨੋਟਸ|پروجیکٹ نوٹس|Mga tala ng proyekto|项目备注|專案備註",
+authorNotes:"Author’s notes (read only)|Заметка автора (только чтение)|Нотатка автора (лише читання)|Notes de l’auteur (lecture seule)|Notas del autor (solo lectura)|ملاحظات المؤلف (للقراءة فقط)|लेखक के नोट्स (केवल पढ़ें)|ਲੇਖਕ ਦੇ ਨੋਟ (ਸਿਰਫ਼ ਪੜ੍ਹੋ)|مصنف کے نوٹس (صرف پڑھیں)|Tala ng may-akda (read-only)|作者备注（只读）|作者備註（唯讀）",
+writeComment:"Write a comment|Написать комментарий|Написати коментар|Écrire un commentaire|Escribir un comentario|اكتب تعليقًا|टिप्पणी लिखें|ਟਿੱਪਣੀ ਲਿਖੋ|تبصرہ لکھیں|Sumulat ng komento|写评论|寫留言",
 notesHint:"Add instructions, room numbers or details…|Добавь пояснение, номер помещения или указания…|Додай пояснення, номер приміщення або вказівки…|Ajoutez des consignes, numéros de pièces ou détails…|Añade instrucciones, números de sala o detalles…|أضف تعليمات أو أرقام الغرف أو تفاصيل…|निर्देश, कमरा नंबर या विवरण जोड़ें…|ਹਦਾਇਤਾਂ, ਕਮਰੇ ਨੰਬਰ ਜਾਂ ਵੇਰਵੇ ਜੋੜੋ…|ہدایات، کمرہ نمبر یا تفصیل شامل کریں…|Magdagdag ng tagubilin, room number o detalye…|添加说明、房间号或详细信息…|新增說明、房間號或詳細資訊…",
-noNotes:"No notes yet|Нет комментария|Немає коментаря|Aucune note|Sin notas|لا توجد ملاحظات|कोई नोट नहीं|ਕੋਈ ਨੋਟ ਨਹੀਂ|کوئی نوٹ نہیں|Wala pang tala|暂无备注|尚無備註",
+noNotes:"No notes yet|Нет заметки|Немає нотатки|Aucune note|Sin notas|لا توجد ملاحظات|कोई नोट नहीं|ਕੋਈ ਨੋਟ ਨਹੀਂ|کوئی نوٹ نہیں|Wala pang tala|暂无备注|尚無備註",
 notesPrivacy:"Notes are private until you publish this markup.|Комментарий личный, пока рисунок не опубликован.|Коментар приватний до публікації рисунка.|Les notes restent privées jusqu’à la publication.|Las notas son privadas hasta publicar el dibujo.|الملاحظات خاصة حتى نشر الرسم.|प्रकाशन तक नोट निजी हैं।|ਪ੍ਰਕਾਸ਼ਨ ਤੱਕ ਨੋਟ ਨਿੱਜੀ ਹਨ।|اشاعت تک نوٹس نجی ہیں۔|Pribado ang tala hanggang i-publish ang markup.|发布前备注为私密。|發布前備註為私人。",
 notesPublic:"Public with the drawing. Do not include confidential information.|Комментарий виден всем вместе с рисунком. Не добавляй конфиденциальные данные.|Коментар видно всім разом із рисунком. Не додавай конфіденційних даних.|Public avec le dessin. N’ajoutez aucune information confidentielle.|Públicas con el dibujo. No incluyas información confidencial.|عامة مع الرسم. لا تضف معلومات سرية.|चित्र के साथ सार्वजनिक। गोपनीय जानकारी न डालें।|ਚਿੱਤਰ ਨਾਲ ਜਨਤਕ। ਗੁਪਤ ਜਾਣਕਾਰੀ ਨਾ ਜੋੜੋ।|ڈرائنگ کے ساتھ عوامی۔ خفیہ معلومات شامل نہ کریں۔|Pampubliko kasama ang drawing. Huwag maglagay ng kumpidensiyal na impormasyon.|随图公开。请勿包含机密信息。|隨圖公開。請勿包含機密資訊。",
 sharedBoard:"Shared Markups|Общие рисунки|Спільні рисунки|Annotations partagées|Dibujos compartidos|الرسومات المشتركة|साझा मार्कअप|ਸਾਂਝੇ ਮਾਰਕਅੱਪ|مشترکہ مارک اپ|Mga shared markup|共享标注|共享標註",
@@ -163,7 +165,7 @@ function drawingEnabled(){return !!project&&!remote&&mode==="markup"&&focusMode&
   $("modeMarkup").disabled=remote;$("modeMarkup").setAttribute("aria-pressed",String(edit));$("modeReview").setAttribute("aria-pressed",String(on&&!edit));
   $("editor").dataset.mode=edit?"markup":"review";$("viewOnly").hidden=!remote;$("originalHint").hidden=remote;
   $("editor").dataset.drawing=String(drawingEnabled());if($("drawGestureHint"))$("drawGestureHint").textContent=T($("editor").dataset.armed==="true"?"drawReady":"hint");$("hint").textContent=T(edit?(focusMode?"hint":"lockedHint"):"reviewHint");$("focusToggle").firstElementChild.textContent=focusMode||reviewFocus?"✓":"✎";
-  $("notes").readOnly=!edit||busy;$("notes").placeholder=edit?T("notesHint"):T("noNotes");
+  const notes=$("notes");notes.readOnly=!edit||busy;notes.placeholder=edit?T("notesHint"):T("noNotes");notes.hidden=!edit;notesPreview.hidden=edit;notesPreview.textContent=notes.value||T("noNotes");notesHeading.textContent=T(edit?"notes":"authorNotes");$("noteCount").hidden=!edit;writeCommentButton.hidden=!visibleThread();writeCommentButton.textContent=T("writeComment");
   $("notePolicy").textContent=T(remote||project?.shared?"notesPublic":"notesPrivacy");$("noteCount").textContent=($("notes").value.length)+" / 2000";
   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));document.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
   $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!drawingEnabled()||tool==="pan");$("widthVal").textContent=width;
@@ -577,20 +579,34 @@ function showNewProject(){const d=$("newProjectDialog");if(d.open)return;try{if(
  function requestPersistence(){try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch{}}
 // Public discussion is independent of drawing ownership; names are not credentials.
 const activity=new Map(),commentDrafts=new Map();let thread=[],threadId=null,threadStatus="",threadRequest=0,sending=false,pendingComment=null,activityBusy=false;
+const notesHeading=document.querySelector('.notesHead [data-t="notes"]');
+const notesPreview=document.createElement("p");notesPreview.id="notesPreview";notesPreview.className="notesPreview";notesPreview.hidden=true;$("notes").after(notesPreview);
+const writeCommentButton=document.createElement("button");writeCommentButton.id="writeComment";writeCommentButton.type="button";writeCommentButton.className="primary";writeCommentButton.hidden=true;$("notePolicy").after(writeCommentButton);
+const composer=$("commentForm"),commentInput=$("commentInput");
+$("discussionList").before(composer);
+const commentNameLabel=document.createElement("label");commentNameLabel.htmlFor="commentName";commentNameLabel.dataset.t="displayName";commentNameLabel.textContent=T("displayName");
+const commentName=document.createElement("input");commentName.id="commentName";commentName.maxLength=60;commentName.autocomplete="nickname";commentName.type="text";commentName.required=true;composer.prepend(commentNameLabel,commentName);
+const commentLabel=document.createElement("label");commentLabel.htmlFor="commentInput";commentLabel.dataset.t="writeComment";commentLabel.textContent=T("writeComment");commentInput.before(commentLabel);
+commentInput.setAttribute("inputmode","text");commentInput.setAttribute("autocapitalize","sentences");commentInput.spellcheck=true;
+writeCommentButton.onclick=()=>{if(!visibleThread())return;const target=profileName()?commentInput:commentName;target.focus();target.scrollIntoView({block:"center",behavior:"instant"})};
+const editingText=el=>!!el?.matches?.("input:not([type=range]):not([type=file]):not([readonly]):not([disabled]),textarea:not([readonly]):not([disabled])");
+document.addEventListener("focusin",e=>{if(editingText(e.target))document.body.classList.add("markup-typing")});
+document.addEventListener("focusout",()=>{requestAnimationFrame(()=>{document.body.classList.toggle("markup-typing",editingText(document.activeElement))})});
 const profile=$("displayName");
 try{profile.value=localStorage.getItem("mybas.markup.displayName")||""}catch{}
 function profileName(){return profile.value.trim().slice(0,60)}
 profile.addEventListener("input",()=>{try{localStorage.setItem("mybas.markup.displayName",profileName())}catch{}});
 function requireName(){if(profileName())return true;profile.setCustomValidity(T("nameHint"));profile.scrollIntoView({block:"center"});profile.focus();profile.reportValidity();return false}
-profile.addEventListener("input",()=>profile.setCustomValidity(""));
+profile.addEventListener("input",()=>{profile.setCustomValidity("");commentName.value=profile.value;commentName.setCustomValidity("")});
+commentName.value=profile.value;commentName.addEventListener("input",()=>{commentName.setCustomValidity("");profile.value=commentName.value;profile.dispatchEvent(new Event("input"))});
 function seen(pid){try{return Number(localStorage.getItem("mybas.markup.seen."+pid))||0}catch{return 0}}
 function hasUnread(pid,a){return Number(a.last_seq)>seen(pid)}
 function renderUnread(){const count=[...activity].filter(([id,a])=>hasUnread(id,a)).length,b=$("unreadCount");b.hidden=!count;b.textContent=String(count);b.setAttribute("aria-label",T("newComments")+": "+count)}
 function visibleThread(){return !!project&&(remote||project.shared&&project.shareConfirmed)&&shareReady}
 function updateDiscussionControls(){
- $("discussionPanel").hidden=!visibleThread();
+ $("discussionPanel").hidden=!visibleThread();writeCommentButton.hidden=!visibleThread();
  $("discussionAuthor").textContent=project?T("authorLabel")+": "+(project.author||T("unnamed")):"";
- $("commentInput").placeholder=T("commentPrompt");$("commentInput").setAttribute("aria-label",T("commentPrompt"));$("commentInput").readOnly=sending;$("sendComment").disabled=sending||!visibleThread();
+ $("commentInput").placeholder=T("commentPrompt");$("commentInput").setAttribute("aria-label",T("commentPrompt"));if(commentInput.readOnly!==sending)commentInput.readOnly=sending;commentName.readOnly=sending;$("sendComment").disabled=sending||!visibleThread();
  if(visibleThread()&&threadId!==project.id)openDiscussion();
 }
 function openDiscussion(){threadRequest++;thread=[];threadId=project?.id||null;threadStatus="";$("commentInput").value=commentDrafts.get(threadId)||"";pendingComment=null;renderDiscussion();if(visibleThread())loadDiscussion()}
@@ -624,8 +640,8 @@ async function refreshActivity(){
 }
 $("discussionRefresh").onclick=async()=>{await loadDiscussion();markThreadRead();refreshActivity()};
 $("commentForm").onsubmit=async e=>{
- e.preventDefault();if(sending||!visibleThread()||!requireName())return;
- const pid=project.id,body=$("commentInput").value.trim(),author=profileName();if(!body)return;
+ e.preventDefault();if(sending||!visibleThread())return;if(!profileName()){commentName.setCustomValidity(T("nameHint"));commentName.focus();commentName.reportValidity();return}
+ const pid=project.id,body=$("commentInput").value.trim(),author=profileName();if(!body){commentInput.focus();return}
  if(!pendingComment||pendingComment.pid!==pid||pendingComment.body!==body||pendingComment.author!==author)pendingComment={pid,body,author,request:id()};
  const request=pendingComment.request;sending=true;updateDiscussionControls();
  try{if(!await rpc("markup_comment_add",{p_id:pid,p_request:request,p_author:author,p_body:body}))throw Error("comment");
