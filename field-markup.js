@@ -126,6 +126,7 @@ async function db(mode,fn){const tx=await transaction(mode);return new Promise((
 // A list scan retains only small display metadata, never all images and undo histories.
 async function projectHeaders(){const tx=await transaction("readonly");return new Promise((resolve,reject)=>{const rows=[],r=tx.objectStore("projects").openCursor();r.onsuccess=()=>{const c=r.result;if(!c)return;const p=c.value;rows.push({id:p.id,name:p.name,w:p.w,h:p.h,updated:p.updated,favorite:p.favorite,comment:p.comment,author:p.author,thumbnail:p.thumbnail,shared:p.shared,shareConfirmed:p.shareConfirmed,syncIntent:p.syncIntent,markCount:Array.isArray(p.marks)?p.marks.length:0});c.continue()};tx.oncomplete=()=>resolve(rows);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("aborted"))})}
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+const photoBlob=p=>p.blob||(p.photoBytes?new Blob([p.photoBytes],{type:"image/png"}):null);
 const clone=p=>({...p,marks:p.marks.slice(),undo:p.undo.slice(),redo:p.redo.slice()});
 function rememberActive(v){try{if(v)localStorage.setItem("mybas.markup.active",v);else localStorage.removeItem("mybas.markup.active")}catch{}}
 function cancelSave(){clearTimeout(saveTimer);clearTimeout(saveDeadline);saveTimer=saveDeadline=0}
@@ -141,7 +142,7 @@ function saveNow(sync=true){
   const write=db("readwrite",s=>s.put(snap)).then(()=>{
     if(project?.id===snap.id&&!remote&&revision===rev){dirty=false;status("saved")}
     if(sync&&snap.syncIntent)scheduleShareFlush();return true
-  },()=>{if(project?.id===snap.id&&!remote&&revision===rev){dirty=true;status("failed",true)}return false}).finally(()=>{if(writingRevision===rev)writingRevision=-1});
+  },e=>{console.warn("Markup storage write failed:",e?.name||"Error",e?.message||"");if(project?.id===snap.id&&!remote&&revision===rev){dirty=true;status("failed",true)}return false}).finally(()=>{if(writingRevision===rev)writingRevision=-1});
   queue=Promise.all([queue.catch(()=>false),write]).then(x=>x[1]);return queue
 }
 function changed(immediate=true){if(remote||!project)return;dirty=true;revision++;status("saving");clearTimeout(saveTimer);if(immediate){saveNow();return}saveTimer=setTimeout(saveNow,180);if(!saveDeadline)saveDeadline=setTimeout(saveNow,1000)}
@@ -207,8 +208,8 @@ async function loadImage(blob){
 const blobOf=c=>new Promise((resolve,reject)=>{let done=false;const finish=(b)=>{if(done)return;done=true;clearTimeout(timer);if(b?.size)resolve(b);else reject(Error("encode"))};const fallback=()=>{try{const data=c.toDataURL("image/png"),bytes=Uint8Array.from(atob(data.split(",")[1]),v=>v.charCodeAt(0));finish(new Blob([bytes],{type:"image/png"}))}catch{finish(null)}};const timer=setTimeout(fallback,5000);try{c.toBlob(b=>b?.size?finish(b):fallback(),"image/png")}catch{fallback()}});
 async function normalize(file){if(!file||file.size>30*1024*1024||!/^image\//.test(file.type)&&!/\.(png|jpe?g|webp|heic|heif|avif)$/i.test(file.name||""))throw Error("file");const im=await loadImage(file),w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw Error("size");const ratio=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const wOut=c.width,hOut=c.height,blob=await blobOf(c);c.width=c.height=1;return {blob,w:wOut,h:hOut,scaled:ratio<1,image:ratio===1?im:null}}
 function fresh(name,w,h,blob=null){return {id:id(),name,w,h,blob,marks:[],undo:[],redo:[],favorite:false,comment:"",author:"",shared:false,created:Date.now(),updated:Date.now()}}
-async function open(p,isNew=false,isRemote=false,decoded=null){if(!p||!Number.isFinite(p.w)||!Number.isFinite(p.h)||p.w<1||p.h<1)throw Error("invalid project");const image=decoded||(p.blob?await loadImage(p.blob):null);const normalized={...p,marks:Array.isArray(p.marks)?p.marks:[],undo:Array.isArray(p.undo)?p.undo:[],redo:Array.isArray(p.redo)?p.redo:[]};p=normalized;cancelSave();project=p;bg=image;remote=isRemote;mode=isRemote?"review":"markup";focusMode=false;dirty=false;revision++;resetInteraction();$("name").value=p.name;$("notes").value=p.comment||"";if(!isRemote)rememberActive(p.id);controls();fit();render();status(isRemote?"viewOnly":isNew?"saving":"saved");openDiscussion()}
-async function create(file){if(busy)return;busy=true;try{if(!await canSwitch())return;let p,scaled=false,decoded=null;if(file){const n=await normalize(file);scaled=n.scaled;decoded=n.image;p=fresh((file.name||T("name")).replace(/\.[^.]+$/,"").slice(0,100)||T("name"),n.w,n.h,n.blob)}else p=fresh(T("blank"),1600,1000);await open(p,true,false,decoded);dirty=true;revision++;const ok=await saveNow();busy=false;if(ok&&scaled)status("saved",false,T("large"));await list()}catch(e){status("bad",true);console.warn("Markup import failed:",e?.name||"Error",e?.message||"")}finally{busy=false;controls()}}
+async function open(p,isNew=false,isRemote=false,decoded=null){if(!p||!Number.isFinite(p.w)||!Number.isFinite(p.h)||p.w<1||p.h<1)throw Error("invalid project");const image=decoded||(photoBlob(p)?await loadImage(photoBlob(p)):null);const normalized={...p,marks:Array.isArray(p.marks)?p.marks:[],undo:Array.isArray(p.undo)?p.undo:[],redo:Array.isArray(p.redo)?p.redo:[]};p=normalized;cancelSave();project=p;bg=image;remote=isRemote;mode=isRemote?"review":"markup";focusMode=false;dirty=false;revision++;resetInteraction();$("name").value=p.name;$("notes").value=p.comment||"";if(!isRemote)rememberActive(p.id);controls();fit();render();status(isRemote?"viewOnly":isNew?"saving":"saved");openDiscussion()}
+async function create(file){if(busy)return;busy=true;try{if(!await canSwitch())return;let p,scaled=false,decoded=null;if(file){const n=await normalize(file);scaled=n.scaled;decoded=n.image;p=fresh((file.name||T("name")).replace(/\.[^.]+$/,"").slice(0,100)||T("name"),n.w,n.h,null);p.photoBytes=await n.blob.arrayBuffer()}else p=fresh(T("blank"),1600,1000);await open(p,true,false,decoded);dirty=true;revision++;const ok=await saveNow();busy=false;if(ok&&scaled)status("saved",false,T("large"));await list()}catch(e){status("bad",true);console.warn("Markup import failed:",e?.name||"Error",e?.message||"")}finally{busy=false;controls()}}
 function paintMark(m,ctx=canvas.getContext("2d")){const p=m.points,a=p[0],b=p[p.length-1];ctx.save();ctx.strokeStyle=m.color;ctx.fillStyle=m.color;ctx.lineWidth=m.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();if(m.type==="text"){ctx.font="700 "+m.font+"px system-ui, sans-serif";ctx.textBaseline="top";ctx.fillText(m.text,a.x,a.y);ctx.restore();return}if(m.type==="highlight"){ctx.globalAlpha=.30;ctx.lineWidth=m.width*3}if(m.type==="pen"||m.type==="highlight"){ctx.moveTo(a.x,a.y);if(p.length===1){ctx.lineTo(a.x+.01,a.y+.01)}else for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y)}else if(m.type==="rect"){ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y)}else if(m.type==="ellipse"){ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(.1,Math.abs(b.x-a.x)/2),Math.max(.1,Math.abs(b.y-a.y)/2),0,0,Math.PI*2)}else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);if(m.type==="arrow"){const angle=Math.atan2(b.y-a.y,b.x-a.x),len=Math.min(Math.hypot(b.x-a.x,b.y-a.y)*.6,Math.max(m.width*4,12));ctx.moveTo(b.x-len*Math.cos(angle-.48),b.y-len*Math.sin(angle-.48));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-len*Math.cos(angle+.48),b.y-len*Math.sin(angle+.48))}}ctx.stroke();ctx.restore()}
 let frame=0;
 function scheduleRender(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;render()})}
@@ -404,7 +405,7 @@ function snapshotCanvas(p,image,maxSide){
 }
 function makeThumb(p,image){const c=snapshotCanvas(p,image,400);const out=c.toDataURL("image/jpeg",.78);c.width=c.height=1;return out}
 async function shareSnapshot(p){
- const image=p.blob?await loadImage(p.blob):null,c=snapshotCanvas(p,image,4096);let data=c.toDataURL("image/png");
+ const image=photoBlob(p)?await loadImage(photoBlob(p)):null,c=snapshotCanvas(p,image,4096);let data=c.toDataURL("image/png");
  if(data.length>5500000)data=c.toDataURL("image/jpeg",.9);
  if(data.length>5500000)data=c.toDataURL("image/jpeg",.72);
  if(data.length>5500000){c.width=c.height=1;throw Error("image too large")}
@@ -520,7 +521,7 @@ function backupStatus(key,details=""){$("backupStatus").textContent=T(key)+(deta
 $("backup").onclick=async()=>{
  if(busy)return;busy=true;
  try{if(dirty&&!await saveNow())return;await queue;const rows=await db("readonly",s=>s.getAll()),out=[];
- for(const p of rows){const {blob,...meta}=p;out.push({...meta,background:blob?await blobData(blob):null})}
+ for(const p of rows){const {blob,photoBytes,...meta}=p;const image=photoBlob(p);out.push({...meta,background:image?await blobData(image):null})}
  downloadFile(new Blob([JSON.stringify({format:"mybas-markups",version:1,projects:out})],{type:"application/json"}),"MyBAS-Markups-"+new Date().toISOString().slice(0,10)+".json");backupStatus("backupDone",String(rows.length))
  }catch{backupStatus("backupFailed")}finally{busy=false}
 };
@@ -532,7 +533,7 @@ async function restoreRecord(p){
  let blob=null,image=null;
  if(p.background){if(typeof p.background!=="string"||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.background))throw Error("image");blob=await (await fetch(p.background)).blob();image=await loadImage(blob);if(image.naturalWidth!==p.w||image.naturalHeight!==p.h)throw Error("size")}
  const token=typeof p.shareToken==="string"&&/^[a-f0-9]{64}$/.test(p.shareToken)?p.shareToken:null;
- const restored={id:p.id,name:String(p.name||"Markup").slice(0,100),comment:String(p.comment||"").slice(0,2000),author:String(p.author||"").slice(0,60),w:p.w,h:p.h,blob,marks:p.marks,undo:Array.isArray(p.undo)&&p.undo.length<=40&&p.undo.every(validOp)?p.undo:[],redo:Array.isArray(p.redo)&&p.redo.length<=40&&p.redo.every(validOp)?p.redo:[],favorite:!!p.favorite,created:Number.isFinite(p.created)?p.created:Date.now(),updated:Number.isFinite(p.updated)?p.updated:Date.now(),shared:!!p.shared&&!!token,shareToken:token,shareConfirmed:false,syncIntent:null,syncVersion:null};
+ const restored={id:p.id,name:String(p.name||"Markup").slice(0,100),comment:String(p.comment||"").slice(0,2000),author:String(p.author||"").slice(0,60),w:p.w,h:p.h,blob:null,photoBytes:blob?await blob.arrayBuffer():null,marks:p.marks,undo:Array.isArray(p.undo)&&p.undo.length<=40&&p.undo.every(validOp)?p.undo:[],redo:Array.isArray(p.redo)&&p.redo.length<=40&&p.redo.every(validOp)?p.redo:[],favorite:!!p.favorite,created:Number.isFinite(p.created)?p.created:Date.now(),updated:Number.isFinite(p.updated)?p.updated:Date.now(),shared:!!p.shared&&!!token,shareToken:token,shareConfirmed:false,syncIntent:null,syncVersion:null};
  restored.thumbnail=makeThumb(restored,image);return restored
 }
 $("restore").onclick=()=>$("backupFile").click();
