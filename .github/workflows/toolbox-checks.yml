@@ -381,12 +381,15 @@ jobs:
               assert.equal(await p.locator('#canvas').evaluate(n=>!n.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
               assert.equal(await p.locator('.hero').evaluate(n=>n.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
               const imageRect=page=>page.locator('#viewport').evaluate(v=>{const r=v.getBoundingClientRect(),d=v.dataset;return {x:r.left+v.clientLeft+Number(d.imageX),y:r.top+v.clientTop+Number(d.imageY),width:Number(d.imageWidth),height:Number(d.imageHeight)}});
+              await p.locator('#focusToggle').click();
+              await p.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='true');
               const canvasBox=await imageRect(p);
               await p.mouse.move(canvasBox.x+canvasBox.width*.25,canvasBox.y+canvasBox.height*.25);
               await p.mouse.down();await p.mouse.move(canvasBox.x+canvasBox.width*.65,canvasBox.y+canvasBox.height*.65,{steps:5});await p.mouse.up();
               await p.waitForFunction(()=>!document.getElementById("undo").disabled);
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               assert.equal(await p.locator('#undo').isEnabled(),true);
+              await p.locator('#focusToggle').click();
               await p.reload();
               await p.locator('#canvas').waitFor({state:'visible'});
               assert.equal(await p.locator('#undo').isEnabled(),true);
@@ -477,16 +480,23 @@ jobs:
                   await tp.goto('http://localhost:8080/field-markup.html?lang=en');
                   await tp.locator('#blank').click();
                   await tp.waitForFunction(()=>!document.getElementById('canvas').closest('[hidden]')&&document.getElementById('status').textContent.includes('Saved'));
-                  await tp.locator('#canvas').scrollIntoViewIfNeeded();
+                  await tp.locator('#focusToggle').click();
+                  await tp.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='true');
                   const box=await imageRect(tp);
                   const x=Math.round(box.x+box.width/2), y=Math.round(box.y+box.height*.2), endY=Math.round(box.y+box.height*.8);
                   const position=()=>tp.evaluate(()=>[scrollX,scrollY,document.getElementById('viewport').scrollLeft,document.getElementById('viewport').scrollTop]);
                   const before=await position(), cdp=await touch.newCDPSession(tp);
                   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:endY}]});
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+                  assert.equal(await tp.locator('#undo').isEnabled(),false,'Quick swipe must not draw');
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+                  await tp.waitForFunction(()=>document.getElementById('editor').dataset.armed==='true');
                   for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(y+(endY-y)*i/8)}]});
                   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
                   await tp.waitForFunction(()=>!document.getElementById('undo').disabled);
                   assert.deepEqual(await position(),before,'Drawing must not scroll the page or plan');
+                  await tp.locator('#focusToggle').click();
                   // Import a real PNG, zoom, hold to pan without ink, then pinch around a fixed image point.
                   const png=await tp.evaluate(()=>{const c=document.createElement('canvas');c.width=1800;c.height=1200;const g=c.getContext('2d');g.fillStyle='#abc';g.fillRect(0,0,c.width,c.height);return c.toDataURL().split(',')[1]});
                   await tp.locator('#file').setInputFiles({name:'test-plan.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
@@ -496,6 +506,9 @@ jobs:
                   await tp.locator('#viewport').scrollIntoViewIfNeeded();
                   const vb=await tp.locator('#viewport').boundingBox(), cx=Math.round(vb.x+vb.width/2),cy=Math.round(vb.y+vb.height/2);
                   const rect=()=>imageRect(tp);
+                  // Ensure the photo has room to move along both axes and starts away from its limits.
+                  for(let i=0;i<3;i++)await tp.locator('#plus').click();
+                  await tp.locator('#viewport').scrollIntoViewIfNeeded();
                   const a=await rect(),pageBefore=await position();
                   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
                   await tp.waitForFunction(()=>document.getElementById('viewport').dataset.moving==='true');
@@ -515,7 +528,8 @@ jobs:
                   const v2=await tp.locator('#viewport').boundingBox(),mx=v2.x+v2.width/2,my=v2.y+v2.height/2;
                   for(const dir of [1,-1]){
                     for(let i=0;i<20;i++){await tp.mouse.move(mx,my);await tp.mouse.down();await tp.mouse.move(mx+dir*110,my+dir*100);await tp.mouse.up()}
-                    const r=await rect();assert.ok(dir===1?r.x>=mx-3&&r.y>=my-3:r.x+r.width<=mx+3&&r.y+r.height<=my+3,'Opposite image corners must be reachable');
+                    const r=await rect();const bounds=await tp.locator('#viewport').evaluate(v=>{const b=v.getBoundingClientRect();return {left:b.left+v.clientLeft,top:b.top+v.clientTop,right:b.left+v.clientLeft+v.clientWidth,bottom:b.top+v.clientTop+v.clientHeight}});
+                  assert.ok(dir===1?Math.abs(r.x-bounds.left)<3&&Math.abs(r.y-bounds.top)<3:Math.abs(r.x+r.width-bounds.right)<3&&Math.abs(r.y+r.height-bounds.bottom)<3,'Opposite image corners must be reachable');
                   }
                   await tp.locator('#fit').click();assert.equal(await tp.locator('#zoomValue').textContent(),'100%');
                   assert.equal(await tp.locator('#undo').isEnabled(),false);
@@ -539,8 +553,11 @@ jobs:
                   assert.ok(await percent()<800,'Reverse pinch must immediately shrink after reaching cap');
                   await send('touchStart',pair(40));await send('touchCancel',[]);
                   await tp.locator('#fit').click();await tp.locator('#viewport').scrollIntoViewIfNeeded();
+                  await tp.locator('#focusToggle').click();
                   const ib=await rect(),sx=Math.round(ib.x+ib.width*.35),sy=Math.round(ib.y+ib.height*.35);
-                  await send('touchStart',[{x:sx,y:sy,id:3}]);await send('touchMove',[{x:sx+50,y:sy+30,id:3}]);await send('touchEnd',[]);
+                  await send('touchStart',[{x:sx,y:sy,id:3}]);
+                  await tp.waitForFunction(()=>document.getElementById('editor').dataset.armed==='true');
+                  await send('touchMove',[{x:sx+50,y:sy+30,id:3}]);await send('touchEnd',[]);
                   await tp.waitForFunction(()=>!document.getElementById('undo').disabled);
                   assert.equal(await percent(),100);
                   const raster=await tp.locator('#canvas').evaluate(c=>[c.width,c.height,c.clientWidth,c.clientHeight]);
@@ -549,8 +566,10 @@ jobs:
               }
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
-              const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-pro-2');
+              const swText=require('node:fs').readFileSync('sw.js','utf8');
+              const cacheName=swText.match(/const CACHE='([^']+)'/)[1],revision=swText.match(/const ASSET_REVISION='([^']+)'/)[1];
+              const cacheRevision=await p.evaluate(async name=>{if(!(await caches.keys()).includes(name))return null;const c=await caches.open(name);const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')},cacheName);
+              assert.equal(cacheRevision,revision);
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
