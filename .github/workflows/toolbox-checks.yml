@@ -337,6 +337,27 @@ jobs:
               assert.equal(await p.locator('#redo').isEnabled(),true);
               await p.locator('#redo').click();
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
+              const firstProject=p.locator('#library .saved').first();
+              await firstProject.locator('.rename').click();
+              await p.locator('#renameValue').fill('Panel A – cable routes');
+              await p.locator('#renameForm button[type=submit]').click();
+              await p.waitForFunction(()=>!document.getElementById('renameDialog').open&&document.getElementById('name').value==='Panel A – cable routes');
+              await firstProject.locator('.favorite').click();
+              await p.waitForFunction(()=>document.querySelector('#library .saved .favorite')?.getAttribute('aria-pressed')==='true');
+              await p.locator('#blank').click();
+              await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);
+              assert.equal(await firstProject.locator('.projectTitle').textContent(),'Panel A – cable routes');
+              await firstProject.locator('.rename').click();
+              await p.locator('#renameValue').fill('Panel A – final');
+              await p.locator('#renameForm button[type=submit]').click();
+              await p.waitForFunction(()=>!document.getElementById('renameDialog').open&&document.querySelector('#library .projectTitle')?.textContent==='Panel A – final');
+              await p.reload();
+              await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2&&document.querySelector('#library .saved')?.dataset.favorite==='true');
+              assert.equal(await firstProject.locator('.projectTitle').textContent(),'Panel A – final');
+              await firstProject.locator('.open').click();
+              await p.waitForFunction(()=>document.getElementById('name').value==='Panel A – final'&&!document.getElementById('undo').disabled);
+              await firstProject.locator('.favorite').click();
+              await p.waitForFunction(()=>!document.querySelector('#library .saved[data-favorite=true]'));
               if(process.env.TEST_BROWSER==='chromium'){
                 const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
                 try {

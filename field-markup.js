@@ -2,6 +2,12 @@
 (()=>{
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d"),view=$("viewport"),langs=["en","ru","uk","fr","es","ar","hi","pa","ur","tl","zh-CN","zh-TW"];
 const words={
+rename:"Rename|Переименовать|Перейменувати|Renommer|Renombrar|إعادة التسمية|नाम बदलें|ਨਾਮ ਬਦਲੋ|نام تبدیل کریں|Palitan ang pangalan|重命名|重新命名",
+favorite:"Add to favorites|В избранное|До обраного|Ajouter aux favoris|Añadir a favoritos|إضافة إلى المفضلة|पसंदीदा में जोड़ें|ਮਨਪਸੰਦ ਵਿੱਚ ਜੋੜੋ|پسندیدہ میں شامل کریں|Idagdag sa mga paborito|添加收藏|加入收藏",
+unfavorite:"Remove from favorites|Убрать из избранного|Видалити з обраного|Retirer des favoris|Quitar de favoritos|إزالة من المفضلة|पसंदीदा से हटाएं|ਮਨਪਸੰਦ ਤੋਂ ਹਟਾਓ|پسندیدہ سے ہٹائیں|Alisin sa mga paborito|取消收藏|取消收藏",
+favoritesFirst:"Starred projects appear first.|Избранные проекты отображаются первыми.|Обрані проєкти відображаються першими.|Les favoris apparaissent en premier.|Los favoritos aparecen primero.|تظهر المشاريع المفضلة أولاً.|पसंदीदा प्रोजेक्ट पहले दिखते हैं।|ਮਨਪਸੰਦ ਪ੍ਰੋਜੈਕਟ ਪਹਿਲਾਂ ਦਿਖਦੇ ਹਨ।|پسندیدہ پروجیکٹ پہلے دکھائی دیتے ہیں۔|Nauuna ang mga paboritong proyekto.|收藏项目优先显示。|收藏專案優先顯示。",
+cancel:"Cancel|Отмена|Скасувати|Annuler|Cancelar|إلغاء|रद्द करें|ਰੱਦ ਕਰੋ|منسوخ کریں|Kanselahin|取消|取消",
+activeProject:"Open now|Открыт сейчас|Відкрито зараз|Ouvert|Abierto|مفتوح الآن|अभी खुला|ਹੁਣ ਖੁੱਲ੍ਹਾ|ابھی کھلا|Bukas ngayon|当前打开|目前開啟",
 title:"Field Markup|Разметка планов (Field Markup)|Розмітка планів (Field Markup)|Annotation de plans|Marcado de planos|تعليم المخططات|प्लान मार्कअप|ਪਲਾਨ ਮਾਰਕਅੱਪ|پلان مارک اپ|Field Markup|图纸标注|圖紙標註",
 intro:"Draw routes, arrows and notes on plans or site photos.|Рисуй маршруты, стрелки и заметки на планах или фотографиях объекта.|Малюй маршрути, стрілки й нотатки на планах або фото об’єкта.|Tracez des parcours, flèches et notes sur les plans ou photos.|Dibuja rutas, flechas y notas en planos o fotos.|ارسم المسارات والأسهم والملاحظات على المخططات أو الصور.|प्लान या फोटो पर मार्ग, तीर और नोट बनाएं।|ਪਲਾਨ ਜਾਂ ਫੋਟੋ ਉੱਤੇ ਰਸਤੇ, ਤੀਰ ਅਤੇ ਨੋਟ ਬਣਾਓ।|نقشوں یا تصاویر پر راستے، تیر اور نوٹس بنائیں۔|Gumuhit ng ruta, arrow at tala sa plano o larawan.|在图纸或现场照片上绘制路线、箭头和备注。|在圖紙或現場照片上繪製路線、箭頭和備註。",
 private:"On-device • No account|На устройстве • Без аккаунта|На пристрої • Без акаунта|Sur l’appareil • Sans compte|En el dispositivo • Sin cuenta|على الجهاز • بلا حساب|डिवाइस पर • बिना खाते|ਡਿਵਾਈਸ ਉੱਤੇ • ਬਿਨਾਂ ਖਾਤੇ|ڈیوائس پر • بغیر اکاؤنٹ|Sa device • Walang account|本机 • 无需账号|本機 • 無需帳號",
@@ -90,7 +96,7 @@ function resizeView(){if(!project||pointers.size)return;if(fitMode){fit();return
 function loadImage(blob){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("decode"))};im.src=u})}
 const blobOf=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("encode")),"image/png"));
 async function normalize(file){if(!file||file.size>30*1024*1024||!/^image\//.test(file.type)&&!/\.(png|jpe?g|webp|heic|heif|avif)$/i.test(file.name||""))throw Error("file");const im=await loadImage(file),w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw Error("size");const ratio=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return {blob:await blobOf(c),w:c.width,h:c.height,scaled:ratio<1}}
-function fresh(name,w,h,blob=null){return {id:id(),name,w,h,blob,marks:[],undo:[],redo:[],updated:Date.now()}}
+function fresh(name,w,h,blob=null){return {id:id(),name,w,h,blob,marks:[],undo:[],redo:[],favorite:false,updated:Date.now()}}
 async function open(p,isNew=false){const image=p.blob?await loadImage(p.blob):null;project=p;bg=image;dirty=false;revision++;resetInteraction();canvas.width=p.w;canvas.height=p.h;$("name").value=p.name;rememberActive(p.id);controls();render();fit();status(isNew?"saving":"saved")}
 async function create(file){if(busy)return;busy=true;try{if(!await canSwitch())return;let p,scaled=false;if(file){const n=await normalize(file);scaled=n.scaled;p=fresh((file.name||T("name")).replace(/\.[^.]+$/,"").slice(0,100)||T("name"),n.w,n.h,n.blob)}else p=fresh(T("blank"),1600,1000);await open(p,true);dirty=true;revision++;const ok=await saveNow();busy=false;if(ok&&scaled)status("saved",false,T("large"));await list()}catch{status("bad",true)}finally{busy=false}}
 function paintMark(m){const p=m.points,a=p[0],b=p[p.length-1];ctx.save();ctx.strokeStyle=m.color;ctx.fillStyle=m.color;ctx.lineWidth=m.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();if(m.type==="text"){ctx.font="700 "+m.font+"px system-ui, sans-serif";ctx.textBaseline="top";ctx.fillText(m.text,a.x,a.y);ctx.restore();return}if(m.type==="highlight"){ctx.globalAlpha=.30;ctx.lineWidth=m.width*3}if(m.type==="pen"||m.type==="highlight"){ctx.moveTo(a.x,a.y);if(p.length===1){ctx.lineTo(a.x+.01,a.y+.01)}else for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y)}else if(m.type==="rect"){ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y)}else if(m.type==="ellipse"){ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(.1,Math.abs(b.x-a.x)/2),Math.max(.1,Math.abs(b.y-a.y)/2),0,0,Math.PI*2)}else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);if(m.type==="arrow"){const angle=Math.atan2(b.y-a.y,b.x-a.x),len=Math.min(Math.hypot(b.x-a.x,b.y-a.y)*.6,Math.max(m.width*4,12));ctx.moveTo(b.x-len*Math.cos(angle-.48),b.y-len*Math.sin(angle-.48));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-len*Math.cos(angle+.48),b.y-len*Math.sin(angle+.48))}}ctx.stroke();ctx.restore()}
@@ -157,7 +163,60 @@ $("upload").onclick=()=>$("file").click();$("file").onchange=()=>{const file=$("
 document.addEventListener("paste",e=>{if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"))?.getAsFile();if(f){e.preventDefault();create(f)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)saveNow()});window.addEventListener("pagehide",()=>{if(dirty)saveNow()});
 $("export").onclick=async()=>{if(!project)return;try{const prev=draft;draft=null;render();const name=(project.name||"markup").replace(/[\\/:*?"<>|]/g,"_");const pending=blobOf(canvas);draft=prev;render();const png=await pending;const u=URL.createObjectURL(png),a=document.createElement("a");a.href=u;a.download=name+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch{status("failed",true)}};
-async function list(){const root=$("library");try{const projects=await db("readonly",s=>s.getAll());root.replaceChildren();for(const p of projects.sort((a,b)=>b.updated-a.updated)){const row=document.createElement("div"),b=document.createElement("button"),small=document.createElement("small"),del=document.createElement("button");row.className="saved";b.className="open";b.textContent=(project?.id===p.id?"✓ ":"")+(p.name||T("name"));small.textContent=new Date(p.updated).toLocaleString(lang)+" · "+p.w+" × "+p.h+" · "+p.marks.length;b.append(small);b.onclick=async()=>{if(busy||p.id===project?.id)return;busy=true;try{if(await canSwitch()){const latest=await db("readonly",s=>s.get(p.id));if(latest)await open(latest);await list()}}catch{status("failed",true)}finally{busy=false}};del.className="delete";del.textContent=T("del");del.onclick=async()=>{if(busy||!confirm(T("confirmDel")))return;busy=true;try{if(project?.id===p.id){clearTimeout(saveTimer);await queue;project=null;bg=null;resetInteraction();dirty=false;rememberActive(null);$("name").value="";controls();status("empty")}await db("readwrite",s=>s.delete(p.id));await list()}catch{status("failed",true)}finally{busy=false}};row.append(b,del);root.append(row)}if(!projects.length)root.textContent=T("none")}catch{root.textContent=T("failed")}}
+let renameId=null;
+const renameDialog=$("renameDialog"),renameInput=$("renameValue");
+function openRename(p){if(busy)return;renameId=p.id;renameInput.value=project?.id===p.id?project.name:p.name;renameDialog.showModal();renameInput.focus();renameInput.select()}
+renameDialog.addEventListener("close",()=>{renameId=null});
+$("renameCancel").onclick=()=>renameDialog.close();
+$("renameForm").onsubmit=async e=>{
+  e.preventDefault();const name=renameInput.value.trim(),pid=renameId;
+  if(!name||!pid||busy)return;
+  if(await updateProjectMeta(pid,{name})){renameDialog.close()}
+};
+async function updateProjectMeta(pid,patch){
+  if(busy)return false;busy=true;
+  try{
+    if(project?.id===pid){
+      Object.assign(project,patch);
+      if("name" in patch)$("name").value=project.name;
+      dirty=true;revision++;
+      if(!await saveNow())return false;
+    }else{
+      await queue;
+      const d=await database;
+      await new Promise((resolve,reject)=>{
+        const tx=d.transaction("projects","readwrite"),store=tx.objectStore("projects"),req=store.get(pid);
+        req.onsuccess=()=>{const p=req.result;if(!p){tx.abort();return}store.put({...p,...patch})};
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Missing project"));
+      });
+      status("saved");
+    }
+    await list();return true;
+  }catch{status("failed",true);return false}finally{busy=false}
+}
+const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+function action(cls,icon,label){const b=make("button",cls);b.type="button";b.setAttribute("aria-label",label);b.title=label;const i=make("span","projectIcon",icon);i.setAttribute("aria-hidden","true");b.append(i);return b}
+async function list(){
+  const root=$("library");
+  try{
+    const projects=await db("readonly",s=>s.getAll());root.replaceChildren();
+    projects.sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||b.updated-a.updated);
+    for(const p of projects){
+      const active=project?.id===p.id,row=make("div","saved"),b=make("button","open"),small=make("small"),tools=make("div","savedActions");
+      row.dataset.projectId=p.id;row.dataset.favorite=String(!!p.favorite);row.dataset.active=String(active);
+      b.type="button";b.append(make("span","projectTitle",p.name||T("name")));
+      if(active)b.append(make("span","activeProject",T("activeProject")));
+      small.textContent=new Date(p.updated).toLocaleString(lang)+" · "+p.w+" × "+p.h+" · "+p.marks.length;b.append(small);
+      b.onclick=async()=>{if(busy||p.id===project?.id)return;busy=true;try{if(await canSwitch()){const latest=await db("readonly",s=>s.get(p.id));if(latest)await open(latest);await list()}}catch{status("failed",true)}finally{busy=false}};
+      const star=action("favorite",p.favorite?"★":"☆",T(p.favorite?"unfavorite":"favorite"));
+      star.setAttribute("aria-pressed",String(!!p.favorite));star.onclick=()=>updateProjectMeta(p.id,{favorite:!p.favorite});
+      const rename=action("rename","✎",T("rename"));rename.onclick=()=>openRename(p);
+      const del=action("delete","×",T("del"));del.onclick=async()=>{if(busy||!confirm(T("confirmDel")))return;busy=true;try{if(project?.id===p.id){clearTimeout(saveTimer);await queue;project=null;bg=null;resetInteraction();dirty=false;rememberActive(null);$("name").value="";controls();status("empty")}await db("readwrite",s=>s.delete(p.id));await list()}catch{status("failed",true)}finally{busy=false}};
+      tools.append(star,rename,del);row.append(b,tools);root.append(row)
+    }
+    if(!projects.length)root.textContent=T("none");
+  }catch{root.textContent=T("failed")}
+}
 async function init(){localize();controls();try{const key=localStorage.getItem("mybas.markup.active");if(key){const p=await db("readonly",s=>s.get(key));if(p)await open(p)}}catch{}await list()}
 init();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
