@@ -354,6 +354,38 @@ jobs:
                   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
                   await tp.waitForFunction(()=>!document.getElementById('undo').disabled);
                   assert.deepEqual(await position(),before,'Drawing must not scroll the page or plan');
+                  // Import a real PNG, zoom, hold to pan without ink, then pinch around a fixed image point.
+                  const png=await tp.evaluate(()=>{const c=document.createElement('canvas');c.width=1800;c.height=1200;const g=c.getContext('2d');g.fillStyle='#abc';g.fillRect(0,0,c.width,c.height);return c.toDataURL().split(',')[1]});
+                  await tp.locator('#file').setInputFiles({name:'test-plan.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+                  await tp.waitForFunction(()=>document.getElementById('name').value==='test-plan'&&document.getElementById('status').textContent.includes('Saved'));
+                  assert.equal(await tp.locator('#undo').isEnabled(),false);
+                  await tp.locator('#plus').click();await tp.locator('#plus').click();
+                  await tp.locator('#viewport').scrollIntoViewIfNeeded();
+                  const vb=await tp.locator('#viewport').boundingBox(), cx=Math.round(vb.x+vb.width/2),cy=Math.round(vb.y+vb.height/2);
+                  const rect=()=>tp.locator('#canvas').boundingBox();
+                  const a=await rect(),pageBefore=await position();
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
+                  await tp.waitForFunction(()=>document.getElementById('viewport').dataset.moving==='true');
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-65,y:cy-45,id:1}]});
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+                  const d=await rect();assert.ok(Math.abs(d.x-a.x+65)<3&&Math.abs(d.y-a.y+45)<3,'Hold-drag should move the image precisely');
+                  assert.equal(await tp.locator('#undo').isEnabled(),false);
+                  assert.deepEqual(await position(),pageBefore);
+                  const anchorX=(cx-d.x)/d.width,anchorY=(cy-d.y)/d.height;
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx-30,y:cy,id:1},{x:cx+30,y:cy,id:2}]});
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-40,y:cy+15,id:1},{x:cx+80,y:cy+15,id:2}]});
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+                  const z=await rect();assert.ok(z.width>d.width*1.8,'Pinch must zoom');
+                  assert.ok(Math.abs(z.x+anchorX*z.width-(cx+20))<4&&Math.abs(z.y+anchorY*z.height-(cy+15))<4,'Pinch anchor must follow midpoint');
+                  assert.equal(await tp.locator('#undo').isEnabled(),false);
+                  await tp.locator('[data-tool="pan"]').click();await tp.locator('#viewport').scrollIntoViewIfNeeded();
+                  const v2=await tp.locator('#viewport').boundingBox(),mx=v2.x+v2.width/2,my=v2.y+v2.height/2;
+                  for(const dir of [1,-1]){
+                    for(let i=0;i<20;i++){await tp.mouse.move(mx,my);await tp.mouse.down();await tp.mouse.move(mx+dir*110,my+dir*100);await tp.mouse.up()}
+                    const r=await rect();assert.ok(dir===1?r.x>=mx-3&&r.y>=my-3:r.x+r.width<=mx+3&&r.y+r.height<=my+3,'Opposite image corners must be reachable');
+                  }
+                  await tp.locator('#fit').click();assert.equal(await tp.locator('#zoomValue').textContent(),'100%');
+                  assert.equal(await tp.locator('#undo').isEnabled(),false);
                 } finally {await touch.close()}
               }
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
