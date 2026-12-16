@@ -33,7 +33,12 @@ async function stroke(p,dy=0){
  const owner=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),reader=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
  await install(owner);await install(reader);
  const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.text().startsWith('Markup import failed:'))console.log(m.text())});q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
- await p.goto(base);await p.locator('#displayName').fill('Journeyman');await p.locator('#blank').click();await waitSaved(p);
+ await p.goto(base);
+ assert.equal(await p.locator('.projectWorkspace .projectControls').count(),1);
+ assert.equal(await p.locator('.projectWorkspace .profileCard').count(),1);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Markup landing must fit mobile width');
+ await p.locator('#displayName').fill('Journeyman');await p.locator('#blank').click();await waitSaved(p);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Markup editor must fit mobile width');
  await p.locator('#name').fill('BAS route 204');await p.locator('#notes').fill('Use the red route above the ceiling.');
  await stroke(p);assert.equal((await localRows(p))[0].marks,0,'Drawing must be disabled until explicitly enabled');
  assert.equal(await p.locator('#startNearCanvas').isVisible(),true);

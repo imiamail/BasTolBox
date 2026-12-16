@@ -111,3 +111,119 @@ body.markup-focus #editor[data-armed=true] #drawGestureHint:before{content:"● 
 #commentForm input:focus,#commentForm textarea:focus,#notes:not([readonly]):focus{outline:2px solid #168a7c;outline-offset:2px}
 #commentForm #sendComment{min-height:48px;margin-top:2px}
 body.markup-typing #mb-bottom-dock{display:none!important}
+
+/* Field Markup / workspace design — presentation only. Keep camera and touch rules intact. */
+:root{--mk-ink:#17343b;--mk-muted:#526c70;--mk-accent:#0b766b;--mk-border:#dce7e5;--mk-soft:#f3f8f7;--mk-shadow:0 8px 28px #17343b09}
+body{background:linear-gradient(180deg,#e8f0ef 0,#f4f7f7 460px);color:var(--mk-ink)}
+main{max-width:1160px;padding-inline:clamp(12px,3vw,26px)}
+header.top{padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:18px;padding:clamp(20px,3vw,32px);border-radius:22px;background:linear-gradient(120deg,#123940,#17685e)}
+.hero img{max-height:150px;object-fit:contain}
+.hero p{margin:7px 0 0;max-width:42ch}
+.panel{padding:clamp(14px,2.2vw,22px);border:1px solid var(--mk-border);border-radius:20px;box-shadow:var(--mk-shadow);margin-block:16px}
+button{transition:background-color .15s,border-color .15s,box-shadow .15s;line-height:1.25;overflow-wrap:anywhere}
+button.primary{background:#0b766b;border-color:#0b766b;box-shadow:0 3px 9px #0b766b1a}
+button:focus-visible,textarea:focus-visible{outline-offset:2px}
+.markupJump{gap:9px;margin-bottom:14px}
+.markupJump button{min-height:76px;border-radius:15px;box-shadow:0 2px 6px #17343b06;position:relative;padding:10px 7px;gap:6px}
+.markupJump button>span:first-child{font-size:23px}
+.markupJump #unreadCount:not([hidden]){position:absolute;inset-block-start:5px;inset-inline-end:5px;min-width:20px;height:20px;font-size:10px}
+.projectWorkspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.projectControls,.projectWorkspace .profileCard{min-width:0;padding:14px;border:1px solid var(--mk-border);border-radius:16px;background:var(--mk-soft);margin:0}
+.projectControls .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.projectControls .actions button{min-width:0;width:100%;min-height:44px;padding:9px;font-size:14px}
+.projectControls .name{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:14px;font-size:13px}
+.projectControls .name input{width:100%;min-width:0}
+.projectControls #status{margin-top:9px;overflow-wrap:anywhere}
+.projectWorkspace .profileCard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.projectWorkspace .profileCard input{min-height:44px}
+.profileCard label,.name>span,.notesHead label{font-size:13px;font-weight:750}
+body:not(.markup-focus):not(.markup-review) #editor .modeBar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px;background:var(--mk-soft);border-color:var(--mk-border);border-radius:16px;box-shadow:none}
+body:not(.markup-focus):not(.markup-review) #editor .modeSegment{min-width:0;gap:6px}
+body:not(.markup-focus):not(.markup-review) #editor .modeSegment button{min-height:46px;padding:8px 10px;font-size:13px}
+body:not(.markup-focus):not(.markup-review) #editor .shareStrip{grid-column:1/-1;display:flex;padding-top:10px;border-top:1px solid var(--mk-border);width:100%;gap:8px;align-items:center}
+body:not(.markup-focus):not(.markup-review) #editor .shareStrip #shareInfo{flex:1;min-width:0;max-width:none;overflow-wrap:anywhere}
+body:not(.markup-focus):not(.markup-review) #editor #focusToggle:not([hidden]){min-width:0;padding:10px 14px;font-size:13px}
+body:not(.markup-focus):not(.markup-review) #editor .viewTag{justify-self:end;align-self:center}
+#editor .toolbar{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px;padding:9px;border:1px solid var(--mk-border);border-radius:15px;background:var(--mk-soft)}
+#editor .toolbar button{min-width:0;min-height:66px;padding:6px 3px;font-size:12px;border-radius:11px}
+#editor .toolbar b{font-size:23px}
+#editor .settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0;padding:12px;border:1px solid var(--mk-border);border-radius:15px;background:var(--mk-soft)}
+#editor .swatches{gap:clamp(5px,1.5vw,10px);flex-wrap:wrap}
+#editor .swatches button{width:30px;height:30px;min-height:30px;flex:0 0 30px}
+#editor .width{min-width:0;justify-content:flex-end}
+#editor .width input{width:100%;min-width:0;max-width:150px}
+#editor .history{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:7px}
+#editor .history button{min-width:0;font-size:12px;padding:8px 5px}
+#editor #textRow{padding:10px;border:1px solid var(--mk-border);border-radius:12px;background:var(--mk-soft)}
+body:not(.markup-focus):not(.markup-review) #editor .zoom{display:grid;grid-template-columns:44px minmax(48px,65px) 44px minmax(0,1fr);gap:7px;align-items:center;margin:12px 0 8px}
+#editor .zoom button{min-width:0;padding:7px 8px}
+#editor .zoom #hint{grid-column:1/-1;min-width:0;margin:0;color:var(--mk-muted);background:var(--mk-soft);padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45}
+#editor #startNearCanvas{border-radius:13px}
+#editor #viewport{border-radius:16px}
+.notesCard,.discussionPanel{border-color:var(--mk-border);border-radius:16px;background:var(--mk-soft);padding:14px}
+#notesPreview,#commentForm{border-radius:12px}
+.discussionPanel .libraryHead{align-items:flex-start}
+.discussionMessage{margin-block:8px;box-shadow:0 2px 6px #17343b05}
+.discussionPanel #discussionList{min-width:0}
+.discussionPanel #discussionStatus{margin:8px 0}
+#commentForm{margin:12px 0;padding:12px;box-shadow:0 3px 12px #17343b06}
+.libraryHead{gap:12px;align-items:center}
+.libraryHead>div{min-width:0}
+.libraryHead h2{font-size:clamp(18px,4vw,23px);line-height:1.25;overflow-wrap:anywhere}
+.libraryHead button{flex-shrink:0;font-size:13px}
+.library{grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:12px}
+.saved{align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:10px;border-radius:15px;padding:12px;box-shadow:0 3px 10px #17343b05}
+.saved button.open{width:100%;min-width:0}
+.savedActions{display:grid;grid-template-columns:repeat(2,44px);gap:6px;max-width:none}
+.savedActions button{width:44px;min-height:44px}
+.saved .localThumb{width:68px;height:52px;border:1px solid var(--mk-border);margin-inline-end:10px}
+.sharedGrid{gap:14px}
+.sharedCard{display:flex;flex-direction:column;border-radius:16px;border-color:var(--mk-border)}
+.sharedContent{flex:1;padding:14px;gap:7px}
+.sharedContent h3{font-size:17px;line-height:1.3}
+.sharedContent .sharedOpen{margin-top:auto;min-height:44px}
+.backupBox{padding:12px;border:1px solid var(--mk-border);border-radius:14px;background:var(--mk-soft);margin-top:16px}
+.backupBox .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.backupBox .actions button{min-width:0;padding-inline:8px}
+#newProjectDialog,#renameDialog{border-radius:20px}
+#newProjectDialog .newProjectChoices button{min-width:0}
+@media(max-width:760px){
+ .hero{grid-template-columns:minmax(0,1fr) minmax(75px,.45fr);padding:18px;gap:10px}
+ .hero h1{font-size:clamp(25px,6vw,34px)}
+ .hero img{max-height:95px}
+ .hero small{font-size:10px;letter-spacing:.09em}
+ .hero p{font-size:13px}
+ .projectWorkspace{grid-template-columns:minmax(0,1fr)}
+ #editor .toolbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ .panel{margin-block:12px;padding:12px;border-radius:17px}
+ .markupJump{gap:6px;margin-bottom:10px}
+ .markupJump button{min-height:68px;font-size:11px}
+ .projectControls,.projectWorkspace .profileCard{padding:11px}
+ body:not(.markup-focus):not(.markup-review) #editor .modeBar{grid-template-columns:minmax(0,1fr);gap:8px}
+ body:not(.markup-focus):not(.markup-review) #editor #focusToggle:not([hidden]){width:100%}
+ body:not(.markup-focus):not(.markup-review) #editor .viewTag{justify-self:start}
+ #editor .toolbar{gap:5px;padding:6px}
+ #editor .toolbar button{min-height:55px;font-size:10px}
+ #editor .settings{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}
+ #editor .width{justify-content:flex-start}
+ #editor .width input{flex:1;max-width:none}
+ #editor .history{grid-column:auto}
+ #editor .swatches{justify-content:space-between;max-width:320px}
+ .saved .localThumb{width:52px;height:44px;margin-inline-end:7px}
+ .savedActions{grid-template-columns:repeat(2,44px)}
+ .saved{padding:10px}
+}
+@media(max-width:340px){
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .hero img{display:none}
+ .saved{grid-template-columns:minmax(0,1fr)}
+ .savedActions{grid-template-columns:repeat(4,44px);justify-content:end}
+}
+/* Full-screen modes retain the existing layout, only the canvas and exit controls. */
+body.markup-focus #editor:not([hidden]),body.markup-review #editor:not([hidden]){border-radius:0;box-shadow:none}
+body.markup-focus #editor .modeBar,body.markup-review #editor .modeBar{display:flex}
+body.markup-focus #editor #focusToggle:not([hidden]),body.markup-review #editor #focusToggle:not([hidden]){flex:none;width:auto}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
