@@ -441,8 +441,9 @@ async function shareSnapshot(p){
 }
 async function rpc(name,args={}){
  if(!shareReady)throw Error("storage not configured");
- const res=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.key,...(cfg.key.startsWith("eyJ")?{Authorization:"Bearer "+cfg.key}:{})},body:JSON.stringify(args),cache:"no-store",signal:typeof AbortSignal!=="undefined"&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
- if(!res.ok)throw Error("share "+res.status);return await res.json()
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{const res=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.key,...(cfg.key.startsWith("eyJ")?{Authorization:"Bearer "+cfg.key}:{})},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
+ if(!res.ok)throw Error("share "+res.status);return await res.json()}finally{clearTimeout(timer)}
 }
 function updateShareControls(){
  const p=project,on=!!p&&!remote,wanted=on&&!!p.shared,state=wanted?(shareStates.get(p.id)||(p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed")):"privateOnly";
@@ -453,9 +454,12 @@ function updateShareControls(){
 function setShareState(pid,state){shareStates.set(pid,state);updateShareControls();for(const row of document.querySelectorAll(".saved[data-project-id]"))if(row.dataset.projectId===pid){const node=row.querySelector(".shareState");if(node)node.textContent=T(state);const toggle=row.querySelector(".shareToggle");if(toggle)toggle.dataset.state=state}}
 // Persistent per-project outbox. Network completion never replaces local drawing data.
 async function patchStored(pid,fn){
- const d=await getDb();return new Promise((resolve,reject)=>{
-  const tx=d.transaction("projects","readwrite"),store=tx.objectStore("projects"),r=store.get(pid);let result=null;
-  r.onsuccess=()=>{if(r.result){const p=r.result;if(fn(p)!==false){store.put(p);result=p}}};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("aborted"))
+ const tx=await transaction("readwrite");return new Promise((resolve,reject)=>{
+  const store=tx.objectStore("projects"),r=store.get(pid);let result=null;
+  const fail=e=>{clearTimeout(timer);reject(e)};
+  const timer=setTimeout(()=>{try{tx.abort()}catch{}fail(Error("sync storage timeout"))},DB_TIMEOUT);
+  r.onsuccess=()=>{try{if(r.result){const p=r.result;if(fn(p)!==false){store.put(p);result=p}}}catch(e){try{tx.abort()}catch{}fail(e)}};
+  tx.oncomplete=()=>{clearTimeout(timer);resolve(result)};tx.onerror=()=>fail(tx.error||r.error||Error("sync storage"));tx.onabort=()=>fail(tx.error||Error("aborted"))
  })
 }
 function mirrorSync(p){
