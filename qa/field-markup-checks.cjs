@@ -1,0 +1,56 @@
+const assert=require('node:assert/strict'),engine=require('playwright')[process.env.TEST_BROWSER||'chromium'];
+const origin='http://localhost:8081',base=origin+'/field-markup.html?lang=en';
+const records=new Map(),requests=[];
+const cors={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey, content-type, authorization','cache-control':'no-store'};
+const publicRow=(p,full=false)=>({id:p.p_id,title:p.p_title,comment:p.p_comment,width:p.p_width,height:p.p_height,thumb:p.p_thumb,updated_at:p.updated_at,...(full?{image:p.p_image}:{})});
+async function install(ctx){
+ await ctx.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"https://markup-test.supabase.co",key:"sb_publishable_test_only_123456789"};'}));
+ await ctx.route('https://markup-test.supabase.co/rest/v1/rpc/**',async r=>{
+  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+  const name=r.request().url().split('/').at(-1),a=r.request().postDataJSON();requests.push({name,args:a});
+  const old=records.get(a.p_id);let result;
+  if(name==='markup_list')result=[...records.values()].filter(x=>x.active).slice(a.p_offset,a.p_offset+30).map(x=>publicRow(x));
+  else if(name==='markup_read')result=old?.active?publicRow(old,true):null;
+  else if(name==='markup_publish'){result=(!old||old.p_token===a.p_token)&&(a.p_activate||!!old?.active);if(result)records.set(a.p_id,{...a,active:true,updated_at:new Date().toISOString()})}
+  else if(name==='markup_unpublish'){result=!old||old.p_token===a.p_token;if(result&&old)old.active=false}
+  else return r.fulfill({status:404,headers:cors});
+  return r.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(result)})
+ });
+}
+async function waitSaved(p){await p.waitForFunction(()=>document.getElementById('status').textContent==='Saved on this device')}
+async function localRows(p){return p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('mybas.fieldmarkup',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('projects').objectStore('projects').getAll();q.onsuccess=()=>{resolve(q.result.map(({id,comment,marks,shared})=>({id,comment,marks:marks.length,shared})));d.close()};q.onerror=reject};r.onerror=reject}))}
+async function stroke(p,dy=0){
+ await p.locator('#viewport').scrollIntoViewIfNeeded();
+ const b=await p.locator('#viewport').evaluate(v=>{const r=v.getBoundingClientRect(),d=v.dataset;return {x:r.left+v.clientLeft+Number(d.imageX),y:r.top+v.clientTop+Number(d.imageY),w:Number(d.imageWidth),h:Number(d.imageHeight)}});
+ await p.mouse.move(b.x+b.w*.3,b.y+b.h*.35+dy);await p.mouse.down();await p.mouse.move(b.x+b.w*.6,b.y+b.h*.55+dy,{steps:4});await p.mouse.up();
+}
+(async()=>{
+ const browser=await engine.launch();try{
+ const owner=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),reader=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+ await install(owner);await install(reader);
+ const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+ await p.goto(base);await p.locator('#blank').click();await waitSaved(p);
+ await p.locator('#name').fill('BAS route 204');await p.locator('#notes').fill('Use the red route above the ceiling.');
+ await stroke(p);await stroke(p,10);await stroke(p,20);await waitSaved(p);
+ let local=await localRows(p);assert.equal(local.length,1);assert.equal(local[0].marks,3);assert.equal(local[0].comment,'Use the red route above the ceiling.');const id=local[0].id;
+ await p.locator('#modeReview').click();await stroke(p);await p.locator('#fit').click();
+ assert.equal((await localRows(p))[0].marks,3);assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#notes').evaluate(n=>n.readOnly),true);
+ await p.reload();await p.waitForFunction(()=>document.getElementById('notes').value==='Use the red route above the ceiling.');assert.equal((await localRows(p))[0].id,id);
+ await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
+ assert.equal(records.size,1);assert.equal(records.get(id).p_comment,'Use the red route above the ceiling.');assert.match(records.get(id).p_token,/^[a-f0-9]{64}$/);
+ await q.goto(base);await q.locator('#sharedLibrary .sharedCard').waitFor();assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Use the red route/);
+ await q.locator('#sharedLibrary .sharedOpen').click();await q.waitForFunction(()=>document.getElementById('viewOnly').hidden===false);
+ assert.equal(await q.locator('#modeMarkup').isDisabled(),true);assert.equal(await q.locator('#name').isDisabled(),true);assert.equal(await q.locator('#notes').evaluate(n=>n.readOnly),true);
+ assert.equal(await q.locator('#notes').inputValue(),'Use the red route above the ceiling.');
+ await q.locator('#plus').click();await stroke(q);assert.equal(await q.locator('#undo').isDisabled(),true);assert.equal((await localRows(q)).length,0);
+ await p.locator('#modeMarkup').click();await p.locator('#notes').fill('Updated note for Room 205');await waitSaved(p);
+ await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
+ assert.equal(records.get(id).p_comment,'Updated note for Room 205');
+ await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('sharedLibrary').textContent.includes('Updated note for Room 205'));
+ await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareProject').getAttribute('aria-checked')==='false');
+ await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('boardStatus').textContent==='No shared drawings yet.');
+ assert.equal(records.get(id).active,false);assert.equal((await localRows(p)).length,1);
+ await p.locator('#blank').click();await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);
+ assert.deepEqual(errors,[]);console.log('Markup persistence, review-only interaction, public notes, two-session share and revoke: passed with simulated API. SQL ownership tested separately.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
