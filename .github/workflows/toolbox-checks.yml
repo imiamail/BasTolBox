@@ -135,6 +135,9 @@ jobs:
               await p.locator('[data-ent-option]').first().click();
               await p.locator('#ent-next').click();
               assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/2 \/ 100/);
+              await p.reload();
+              await p.locator('#entrance-academy .ent-summary').waitFor();
+              assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/2 \/ 100/);
               assert.equal(await p.locator('#academy-start .academy-courses a').count(),5);
               await p.goto('http://localhost:8080/apprenticeship.html?lang=en');
               await p.locator('#cec-academy').waitFor();
@@ -180,6 +183,7 @@ jobs:
               }
               await p.goto('http://localhost:8080/apprenticeship.html?lang=fr');
               await p.locator('#entrance-academy').waitFor();
+              p.once('dialog',dialog=>dialog.accept());
               await p.locator('#entrance-academy .ent-actions button').nth(2).click();
               assert.equal(await p.locator('#entrance-academy .ent-passage').count(),2);
               assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/Lecture/);
@@ -220,6 +224,30 @@ jobs:
               await p.reload();
               assert.equal(await p.locator('html').getAttribute('lang'),'ru');
               console.log('Five equal dock buttons and 12 Professional workspace language selections passed');
+              await p.goto('http://localhost:8080/learning-studio.html?lang=ru');
+              await p.locator('.ls-course').first().waitFor();
+              assert.equal(await p.locator('.ls-course').count(),7);
+              assert.equal(await p.locator('#language option').count(),12);
+              await p.locator('.ls-course button').first().click();
+              await p.locator('.ls-options button').first().click();
+              assert.match(await p.locator('.ls-result').textContent(),/Правильно/);
+              for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
+                await p.locator('#language').selectOption(lang);
+                assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                assert.equal(await p.locator('.ls-block').count(),4);
+              }
+              await p.locator('#ls-tabs button').nth(1).click();
+              assert.equal(await p.locator('#ls-content article').count(),6);
+              assert.deepEqual(await p.evaluate(()=>[MB_LEARNING_CALC.scale('ma',50),MB_LEARNING_CALC.scale('v',25,true),MB_LEARNING_CALC.linkLoss(.5,.4,.6,.1),MB_LEARNING_CALC.networkStatus(1,38400),MB_LEARNING_CALC.networkStatus(3,9600)]),[12,7.5,.9,'collision','rateMismatch']);
+              await p.locator('#ls-tabs button').nth(3).click();
+              await p.locator('#ls-content input[type=text]').fill('Sample sponsor');
+              await p.locator('#ls-content input[type=number]').nth(0).fill('10');
+              await p.locator('#ls-content input[type=number]').nth(1).fill('8');
+              await p.locator('#ls-content input[type=number]').nth(2).fill('6');
+              await p.locator('#ls-content .ls-primary').click();
+              assert.match(await p.locator('.ls-table tbody').textContent(),/Sample sponsor/);
+              await p.reload();
+              assert.match(await p.locator('.ls-table tbody').textContent(),/Sample sponsor/);
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
