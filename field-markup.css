@@ -81,3 +81,11 @@ body.markup-review #editor .modeBar{flex:0 0 auto;justify-content:flex-end;opaci
 body.markup-review #focusToggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:100px;font-size:15px;background:#0e766a;color:white;border-color:#0e766a;box-shadow:none;touch-action:manipulation}
 body.markup-review #viewport,body.markup-focus #viewport{flex:1 1 0;min-height:0;height:auto;width:100%;max-height:none;margin:0;overflow:hidden;touch-action:none}
 body.markup-review #viewport{background:#dce7e5;border-color:#bbcfcb;box-shadow:none!important}
+
+/* Explicit drawing lock: safe pan/zoom until Start drawing. */
+body:not(.markup-focus) #editor[data-drawing=false][data-interacting=true] .toolbar,body:not(.markup-focus) #editor[data-drawing=false][data-interacting=true] .settings,body:not(.markup-focus) #editor[data-drawing=false][data-interacting=true] .modeBar,body:not(.markup-focus) #editor[data-drawing=false][data-interacting=true] .zoom{opacity:1;pointer-events:auto}
+#editor #focusToggle:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border:1px solid #0b7167;border-radius:14px;background:linear-gradient(145deg,#168d7d,#0e665e);color:#fff;font-size:15px;font-weight:800;box-shadow:0 4px 12px #0e766a29;touch-action:manipulation}
+#editor #focusToggle:not([hidden]):active{transform:scale(.98)}
+#editor #focusToggle>span:first-child{font-size:20px;line-height:1}
+#editor[data-drawing=false] #hint{font-weight:650}
+@media(max-width:550px){body:not(.markup-focus):not(.markup-review) #editor #focusToggle:not([hidden]){flex:1 1 100%}}
