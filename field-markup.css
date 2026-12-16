@@ -98,3 +98,16 @@ body.markup-focus #editor[data-armed=true] #drawGestureHint:before{content:"● 
 @media(min-width:700px){body.markup-focus #drawGestureHint{font-size:14px}}
 
 #newProjectDialog.dialogFallback{position:fixed;z-index:1100;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;box-shadow:0 0 0 100vmax #102e3a88,0 20px 70px #123f4640}
+
+
+/* Native mobile text entry is separate from the canvas gesture surface. */
+#editor #notes[hidden],#editor #notesPreview[hidden],#editor #writeComment[hidden],#editor #noteCount[hidden]{display:none!important}
+#notesPreview{min-height:0;padding:10px 12px;background:#eef5f2;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#45645e}
+#writeComment{display:block;width:100%;margin-top:12px;min-height:48px}
+#commentForm{display:grid;gap:8px;margin:14px 0 18px;padding:14px;background:#fff;border:1px solid #cbded8;border-radius:14px}
+#commentForm label{font-weight:750;font-size:14px}
+#commentForm #commentName,#commentForm #commentInput,#notes:not([readonly]){display:block;width:100%;min-width:0;min-height:44px;margin:0;border:1px solid #adc9c1;border-radius:12px;padding:11px;background:#fff;color:#163139;font:16px/1.5 system-ui,sans-serif;touch-action:auto;pointer-events:auto;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;scroll-margin-block:24px}
+#commentForm #commentInput{min-height:100px;resize:vertical}
+#commentForm input:focus,#commentForm textarea:focus,#notes:not([readonly]):focus{outline:2px solid #168a7c;outline-offset:2px}
+#commentForm #sendComment{min-height:48px;margin-top:2px}
+body.markup-typing #mb-bottom-dock{display:none!important}
