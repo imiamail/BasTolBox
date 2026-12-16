@@ -480,7 +480,7 @@ jobs:
                   await tp.goto('http://localhost:8080/field-markup.html?lang=en');
                   await tp.locator('#blank').click();
                   await tp.waitForFunction(()=>!document.getElementById('canvas').closest('[hidden]')&&document.getElementById('status').textContent.includes('Saved'));
-                  await tp.locator('#focusToggle').click();
+                  await tp.locator('#startNearCanvas').tap();
                   await tp.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='true');
                   const box=await imageRect(tp);
                   const x=Math.round(box.x+box.width/2), y=Math.round(box.y+box.height*.2), endY=Math.round(box.y+box.height*.8);
