@@ -35,7 +35,12 @@ async function stroke(p,dy=0){
  const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.text().startsWith('Markup import failed:'))console.log(m.text())});q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  await p.goto(base);await p.locator('#displayName').fill('Journeyman');await p.locator('#blank').click();await waitSaved(p);
  await p.locator('#name').fill('BAS route 204');await p.locator('#notes').fill('Use the red route above the ceiling.');
+ await stroke(p);assert.equal((await localRows(p))[0].marks,0,'Drawing must be disabled until explicitly enabled');
+ await p.locator('#focusToggle').click();await p.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='true');
+ assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#quickHistory').isVisible(),false);
  await stroke(p);await stroke(p,10);await stroke(p,20);await waitSaved(p);
+ await p.locator('#focusToggle').click();await p.waitForFunction(()=>document.getElementById('editor').dataset.drawing==='false');
+ await stroke(p);assert.equal((await localRows(p))[0].marks,3,'Done must prevent new marks');
  let local=await localRows(p);assert.equal(local.length,1);assert.equal(local[0].marks,3);assert.equal(local[0].comment,'Use the red route above the ceiling.');const id=local[0].id;
  await p.locator('#plus').click();await p.locator('#plus').click();
  const camera=()=>p.locator('#viewport').evaluate(v=>[v.dataset.zoom,v.dataset.imageX,v.dataset.imageY,v.dataset.imageWidth,v.dataset.imageHeight]);
@@ -43,12 +48,13 @@ async function stroke(p,dy=0){
  for(let i=0;i<3;i++)await p.locator('#undo').click();
  for(let i=0;i<3;i++)await p.locator('#redo').click();
  assert.deepEqual(await camera(),stable,'Undo/redo must not alter image camera');
- await p.locator('#focusToggle').click();assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#quickHistory').isVisible(),true);
- await p.locator('#quickUndo').click();await p.locator('#quickRedo').click();
+ await p.locator('#focusToggle').click();assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#quickHistory').isVisible(),false);
+ assert.equal(await p.locator('#plus').isVisible(),false);assert.equal(await p.locator('#focusToggle').isVisible(),true);
  await p.locator('#focusToggle').click();assert.equal(await p.locator('#tools').isVisible(),true);
  await waitSaved(p);
- await p.locator('#modeReview').click();await stroke(p);await p.locator('#fit').click();
+ await p.locator('#modeReview').click();await stroke(p);
  assert.equal((await localRows(p))[0].marks,3);assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#notes').evaluate(n=>n.readOnly),true);
+ assert.equal(await p.locator('#plus').isVisible(),false);await p.locator('#focusToggle').click();assert.equal(await p.locator('#tools').isVisible(),true);
  await p.reload();await p.waitForFunction(()=>document.getElementById('notes').value==='Use the red route above the ceiling.');assert.equal((await localRows(p))[0].id,id);
  await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
  assert.equal(records.size,1);assert.equal(records.get(id).p_comment,'Use the red route above the ceiling.');assert.match(records.get(id).p_token,/^[a-f0-9]{64}$/);
@@ -59,6 +65,8 @@ async function stroke(p,dy=0){
  await q.locator('#sharedLibrary .sharedOpen').click();await q.waitForFunction(()=>document.getElementById('viewOnly').hidden===false);
  assert.equal(await q.locator('#modeMarkup').isDisabled(),true);assert.equal(await q.locator('#name').isDisabled(),true);assert.equal(await q.locator('#notes').evaluate(n=>n.readOnly),true);
  assert.equal(await q.locator('#notes').inputValue(),'Use the red route above the ceiling.');
+ await stroke(q);assert.equal((await localRows(q)).length,0);await q.locator('#focusToggle').click();
+ assert.equal(await q.locator('#modeMarkup').isDisabled(),true);
  await q.locator('#commentInput').fill('Which ceiling route?');await q.locator('#sendComment').click();await q.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  await p.locator('#refresh').click();await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
  await p.locator('#discussionRefresh').click();await p.locator('#discussionList').getByText('Which ceiling route?').waitFor();
@@ -95,7 +103,7 @@ async function stroke(p,dy=0){
  try{await p.waitForFunction(()=>document.getElementById('name').value==='test-floor'&&document.getElementById('status').textContent==='Saved on this device')}catch(e){console.error('Photo import state',await p.evaluate(()=>({name:document.getElementById('name').value,status:document.getElementById('status').textContent,editorHidden:document.getElementById('editor').hidden,rows:document.querySelectorAll('#library .saved').length})),errors);throw e}
  await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===3);
  const photoId=await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id');
- await stroke(p);await waitSaved(p);
+ await p.locator('#focusToggle').click();await stroke(p);await waitSaved(p);await p.locator('#focusToggle').click();
  await p.reload();await p.waitForFunction(()=>document.getElementById('name').value==='test-floor');
  assert.equal((await localRows(p)).find(row=>row.id===photoId).marks,1);
  slowPublish=true;await p.locator('#shareProject').click();
