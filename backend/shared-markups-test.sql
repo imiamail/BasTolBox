@@ -15,7 +15,10 @@ begin
  if public.markup_unpublish(id,b) then raise exception 'foreign deletion'; end if;
  if not public.markup_publish(id,a,'Updated','Room 205',10,10,img,thumb,false) then raise exception 'owner update failed'; end if;
  if (public.markup_read(id)->>'title') is distinct from 'Updated' then raise exception 'update lost'; end if;
- if not public.markup_unpublish(id,a) or public.markup_read(id) is not null or jsonb_array_length(public.markup_list(0))<>0 then raise exception 'unpublish failed'; end if;
+ -- Mutation and STABLE reads must be separate SQL statements, like separate API requests.
+ if not public.markup_unpublish(id,a) then raise exception 'owner unpublish rejected'; end if;
+ if public.markup_read(id) is not null then raise exception 'unpublished image still readable'; end if;
+ if jsonb_array_length(public.markup_list(0))<>0 then raise exception 'unpublished record still listed'; end if;
  if public.markup_publish(id,a,'Delayed','x',10,10,img,thumb,false) then raise exception 'delayed autosave republished'; end if;
  if public.markup_publish(id,b,'Stolen','x',10,10,img,thumb,true) then raise exception 'foreign republish'; end if;
  if not public.markup_publish(id,a,'Again','',10,10,img,thumb,true) then raise exception 'explicit republish failed'; end if;
