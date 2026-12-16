@@ -120,6 +120,26 @@ async function stroke(p,dy=0){
  const restored=await localRows(rp);assert.equal(restored[0].id,id);assert.equal(restored[0].marks,3);assert.equal(restored[0].comment,'Use the red route above the ceiling.');
  await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await rp.waitForFunction(()=>document.getElementById('backupStatus').textContent.includes('0 / 1'));assert.equal((await localRows(rp)).length,1);await recovery.close();
+ // A rename must not cancel a pending removal from the public board.
+ await p.locator('#library .saved[data-project-id="'+id+'"] .open').click();
+ await p.waitForFunction(id=>document.querySelector('#library .saved[data-active=true]')?.dataset.projectId===id,id);
+ await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
+ await p.locator('#library .saved[data-project-id="'+id+'"] .rename').click();
+ await p.locator('#renameValue').fill('Shared drawing – rename check');await p.locator('#renameForm button[type=submit]').click();
+ await p.waitForFunction(()=>!document.getElementById('renameDialog').open);
+ assert.equal(await p.locator('#shareProject').isEnabled(),true,'Share control must recover after rename');
+ await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
+ unavailable=true;
+ await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent.includes('Sync not confirmed'));
+ await p.locator('#library .saved[data-project-id="'+photoId+'"] .open').click();
+ await p.locator('#library .saved[data-project-id="'+id+'"] .rename').click();
+ await p.locator('#renameValue').fill('Private drawing – pending revoke');await p.locator('#renameForm button[type=submit]').click();
+ await p.waitForFunction(()=>!document.getElementById('renameDialog').open);
+ const pending=await p.evaluate(id=>new Promise((resolve,reject)=>{const r=indexedDB.open('mybas.fieldmarkup',1);r.onerror=reject;r.onsuccess=()=>{const d=r.result,q=d.transaction('projects').objectStore('projects').get(id);q.onsuccess=()=>{resolve(q.result.syncIntent);d.close()};q.onerror=reject}}),id);
+ assert.equal(pending,'unpublish','Renaming another project must preserve pending revocation');
+ unavailable=false;await p.locator('#refresh').click();
+ await p.waitForFunction(id=>document.querySelector('#library .saved[data-project-id="'+id+'"] .shareToggle')?.getAttribute('aria-checked')==='false',id);
+ assert.equal(records.get(id).active,false);
  assert.deepEqual(errors,[]);console.log('Markup persistence, review-only interaction, public notes, two-session share and revoke: passed with simulated API. SQL ownership tested separately.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
