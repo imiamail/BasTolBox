@@ -541,7 +541,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-stability-2');
+              assert.equal(cacheRevision,'20261215-live-1');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');

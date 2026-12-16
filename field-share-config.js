@@ -1,3 +1,2 @@
-// Public Supabase project URL and publishable/anon key only. Never use a service-role key.
-// Leave blank until the SQL migration has been deployed to a connected project.
-window.MB_SHARE_CONFIG=Object.freeze({url:"",key:""});
+// Public project URL and publishable key. Private owner tokens never belong here.
+window.MB_SHARE_CONFIG=Object.freeze({"url":"https://qqwyzidpckqtvqupcxky.supabase.co","key":"sb_publishable_Fn6YnjZWB0cvP8UzamEioA_cyjPBX17"});
