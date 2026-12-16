@@ -3,3 +3,5 @@
 
 /* HVAC academy technical flow & exam */
 .hv-diagram{margin:1rem 0;padding:1rem;border:1px solid #4b8396;border-radius:16px;background:#142d40;color:#eaf6ff}.hv-diagram figcaption{font-size:.78rem;font-weight:700;letter-spacing:.03em;margin-bottom:.75rem;color:#bde5f5}.hv-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;justify-content:center}.hv-node{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.5rem .65rem;border:1px solid #67c5d0;border-radius:8px;background:#20475b;color:#fff;font-size:.75rem;font-weight:800;text-align:center;overflow-wrap:anywhere}.hv-arrow{color:#7fdae2;font-weight:800}.hv-exam-modes{display:flex;flex-wrap:wrap;gap:.75rem}.hv-exam-modes button{flex:1 1 120px;min-height:48px}.hv-course .hv-photo img{object-fit:contain;background:#e6ebee}.hv-quiz .hv-photo img{object-fit:contain;max-height:230px;background:#e6ebee}
+
+.hv-flow+.hv-flow{margin-top:.65rem}.hv-photo-fallback{padding:.7rem;color:inherit;text-align:center;font-size:.85rem}.hv-exam-modes [role=status]{flex-basis:100%;margin:0}.hv-exam-modes [role=status]:empty{display:none}

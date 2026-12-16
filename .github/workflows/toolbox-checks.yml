@@ -281,11 +281,22 @@ jobs:
               assert.match(await p.locator('.ls-table tbody').textContent(),/Sample sponsor/);
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.locator('.hv-course').first().waitFor();
-              assert.equal(await p.locator('.hv-course').count(),8);
+              assert.equal(await p.locator('.hv-course').count(),13);
+              assert.equal(await p.evaluate(()=>MB_HVAC.topics.reduce((n,t)=>n+t.questions.length,0)),44);
+              assert.equal(await p.locator('#language option').count(),12);
               await p.locator('#hv-tabs button').nth(1).click();
-              await p.locator('#hv-content button').first().click();
+              assert.equal(await p.locator('.hv-exam-modes button').count(),3);
+              await p.locator('.hv-exam-modes button').nth(1).click();
               for(let i=0;i<24;i++){await p.locator('.hv-quiz .ls-options button').first().click();await p.locator('.hv-quiz .ls-primary').click();}
               assert.match(await p.locator('.hv-quiz .ls-stat').textContent(),/\/ 24/);
+              await p.locator('#hv-tabs button').nth(0).click();
+              await p.locator('.hv-course').nth(4).locator('button').click();
+              assert.equal(await p.locator('.hv-diagram .hv-flow').count(),2);
+              await p.locator('#hv-tabs button').nth(0).click();
+              await p.locator('#language').selectOption('fr');
+              assert.match(await p.locator('#hv-title').textContent(),/automatisation/);
+              await p.locator('#language').selectOption('ru');
+              assert.equal(await p.locator('input[type=file]').count(),1);
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
