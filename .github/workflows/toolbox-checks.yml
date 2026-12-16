@@ -22,7 +22,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','professional.html','learning-studio.html','hvac-academy.html'];
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html'];
           for (const p of pages) {
             const text = fs.readFileSync(p,'utf8');
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
@@ -36,7 +36,7 @@ jobs:
           new vm.Script(fs.readFileSync('cec-academy.js','utf8'),{filename:'cec-academy.js'});
           new vm.Script(fs.readFileSync('academy-hub.js','utf8'),{filename:'academy-hub.js'});
           new vm.Script(fs.readFileSync('entrance-academy.js','utf8'),{filename:'entrance-academy.js'});
-          for(const p of ['home-paths.js','hvac-data.js','hvac-academy.js','learning-studio.js','learning-labs.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
+          for(const p of ['home-paths.js','hvac-data.js','hvac-academy.js','learning-studio.js','learning-labs.js','field-markup.js'])new vm.Script(fs.readFileSync(p,'utf8'),{filename:p});
           console.log('Script syntax and ten guide anchors OK');
           NODE
       - name: Verify BAS virtual lab model
@@ -141,7 +141,9 @@ jobs:
               await p.locator('#mb-academy-entry').waitFor();
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
-              assert.equal(await p.locator('#mb-paths .mb-path-card').count(),4);
+              assert.equal(await p.locator('#mb-paths .mb-path-card').count(),5);
+              assert.deepEqual((await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path))).sort(),['calc','field','hvac','markup','study']);
+              assert.match(await p.locator('#mb-paths [data-path="markup"]').getAttribute('href'),/field-markup\.html/);
               assert.equal(await p.locator('#home-pane .welcome-actions').isVisible(),false);
               assert.equal(await p.locator('#home-pane .mb-home-editorial').isVisible(),false);
               assert.match(await p.locator('#mb-paths [data-path="hvac"]').getAttribute('href'),/hvac-academy\.html/);
@@ -307,6 +309,25 @@ jobs:
               assert.match(await p.locator('#hv-title').textContent(),/automatisation/);
               await p.locator('#language').selectOption('ru');
               assert.equal(await p.locator('input[type=file]').count(),1);
+              await p.goto('http://localhost:8080/index.html?lang=ru');
+              await p.locator('#mb-paths [data-path="markup"]').click();
+              await p.locator('#blank').click();
+              await p.locator('#canvas').waitFor({state:'visible'});
+              await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
+              await p.locator('[data-tool="arrow"]').click();
+              const canvasBox=await p.locator('#canvas').boundingBox();
+              await p.mouse.move(canvasBox.x+20,canvasBox.y+20);
+              await p.mouse.down();await p.mouse.move(canvasBox.x+90,canvasBox.y+70,{steps:5});await p.mouse.up();
+              await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
+              assert.equal(await p.locator('#undo').isEnabled(),true);
+              await p.reload();
+              await p.locator('#canvas').waitFor({state:'visible'});
+              assert.equal(await p.locator('#undo').isEnabled(),true);
+              await p.locator('#undo').click();
+              assert.equal(await p.locator('#redo').isEnabled(),true);
+              await p.locator('#redo').click();
+              await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
+              await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
