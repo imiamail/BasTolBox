@@ -100,7 +100,7 @@ let lang="en";try{lang=new URLSearchParams(location.search).get("lang")||localSt
 const T=k=>(words[k]||k).split("|")[langs.indexOf(lang)]||(words[k]||k).split("|")[0];
 let statusKey="empty",statusError=false,extra="",project=null,bg=null,tool="pen",color="#e23d3d",width=5,scale=1,fitMode=true,draft=null,pointers=new Map(),gesture=null,busy=false,dirty=false,revision=0,saveTimer=0,saveDeadline=0,queue=Promise.resolve(),mode='markup',remote=false,focusMode=false,dbHandle=null,writingRevision=-1,shareFlushTimer=0;
 function status(k,error=false,x=""){statusKey=k;statusError=error;extra=x;$("status").textContent=T(k)+(x?" · "+x:"");$("status").classList.toggle("error",error)}
-function localize(){document.documentElement.lang=lang;document.documentElement.dir=["ar","ur"].includes(lang)?"rtl":"ltr";$("language").value=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=T(n.dataset.t));$("labelText").placeholder=T("label");$("home").href="index.html?lang="+encodeURIComponent(lang);$("about").href="about-project.html?lang="+encodeURIComponent(lang);status(statusKey,statusError,extra);controls();list();renderBoard();renderDiscussion()}
+function localize(){document.documentElement.lang=lang;document.documentElement.dir=["ar","ur"].includes(lang)?"rtl":"ltr";$("language").value=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=T(n.dataset.t));$("labelText").placeholder=T("label");$("home").href="index.html?lang="+encodeURIComponent(lang);$("about").href="about-project.html?lang="+encodeURIComponent(lang);status(statusKey,statusError,extra);controls();list();renderBoard();renderDiscussion();renderUnread()}
 $("language").onchange=()=>{lang=$("language").value;try{localStorage.setItem("bas.language",lang);const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u)}catch{}localize()};
 const database=new Promise((resolve,reject)=>{try{const req=indexedDB.open("mybas.fieldmarkup",1);req.onupgradeneeded=()=>{req.result.createObjectStore("projects",{keyPath:"id"})};req.onsuccess=()=>{dbHandle=req.result;dbHandle.onversionchange=()=>{dbHandle.close();dbHandle=null};resolve(req.result)};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("blocked"))}catch(e){reject(e)}});database.catch(()=>{});
 async function db(mode,fn){const d=dbHandle||await database;return new Promise((resolve,reject)=>{let tx;try{tx=d.transaction("projects",mode,mode==="readwrite"?{durability:"strict"}:undefined)}catch{tx=d.transaction("projects",mode)};let request;try{request=fn(tx.objectStore("projects"))}catch(e){reject(e);return}tx.oncomplete=()=>resolve(request.result);tx.onerror=()=>reject(tx.error||request.error);tx.onabort=()=>reject(tx.error||Error("aborted"))})}
@@ -299,7 +299,7 @@ window.addEventListener("blur",resetInteraction);window.addEventListener("pagehi
 view.addEventListener("dblclick",e=>{if(project&&(remote||mode==="review")){e.preventDefault();const p=localPoint(e.clientX,e.clientY);if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}});
 view.addEventListener("wheel",e=>{if(!project||pointers.size||!(e.ctrlKey||e.metaKey))return;e.preventDefault();const p=localPoint(e.clientX,e.clientY);zoom(scale*Math.exp(-clamp(e.deltaY,-100,100)*.01),p.x,p.y)},{passive:false});
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{resetInteraction();tool=b.dataset.tool;controls()});document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{color=b.dataset.color;controls()});$("width").oninput=()=>{width=Number($("width").value);controls()};$("undo").onclick=undo;$("redo").onclick=redo;for(const n of ["undo","redo","quickUndo","quickRedo","clear","plus","minus","fit"]){$(n).addEventListener("dblclick",e=>e.preventDefault());$(n).addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault()})}$("clear").onclick=()=>{if(project?.marks.length&&confirm(T("clear")+"?"))commit({kind:"clear",marks:project.marks.slice()})};$("minus").onclick=()=>{resetInteraction();zoom(scale/1.3)};$("plus").onclick=()=>{resetInteraction();zoom(scale*1.3)};$("fit").onclick=()=>{resetInteraction();fit()};window.addEventListener("resize",resizeView);
-$("upload").onclick=()=>{requestPersistence();$("file").click()};$("file").onchange=()=>{const file=$("file").files[0];$("file").value="";if(file)create(file)};$("blank").onclick=()=>{requestPersistence();create(null)};$("name").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.name=$("name").value.slice(0,100);changed(false)}};$("notes").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.comment=$("notes").value.slice(0,2000);$("noteCount").textContent=project.comment.length+" / 2000";changed(false)}};$("notes").onblur=()=>{if(dirty&&!remote)saveNow().then(list)};$("name").onblur=()=>{if(project)(dirty?saveNow():queue).then(list)};$("save").onclick=()=>saveNow().then(list);$("refresh").onclick=()=>{list();flushShares()};$("boardRefresh").onclick=()=>refreshBoard();$("boardMore").onclick=()=>refreshBoard(true);$("jumpMine").onclick=()=>$("my-board").scrollIntoView({block:"start",behavior:"smooth"});$("jumpShared").onclick=()=>{$("shared-board").scrollIntoView({block:"start",behavior:"smooth"});refreshBoard()};
+$("upload").onclick=()=>{requestPersistence();$("file").click()};$("file").onchange=()=>{const file=$("file").files[0];$("file").value="";if(file)create(file)};$("blank").onclick=()=>{requestPersistence();create(null)};$("name").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.name=$("name").value.slice(0,100);changed(false)}};$("notes").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.comment=$("notes").value.slice(0,2000);$("noteCount").textContent=project.comment.length+" / 2000";changed(false)}};$("notes").onblur=()=>{if(dirty&&!remote)saveNow().then(list)};$("name").onblur=()=>{if(project)(dirty?saveNow():queue).then(list)};$("save").onclick=()=>saveNow().then(list);$("refresh").onclick=()=>{list();refreshActivity();flushShares()};$("boardRefresh").onclick=()=>refreshBoard();$("boardMore").onclick=()=>refreshBoard(true);$("jumpMine").onclick=()=>$("my-board").scrollIntoView({block:"start",behavior:"smooth"});$("jumpShared").onclick=()=>{$("shared-board").scrollIntoView({block:"start",behavior:"smooth"});refreshBoard()};
 document.addEventListener("paste",e=>{if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"))?.getAsFile();if(f){e.preventDefault();create(f)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)saveNow()});window.addEventListener("pagehide",()=>{if(dirty)saveNow()});
 $("export").onclick=async()=>{if(!project)return;try{const out=document.createElement("canvas");out.width=project.w;out.height=project.h;paintProject(out.getContext("2d"));const name=(project.name||"markup").replace(/[\\/:*?"<>|]/g,"_");const png=await blobOf(out);out.width=out.height=1;const u=URL.createObjectURL(png),a=document.createElement("a");a.href=u;a.download=name+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch{status("failed",true)}};
@@ -420,7 +420,7 @@ function flushShares(){
     setShareState(p.id,"sharePending");
     try{
      if(action==="unpublish"){if(await rpc("markup_unpublish",{p_id:p.id,p_token:p.shareToken})!==true)throw Error("unpublish")}
-     else{if(await rpc("markup_publish_named",{...await shareSnapshot(p),p_activate:action==="publish",p_author:p.author||profileName()||T("unnamed")})!==true)throw Error("publish")}
+     else{const args={...await shareSnapshot(p),p_activate:action==="publish"};if(await (p.author?rpc("markup_publish_named",{...args,p_author:p.author}):rpc("markup_publish",args))!==true)throw Error("publish")}
      const done=await patchStored(p.id,latest=>{if(latest.syncVersion!==version)return false;latest.syncIntent=null;latest.shareConfirmed=action!=="unpublish";latest.shared=action!=="unpublish"});
      if(done){
       // A newer in-memory edit can be waiting for its IndexedDB commit.
@@ -428,7 +428,7 @@ function flushShares(){
      }else flushAgain=true;
     }catch{setShareState(p.id,navigator.onLine?"shareFailed":"offlineSync");all=false}
    }
-   refreshBoard();await refreshActivity();updateDiscussionControls();if(all)retryDelay=3000;else scheduleRetry();return all
+   refreshBoard();await refreshActivity();updateDiscussionControls();if(visibleThread())loadDiscussion();if(all)retryDelay=3000;else scheduleRetry();return all
   }catch{scheduleRetry();return false}
   finally{flushing=false;if(flushAgain){flushAgain=false;scheduleShareFlush()}}
  })();return flushPromise
@@ -508,7 +508,7 @@ $("backupFile").onchange=async()=>{const file=$("backupFile").files[0];$("backup
 };
 function requestPersistence(){try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch{}}
 // Public discussion is independent of drawing ownership; names are not credentials.
-const activity=new Map();let thread=[],threadId=null,threadStatus="",threadRequest=0,sending=false,pendingComment=null,activityBusy=false;
+const activity=new Map(),commentDrafts=new Map();let thread=[],threadId=null,threadStatus="",threadRequest=0,sending=false,pendingComment=null,activityBusy=false;
 const profile=$("displayName");
 try{profile.value=localStorage.getItem("mybas.markup.displayName")||""}catch{}
 function profileName(){return profile.value.trim().slice(0,60)}
@@ -517,14 +517,16 @@ function requireName(){if(profileName())return true;profile.setCustomValidity(T(
 profile.addEventListener("input",()=>profile.setCustomValidity(""));
 function seen(pid){try{return Number(localStorage.getItem("mybas.markup.seen."+pid))||0}catch{return 0}}
 function hasUnread(pid,a){return Number(a.last_seq)>seen(pid)}
+function renderUnread(){const count=[...activity].filter(([id,a])=>hasUnread(id,a)).length,b=$("unreadCount");b.hidden=!count;b.textContent=String(count);b.setAttribute("aria-label",T("newComments")+": "+count)}
 function visibleThread(){return !!project&&(remote||project.shared&&project.shareConfirmed)&&shareReady}
 function updateDiscussionControls(){
  $("discussionPanel").hidden=!visibleThread();
  $("discussionAuthor").textContent=project?T("authorLabel")+": "+(project.author||T("unnamed")):"";
- $("commentInput").placeholder=T("commentPrompt");$("sendComment").disabled=sending||!visibleThread();
+ $("commentInput").placeholder=T("commentPrompt");$("commentInput").setAttribute("aria-label",T("commentPrompt"));$("commentInput").readOnly=sending;$("sendComment").disabled=sending||!visibleThread();
  if(visibleThread()&&threadId!==project.id)openDiscussion();
 }
-function openDiscussion(){threadRequest++;thread=[];threadId=project?.id||null;threadStatus="";$("commentInput").value="";pendingComment=null;renderDiscussion();if(visibleThread())loadDiscussion()}
+function openDiscussion(){threadRequest++;thread=[];threadId=project?.id||null;threadStatus="";$("commentInput").value=commentDrafts.get(threadId)||"";pendingComment=null;renderDiscussion();if(visibleThread())loadDiscussion()}
+$("commentInput").addEventListener("input",()=>{if(threadId)commentDrafts.set(threadId,$("commentInput").value)});
 function renderDiscussion(){
  const root=$("discussionList");root.replaceChildren();
  $("discussionStatus").textContent=threadStatus?T(threadStatus):!thread.length?T("noComments"):"";
@@ -542,14 +544,14 @@ async function loadDiscussion(){
 function markThreadRead(){
  if(!visibleThread()||remote||threadId!==project.id||document.hidden)return;
  const r=$("discussionPanel").getBoundingClientRect();if(r.top>=innerHeight||r.bottom<=0)return;
- const last=Math.max(0,...thread.map(c=>Number(c.seq)||0));if(last>seen(project.id)){try{localStorage.setItem("mybas.markup.seen."+project.id,String(last))}catch{}list()}
+ const last=Math.max(0,...thread.map(c=>Number(c.seq)||0));if(last>seen(project.id)){try{localStorage.setItem("mybas.markup.seen."+project.id,String(last))}catch{}renderUnread();list()}
 }
 let readTimer=0;window.addEventListener("scroll",()=>{clearTimeout(readTimer);readTimer=setTimeout(markThreadRead,250)},{passive:true});
 async function refreshActivity(){
  if(!shareReady||activityBusy||document.hidden)return;activityBusy=true;
  try{const own=(await db("readonly",s=>s.getAll())).filter(p=>p.shared).map(p=>p.id),next=new Map();
  for(let i=0;i<own.length;i+=100){const a=await rpc("markup_activity",{p_ids:own.slice(i,i+100)});if(Array.isArray(a))for(const p of a)next.set(p.id,p)}
- activity.clear();for(const [k,v] of next)activity.set(k,v);await list()
+ activity.clear();for(const [k,v] of next)activity.set(k,v);renderUnread();await list()
  }catch{}finally{activityBusy=false}
 }
 $("discussionRefresh").onclick=async()=>{await loadDiscussion();markThreadRead();refreshActivity()};
@@ -559,7 +561,7 @@ $("commentForm").onsubmit=async e=>{
  if(!pendingComment||pendingComment.pid!==pid||pendingComment.body!==body||pendingComment.author!==author)pendingComment={pid,body,author,request:id()};
  const request=pendingComment.request;sending=true;updateDiscussionControls();
  try{if(!await rpc("markup_comment_add",{p_id:pid,p_request:request,p_author:author,p_body:body}))throw Error("comment");
- if(project?.id===pid){$("commentInput").value="";pendingComment=null;threadStatus="commentSent";await loadDiscussion();markThreadRead()}refreshActivity();refreshBoard()
+ if(project?.id===pid){if($("commentInput").value.trim()===body){$("commentInput").value="";commentDrafts.delete(pid)}pendingComment=null;threadStatus="commentSent";await loadDiscussion();markThreadRead()}refreshActivity();refreshBoard()
  }catch{if(project?.id===pid){threadStatus="commentFailed";renderDiscussion()}}finally{sending=false;updateDiscussionControls()}
 };
 function pollDiscussion(){if(document.hidden||!shareReady)return;refreshActivity();if(visibleThread())loadDiscussion().then(markThreadRead)}
