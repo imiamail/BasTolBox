@@ -243,7 +243,7 @@ jobs:
               await p.locator('#signal-type').selectOption('ma');
               assert.equal(await p.locator('#signal-out').textContent(),'12.00 mA');
               await p.locator('#actuated').check();
-              assert.equal(await p.locator('#contact-out').textContent(),'CLOSED');
+              assert.equal(await p.locator('#contact-out').textContent(),'ЗАМКНУТ');
               assert.equal(await p.locator('#fiber-out').textContent(),'0.900 dB');
               await p.goto('http://localhost:8080/professional.html?lang=ru#academy');
               await p.locator('#quiz-options button').nth(1).click();
@@ -276,6 +276,9 @@ jobs:
               }
               await p.reload();
               assert.equal(await p.locator('html').getAttribute('lang'),'ru');
+              await p.locator('[data-tab="atlas"]').click();
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){await p.locator('#language').selectOption(lang);assert.equal(await p.locator('#atlas h3').first().textContent(),await p.evaluate(l=>MB_PRO_TEXT['Building automation signal chain'][['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW'].indexOf(l)],lang));assert.equal(new URL(p.url()).hash,'#atlas')}
+              await p.locator('#language').selectOption('ru');
               console.log('Five equal dock buttons and 12 Professional workspace language selections passed');
               await p.goto('http://localhost:8080/learning-studio.html?lang=ru');
               await p.locator('.ls-course').first().waitFor();
@@ -547,7 +550,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-pro-1');
+              assert.equal(cacheRevision,'20261215-pro-2');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
