@@ -2,6 +2,21 @@
 (()=>{
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d"),view=$("viewport"),langs=["en","ru","uk","fr","es","ar","hi","pa","ur","tl","zh-CN","zh-TW"];
 const words={
+displayName:"Your name|Твоё имя|Твоє ім’я|Votre nom|Tu nombre|اسمك|आपका नाम|ਤੁਹਾਡਾ ਨਾਮ|آپ کا نام|Pangalan mo|你的名字|你的名字",
+nameHint:"Enter a name to publish or comment. Visible to everyone.|Укажи имя для публикаций и комментариев. Его увидят все.|Вкажи ім’я для публікацій і коментарів. Його бачитимуть усі.|Indiquez un nom pour publier ou commenter. Il sera public.|Indica un nombre para publicar o comentar. Será público.|أدخل اسماً للنشر أو التعليق. سيكون مرئياً للجميع.|प्रकाशन या टिप्पणी के लिए नाम दें। सभी देख सकेंगे।|ਪ੍ਰਕਾਸ਼ਨ ਜਾਂ ਟਿੱਪਣੀ ਲਈ ਨਾਮ ਦਿਓ। ਸਭ ਵੇਖ ਸਕਣਗੇ।|اشاعت یا تبصرے کے لیے نام دیں۔ سب دیکھ سکیں گے۔|Maglagay ng pangalan para mag-publish o mag-comment. Makikita ng lahat.|输入用于发布或评论的名字，所有人可见。|輸入用於發布或留言的名字，所有人可見。",
+authorLabel:"Author|Автор|Автор|Auteur|Autor|الكاتب|लेखक|ਲੇਖਕ|مصنف|May-akda|作者|作者",
+unnamed:"Unnamed author|Без имени|Без імені|Auteur anonyme|Sin nombre|بلا اسم|बिना नाम|ਬਿਨਾਂ ਨਾਮ|بے نام|Walang pangalan|未署名|未署名",
+discussion:"Team discussion|Обсуждение с коллегами|Обговорення з колегами|Discussion d’équipe|Conversación del equipo|نقاش الفريق|टीम चर्चा|ਟੀਮ ਚਰਚਾ|ٹیم گفتگو|Talakayan ng team|团队讨论|團隊討論",
+discussionHint:"Public comments are visible to all visitors. Names are self-declared.|Комментарии видны всем. Имена указаны самими посетителями.|Коментарі видно всім. Імена вказані самими відвідувачами.|Commentaires publics. Noms déclarés par les visiteurs.|Comentarios públicos. Nombres declarados por visitantes.|التعليقات عامة والأسماء يختارها الزوار.|टिप्पणियाँ सार्वजनिक हैं। नाम आगंतुक स्वयं देते हैं।|ਟਿੱਪਣੀਆਂ ਜਨਤਕ ਹਨ। ਨਾਮ ਦਰਸ਼ਕ ਆਪ ਦਿੰਦੇ ਹਨ।|تبصرے عوامی ہیں۔ نام صارف خود لکھتے ہیں۔|Pampubliko ang mga komento. Sariling pili ang pangalan.|评论公开，名字由访客自行填写。|留言公開，名字由訪客自行填寫。",
+commentPrompt:"Write a question or comment…|Напиши вопрос или комментарий…|Напиши запитання або коментар…|Écrivez une question ou un commentaire…|Escribe una pregunta o comentario…|اكتب سؤالاً أو تعليقاً…|सवाल या टिप्पणी लिखें…|ਸਵਾਲ ਜਾਂ ਟਿੱਪਣੀ ਲਿਖੋ…|سوال یا تبصرہ لکھیں…|Sumulat ng tanong o komento…|写下问题或评论…|寫下問題或留言…",
+sendComment:"Send comment|Отправить комментарий|Надіслати коментар|Envoyer|Enviar comentario|إرسال تعليق|टिप्पणी भेजें|ਟਿੱਪਣੀ ਭੇਜੋ|تبصرہ بھیجیں|Ipadala ang komento|发送评论|傳送留言",
+comments:"Comments|Комментарии|Коментарі|Commentaires|Comentarios|التعليقات|टिप्पणियाँ|ਟਿੱਪਣੀਆਂ|تبصرے|Mga komento|评论|留言",
+newComments:"New comments|Новые комментарии|Нові коментарі|Nouveaux commentaires|Comentarios nuevos|تعليقات جديدة|नई टिप्पणियाँ|ਨਵੀਆਂ ਟਿੱਪਣੀਆਂ|نئے تبصرے|Bagong komento|新评论|新留言",
+noComments:"No comments yet.|Комментариев пока нет.|Коментарів ще немає.|Aucun commentaire.|No hay comentarios.|لا توجد تعليقات.|अभी कोई टिप्पणी नहीं।|ਹਾਲੇ ਕੋਈ ਟਿੱਪਣੀ ਨਹੀਂ।|ابھی کوئی تبصرہ نہیں۔|Wala pang komento.|暂无评论。|尚無留言。",
+commentFailed:"Comment not confirmed. Try again.|Комментарий не подтверждён. Повтори отправку.|Коментар не підтверджено. Повтори надсилання.|Envoi non confirmé. Réessayez.|Envío no confirmado. Reintenta.|لم يتأكد التعليق. حاول مجدداً.|टिप्पणी की पुष्टि नहीं हुई। फिर प्रयास करें।|ਟਿੱਪਣੀ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।|تبصرہ کی تصدیق نہیں ہوئی۔ دوبارہ کوشش کریں۔|Hindi kumpirmado ang komento. Subukan muli.|评论未确认，请重试。|留言未確認，請重試。",
+commentSent:"Comment sent|Комментарий отправлен|Коментар надіслано|Commentaire envoyé|Comentario enviado|تم إرسال التعليق|टिप्पणी भेजी गई|ਟਿੱਪਣੀ ਭੇਜੀ ਗਈ|تبصرہ بھیج دیا گیا|Naipadala ang komento|评论已发送|留言已傳送",
+removeComment:"Remove comment|Удалить комментарий|Видалити коментар|Supprimer le commentaire|Eliminar comentario|حذف التعليق|टिप्पणी हटाएँ|ਟਿੱਪਣੀ ਹਟਾਓ|تبصرہ حذف کریں|Alisin ang komento|删除评论|刪除留言",
+discussionUnavailable:"Discussion unavailable or drawing no longer shared.|Обсуждение недоступно или рисунок больше не опубликован.|Обговорення недоступне або рисунок більше не опубліковано.|Discussion indisponible ou dessin retiré.|Conversación no disponible o dibujo retirado.|النقاش غير متاح أو الرسم غير مشترك.|चर्चा उपलब्ध नहीं या चित्र अब साझा नहीं है।|ਚਰਚਾ ਉਪਲਬਧ ਨਹੀਂ ਜਾਂ ਚਿੱਤਰ ਸਾਂਝਾ ਨਹੀਂ।|گفتگو دستیاب نہیں یا ڈرائنگ شیئر نہیں۔|Hindi available ang talakayan o hindi na shared ang drawing.|讨论不可用或图纸已取消共享。|討論不可用或圖面已取消共享。",
 focus:"Focus mode|Чистый холст|Чисте полотно|Mode concentration|Modo enfoque|وضع التركيز|फ़ोकस मोड|ਫੋਕਸ ਮੋਡ|فوکس موڈ|Focus mode|专注模式|專注模式",
 showTools:"Show tools|Показать инструменты|Показати інструменти|Afficher les outils|Mostrar herramientas|إظهار الأدوات|टूल दिखाएँ|ਟੂਲ ਵੇਖਾਓ|ٹول دکھائیں|Ipakita ang tools|显示工具|顯示工具",
 backup:"Back up projects|Резервная копия проектов|Резервна копія проєктів|Sauvegarder les projets|Respaldar proyectos|نسخ المشاريع احتياطياً|प्रोजेक्ट बैकअप|ਪ੍ਰੋਜੈਕਟ ਬੈਕਅੱਪ|پروجیکٹ بیک اپ|Backup ng projects|备份项目|備份專案",
@@ -85,7 +100,7 @@ let lang="en";try{lang=new URLSearchParams(location.search).get("lang")||localSt
 const T=k=>(words[k]||k).split("|")[langs.indexOf(lang)]||(words[k]||k).split("|")[0];
 let statusKey="empty",statusError=false,extra="",project=null,bg=null,tool="pen",color="#e23d3d",width=5,scale=1,fitMode=true,draft=null,pointers=new Map(),gesture=null,busy=false,dirty=false,revision=0,saveTimer=0,saveDeadline=0,queue=Promise.resolve(),mode='markup',remote=false,focusMode=false,dbHandle=null,writingRevision=-1,shareFlushTimer=0;
 function status(k,error=false,x=""){statusKey=k;statusError=error;extra=x;$("status").textContent=T(k)+(x?" · "+x:"");$("status").classList.toggle("error",error)}
-function localize(){document.documentElement.lang=lang;document.documentElement.dir=["ar","ur"].includes(lang)?"rtl":"ltr";$("language").value=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=T(n.dataset.t));$("labelText").placeholder=T("label");$("home").href="index.html?lang="+encodeURIComponent(lang);$("about").href="about-project.html?lang="+encodeURIComponent(lang);status(statusKey,statusError,extra);controls();list();renderBoard()}
+function localize(){document.documentElement.lang=lang;document.documentElement.dir=["ar","ur"].includes(lang)?"rtl":"ltr";$("language").value=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=T(n.dataset.t));$("labelText").placeholder=T("label");$("home").href="index.html?lang="+encodeURIComponent(lang);$("about").href="about-project.html?lang="+encodeURIComponent(lang);status(statusKey,statusError,extra);controls();list();renderBoard();renderDiscussion()}
 $("language").onchange=()=>{lang=$("language").value;try{localStorage.setItem("bas.language",lang);const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u)}catch{}localize()};
 const database=new Promise((resolve,reject)=>{try{const req=indexedDB.open("mybas.fieldmarkup",1);req.onupgradeneeded=()=>{req.result.createObjectStore("projects",{keyPath:"id"})};req.onsuccess=()=>{dbHandle=req.result;dbHandle.onversionchange=()=>{dbHandle.close();dbHandle=null};resolve(req.result)};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("blocked"))}catch(e){reject(e)}});database.catch(()=>{});
 async function db(mode,fn){const d=dbHandle||await database;return new Promise((resolve,reject)=>{let tx;try{tx=d.transaction("projects",mode,mode==="readwrite"?{durability:"strict"}:undefined)}catch{tx=d.transaction("projects",mode)};let request;try{request=fn(tx.objectStore("projects"))}catch(e){reject(e);return}tx.oncomplete=()=>resolve(request.result);tx.onerror=()=>reject(tx.error||request.error);tx.onabort=()=>reject(tx.error||Error("aborted"))})}
@@ -124,7 +139,7 @@ function controls(){
   $("notePolicy").textContent=T(remote||project?.shared?"notesPublic":"notesPrivacy");$("noteCount").textContent=($("notes").value.length)+" / 2000";
   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));document.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
   $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!edit||tool==="pan");$("widthVal").textContent=width;
-  updateShareControls()
+  updateShareControls();updateDiscussionControls()
 }
 function setMode(next){if(!project||busy||remote&&next==="markup")return;resetInteraction();mode=next;if(next!=="markup")focusMode=false;controls();resizeView();if(dirty&&!remote)saveNow()}
 $("focusToggle").onclick=()=>{if(!project||busy||remote||mode!=="markup")return;resetInteraction();focusMode=!focusMode;controls();resizeView();$("viewport").scrollIntoView({block:"center",behavior:"instant"})};$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
@@ -167,8 +182,8 @@ function resizeView(){if(!project||pointers.size)return;if(viewW===view.clientWi
 function loadImage(blob){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("decode"))};im.src=u})}
 const blobOf=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("encode")),"image/png"));
 async function normalize(file){if(!file||file.size>30*1024*1024||!/^image\//.test(file.type)&&!/\.(png|jpe?g|webp|heic|heif|avif)$/i.test(file.name||""))throw Error("file");const im=await loadImage(file),w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw Error("size");const ratio=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return {blob:await blobOf(c),w:c.width,h:c.height,scaled:ratio<1}}
-function fresh(name,w,h,blob=null){return {id:id(),name,w,h,blob,marks:[],undo:[],redo:[],favorite:false,comment:"",shared:false,created:Date.now(),updated:Date.now()}}
-async function open(p,isNew=false,isRemote=false){const image=p.blob?await loadImage(p.blob):null;cancelSave();project=p;bg=image;remote=isRemote;mode=isRemote?"review":"markup";focusMode=false;dirty=false;revision++;resetInteraction();$("name").value=p.name;$("notes").value=p.comment||"";if(!isRemote)rememberActive(p.id);controls();fit();render();status(isRemote?"viewOnly":isNew?"saving":"saved")}
+function fresh(name,w,h,blob=null){return {id:id(),name,w,h,blob,marks:[],undo:[],redo:[],favorite:false,comment:"",author:"",shared:false,created:Date.now(),updated:Date.now()}}
+async function open(p,isNew=false,isRemote=false){const image=p.blob?await loadImage(p.blob):null;cancelSave();project=p;bg=image;remote=isRemote;mode=isRemote?"review":"markup";focusMode=false;dirty=false;revision++;resetInteraction();$("name").value=p.name;$("notes").value=p.comment||"";if(!isRemote)rememberActive(p.id);controls();fit();render();status(isRemote?"viewOnly":isNew?"saving":"saved");openDiscussion()}
 async function create(file){if(busy)return;busy=true;try{if(!await canSwitch())return;let p,scaled=false;if(file){const n=await normalize(file);scaled=n.scaled;p=fresh((file.name||T("name")).replace(/\.[^.]+$/,"").slice(0,100)||T("name"),n.w,n.h,n.blob)}else p=fresh(T("blank"),1600,1000);await open(p,true);dirty=true;revision++;const ok=await saveNow();busy=false;if(ok&&scaled)status("saved",false,T("large"));await list()}catch{status("bad",true)}finally{busy=false}}
 function paintMark(m,ctx=canvas.getContext("2d")){const p=m.points,a=p[0],b=p[p.length-1];ctx.save();ctx.strokeStyle=m.color;ctx.fillStyle=m.color;ctx.lineWidth=m.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();if(m.type==="text"){ctx.font="700 "+m.font+"px system-ui, sans-serif";ctx.textBaseline="top";ctx.fillText(m.text,a.x,a.y);ctx.restore();return}if(m.type==="highlight"){ctx.globalAlpha=.30;ctx.lineWidth=m.width*3}if(m.type==="pen"||m.type==="highlight"){ctx.moveTo(a.x,a.y);if(p.length===1){ctx.lineTo(a.x+.01,a.y+.01)}else for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y)}else if(m.type==="rect"){ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y)}else if(m.type==="ellipse"){ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(.1,Math.abs(b.x-a.x)/2),Math.max(.1,Math.abs(b.y-a.y)/2),0,0,Math.PI*2)}else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);if(m.type==="arrow"){const angle=Math.atan2(b.y-a.y,b.x-a.x),len=Math.min(Math.hypot(b.x-a.x,b.y-a.y)*.6,Math.max(m.width*4,12));ctx.moveTo(b.x-len*Math.cos(angle-.48),b.y-len*Math.sin(angle-.48));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-len*Math.cos(angle+.48),b.y-len*Math.sin(angle+.48))}}ctx.stroke();ctx.restore()}
 let frame=0;
@@ -331,7 +346,7 @@ async function list(){
       row.dataset.projectId=p.id;row.dataset.favorite=String(!!p.favorite);row.dataset.active=String(active);
       b.type="button";if(p.thumbnail){const img=make("img","localThumb");img.src=p.thumbnail;img.alt="";b.append(img)}b.append(make("span","projectTitle",p.name||T("name")));
       if(active)b.append(make("span","activeProject",T("activeProject")));
-      small.textContent=new Date(p.updated).toLocaleString(lang)+" · "+p.w+" × "+p.h+" · "+p.marks.length;b.append(small);if(p.comment)b.append(make("small","noteExcerpt",p.comment));if(p.shared||p.syncIntent)b.append(make("small","shareState",T(shareStates.get(p.id)|| (p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed"))));
+      small.textContent=new Date(p.updated).toLocaleString(lang)+" · "+p.w+" × "+p.h+" · "+p.marks.length;b.append(small);if(p.comment)b.append(make("small","noteExcerpt",p.comment));if(p.shared){const a=activity.get(p.id);if(p.author)b.append(make("small","drawingAuthor",T("authorLabel")+": "+p.author));if(a?.comment_count)b.append(make("span","discussionBadge"+(hasUnread(p.id,a)?" unread":""),T(hasUnread(p.id,a)?"newComments":"comments")+" · "+a.comment_count))}if(p.shared||p.syncIntent)b.append(make("small","shareState",T(shareStates.get(p.id)|| (p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed"))));
       b.onclick=async()=>{if(busy||!remote&&p.id===project?.id)return;busy=true;try{if(await canSwitch()){const latest=await db("readonly",s=>s.get(p.id));if(latest)await open(latest);await list()}}catch{status("failed",true)}finally{busy=false}};
       const star=action("favorite",p.favorite?"★":"☆",T(p.favorite?"unfavorite":"favorite"));
       star.setAttribute("aria-pressed",String(!!p.favorite));star.onclick=()=>updateProjectMeta(p.id,{favorite:!p.favorite});
@@ -380,11 +395,11 @@ async function patchStored(pid,fn){
  })
 }
 function mirrorSync(p){
- if(!remote&&project?.id===p.id){for(const k of ["shared","shareToken","shareConfirmed","syncIntent","syncVersion"])project[k]=p[k]}
+ if(!remote&&project?.id===p.id){for(const k of ["shared","shareToken","shareConfirmed","syncIntent","syncVersion","author"])project[k]=p[k]}
 }
 async function stageShare(p,action){
- const version=id(),token=p.shareToken||ownerToken();
- const result=await patchStored(p.id,latest=>{latest.shareToken=token;latest.shared=action!=="unpublish"||latest.shared;latest.syncIntent=action;latest.syncVersion=version});
+ const version=id(),token=p.shareToken||ownerToken(),author=p.author||profileName();
+ const result=await patchStored(p.id,latest=>{latest.shareToken=token;if(action==="publish"||!latest.author)latest.author=author;latest.shared=action!=="unpublish"||latest.shared;latest.syncIntent=action;latest.syncVersion=version});
  if(result){mirrorSync(result);setShareState(p.id,"sharePending")}return result
 }
 function scheduleShareFlush(){if(!shareReady)return;clearTimeout(shareFlushTimer);shareFlushTimer=setTimeout(()=>flushShares(),850)}
@@ -405,7 +420,7 @@ function flushShares(){
     setShareState(p.id,"sharePending");
     try{
      if(action==="unpublish"){if(await rpc("markup_unpublish",{p_id:p.id,p_token:p.shareToken})!==true)throw Error("unpublish")}
-     else{if(await rpc("markup_publish",{...await shareSnapshot(p),p_activate:action==="publish"})!==true)throw Error("publish")}
+     else{if(await rpc("markup_publish_named",{...await shareSnapshot(p),p_activate:action==="publish",p_author:p.author||profileName()||T("unnamed")})!==true)throw Error("publish")}
      const done=await patchStored(p.id,latest=>{if(latest.syncVersion!==version)return false;latest.syncIntent=null;latest.shareConfirmed=action!=="unpublish";latest.shared=action!=="unpublish"});
      if(done){
       // A newer in-memory edit can be waiting for its IndexedDB commit.
@@ -413,7 +428,7 @@ function flushShares(){
      }else flushAgain=true;
     }catch{setShareState(p.id,navigator.onLine?"shareFailed":"offlineSync");all=false}
    }
-   refreshBoard();await list();if(all)retryDelay=3000;else scheduleRetry();return all
+   refreshBoard();await refreshActivity();updateDiscussionControls();if(all)retryDelay=3000;else scheduleRetry();return all
   }catch{scheduleRetry();return false}
   finally{flushing=false;if(flushAgain){flushAgain=false;scheduleShareFlush()}}
  })();return flushPromise
@@ -428,6 +443,7 @@ async function toggleShare(pid){
   if(!remote&&project?.id===pid&&dirty&&!await saveNow(false))return;
   await queue;
   const p=await db("readonly",s=>s.get(pid));if(!p)return;
+  if(!p.shared&&!requireName())return;
   if(!p.shared&&!confirm(T("publicConfirm")))return;
   if(p.shared){await requestUnpublish(p)}else{await stageShare(p,"publish");await flushShares()}
   controls();await list()
@@ -443,7 +459,7 @@ function renderBoard(){
  $("boardStatus").textContent=T(boardState||"");$("boardStatus").hidden=!boardState;
  for(const p of board){const card=make("article","sharedCard"),img=make("img","sharedThumb"),content=make("div","sharedContent"),b=make("button","sharedOpen",T("openDrawing"));img.alt="";if(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(p.thumb||""))img.src=p.thumb;
  content.append(make("span","viewTag",T("viewOnly")),make("h3","",p.title||"Markup"),make("small","",new Date(p.updated_at).toLocaleString(lang)));
- if(p.comment)content.append(make("p","noteExcerpt",p.comment));b.onclick=()=>openShared(p.id);content.append(b);card.append(img,content);root.append(card)}
+ content.append(make("small","drawingAuthor",T("authorLabel")+": "+(p.author||T("unnamed"))),make("span","discussionBadge",T("comments")+" · "+(p.comment_count||0)));if(p.comment)content.append(make("p","noteExcerpt",p.comment));b.onclick=()=>openShared(p.id);content.append(b);card.append(img,content);root.append(card)}
 }
 async function refreshBoard(append=false){
  if(!shareReady){renderBoard();return}
@@ -455,7 +471,7 @@ async function refreshBoard(append=false){
 async function openShared(pid){
  if(busy)return;busy=true;
  try{if(!await canSwitch())return;const p=await rpc("markup_read",{p_id:pid});if(!p||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(p.image||""))throw Error("missing");
- const res=await fetch(p.image),blob=await res.blob();await open({id:p.id,name:p.title,comment:p.comment||"",w:p.width,h:p.height,blob,marks:[],undo:[],redo:[],updated:Date.parse(p.updated_at)},false,true);await list();$("editor").scrollIntoView({block:"start",behavior:"smooth"})
+ const res=await fetch(p.image),blob=await res.blob();await open({id:p.id,name:p.title,author:p.author||"",comment:p.comment||"",w:p.width,h:p.height,blob,marks:[],undo:[],redo:[],updated:Date.parse(p.updated_at)},false,true);await list();$("editor").scrollIntoView({block:"start",behavior:"smooth"})
  }catch{boardState="shareFailed";renderBoard()}finally{busy=false}
 }
 // Portable local backup (including the owner's private capability). Never upload this file.
@@ -477,7 +493,7 @@ async function restoreRecord(p){
  let blob=null,image=null;
  if(p.background){if(typeof p.background!=="string"||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.background))throw Error("image");blob=await (await fetch(p.background)).blob();image=await loadImage(blob);if(image.naturalWidth!==p.w||image.naturalHeight!==p.h)throw Error("size")}
  const token=typeof p.shareToken==="string"&&/^[a-f0-9]{64}$/.test(p.shareToken)?p.shareToken:null;
- const restored={id:p.id,name:String(p.name||"Markup").slice(0,100),comment:String(p.comment||"").slice(0,2000),w:p.w,h:p.h,blob,marks:p.marks,undo:Array.isArray(p.undo)&&p.undo.length<=40&&p.undo.every(validOp)?p.undo:[],redo:Array.isArray(p.redo)&&p.redo.length<=40&&p.redo.every(validOp)?p.redo:[],favorite:!!p.favorite,created:Number.isFinite(p.created)?p.created:Date.now(),updated:Number.isFinite(p.updated)?p.updated:Date.now(),shared:!!p.shared&&!!token,shareToken:token,shareConfirmed:false,syncIntent:null,syncVersion:null};
+ const restored={id:p.id,name:String(p.name||"Markup").slice(0,100),comment:String(p.comment||"").slice(0,2000),author:String(p.author||"").slice(0,60),w:p.w,h:p.h,blob,marks:p.marks,undo:Array.isArray(p.undo)&&p.undo.length<=40&&p.undo.every(validOp)?p.undo:[],redo:Array.isArray(p.redo)&&p.redo.length<=40&&p.redo.every(validOp)?p.redo:[],favorite:!!p.favorite,created:Number.isFinite(p.created)?p.created:Date.now(),updated:Number.isFinite(p.updated)?p.updated:Date.now(),shared:!!p.shared&&!!token,shareToken:token,shareConfirmed:false,syncIntent:null,syncVersion:null};
  restored.thumbnail=makeThumb(restored,image);return restored
 }
 $("restore").onclick=()=>$("backupFile").click();
@@ -491,6 +507,63 @@ $("backupFile").onchange=async()=>{const file=$("backupFile").files[0];$("backup
  }catch{backupStatus("backupFailed")}finally{busy=false}
 };
 function requestPersistence(){try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch{}}
-async function init(){localize();controls();try{const key=localStorage.getItem("mybas.markup.active");if(key){const p=await db("readonly",s=>s.get(key));if(p)await open(p)}}catch{}await list();refreshBoard();flushShares()}
+// Public discussion is independent of drawing ownership; names are not credentials.
+const activity=new Map();let thread=[],threadId=null,threadStatus="",threadRequest=0,sending=false,pendingComment=null,activityBusy=false;
+const profile=$("displayName");
+try{profile.value=localStorage.getItem("mybas.markup.displayName")||""}catch{}
+function profileName(){return profile.value.trim().slice(0,60)}
+profile.addEventListener("input",()=>{try{localStorage.setItem("mybas.markup.displayName",profileName())}catch{}});
+function requireName(){if(profileName())return true;profile.setCustomValidity(T("nameHint"));profile.scrollIntoView({block:"center"});profile.focus();profile.reportValidity();return false}
+profile.addEventListener("input",()=>profile.setCustomValidity(""));
+function seen(pid){try{return Number(localStorage.getItem("mybas.markup.seen."+pid))||0}catch{return 0}}
+function hasUnread(pid,a){return Number(a.last_seq)>seen(pid)}
+function visibleThread(){return !!project&&(remote||project.shared&&project.shareConfirmed)&&shareReady}
+function updateDiscussionControls(){
+ $("discussionPanel").hidden=!visibleThread();
+ $("discussionAuthor").textContent=project?T("authorLabel")+": "+(project.author||T("unnamed")):"";
+ $("commentInput").placeholder=T("commentPrompt");$("sendComment").disabled=sending||!visibleThread();
+ if(visibleThread()&&threadId!==project.id)openDiscussion();
+}
+function openDiscussion(){threadRequest++;thread=[];threadId=project?.id||null;threadStatus="";$("commentInput").value="";pendingComment=null;renderDiscussion();if(visibleThread())loadDiscussion()}
+function renderDiscussion(){
+ const root=$("discussionList");root.replaceChildren();
+ $("discussionStatus").textContent=threadStatus?T(threadStatus):!thread.length?T("noComments"):"";
+ for(const c of thread){const row=make("article","discussionMessage"),top=make("div","discussionMeta"),avatar=make("span","discussionAvatar",Array.from(c.author||"?")[0].toUpperCase()),who=make("div","discussionWho");who.append(make("strong","",c.author),make("small","",new Date(c.created_at).toLocaleString(lang)));top.append(avatar,who);
+ if(project&&!remote&&project.shareToken){const b=action("commentRemove","×",T("removeComment"));b.onclick=async()=>{const p=project;if(!confirm(T("removeComment")+"?"))return;try{if(!await rpc("markup_comment_remove",{p_id:p.id,p_token:p.shareToken,p_seq:c.seq}))throw Error("remove");if(project?.id===p.id)await loadDiscussion();refreshActivity()}catch{threadStatus="commentFailed";renderDiscussion()}};top.append(b)}
+ row.append(top,make("p","",c.body));root.append(row)}
+}
+async function loadDiscussion(){
+ if(!visibleThread())return;const pid=project.id,request=++threadRequest;
+ try{const rows=await rpc("markup_discuss",{p_id:pid});if(request!==threadRequest||project?.id!==pid)return;
+ if(!Array.isArray(rows)){thread=[];threadStatus="discussionUnavailable";renderDiscussion();return}
+ thread=rows;threadId=pid;if(threadStatus==="discussionUnavailable")threadStatus="";renderDiscussion()
+ }catch{if(request===threadRequest){threadStatus="discussionUnavailable";renderDiscussion()}}
+}
+function markThreadRead(){
+ if(!visibleThread()||remote||threadId!==project.id||document.hidden)return;
+ const r=$("discussionPanel").getBoundingClientRect();if(r.top>=innerHeight||r.bottom<=0)return;
+ const last=Math.max(0,...thread.map(c=>Number(c.seq)||0));if(last>seen(project.id)){try{localStorage.setItem("mybas.markup.seen."+project.id,String(last))}catch{}list()}
+}
+let readTimer=0;window.addEventListener("scroll",()=>{clearTimeout(readTimer);readTimer=setTimeout(markThreadRead,250)},{passive:true});
+async function refreshActivity(){
+ if(!shareReady||activityBusy||document.hidden)return;activityBusy=true;
+ try{const own=(await db("readonly",s=>s.getAll())).filter(p=>p.shared).map(p=>p.id),next=new Map();
+ for(let i=0;i<own.length;i+=100){const a=await rpc("markup_activity",{p_ids:own.slice(i,i+100)});if(Array.isArray(a))for(const p of a)next.set(p.id,p)}
+ activity.clear();for(const [k,v] of next)activity.set(k,v);await list()
+ }catch{}finally{activityBusy=false}
+}
+$("discussionRefresh").onclick=async()=>{await loadDiscussion();markThreadRead();refreshActivity()};
+$("commentForm").onsubmit=async e=>{
+ e.preventDefault();if(sending||!visibleThread()||!requireName())return;
+ const pid=project.id,body=$("commentInput").value.trim(),author=profileName();if(!body)return;
+ if(!pendingComment||pendingComment.pid!==pid||pendingComment.body!==body||pendingComment.author!==author)pendingComment={pid,body,author,request:id()};
+ const request=pendingComment.request;sending=true;updateDiscussionControls();
+ try{if(!await rpc("markup_comment_add",{p_id:pid,p_request:request,p_author:author,p_body:body}))throw Error("comment");
+ if(project?.id===pid){$("commentInput").value="";pendingComment=null;threadStatus="commentSent";await loadDiscussion();markThreadRead()}refreshActivity();refreshBoard()
+ }catch{if(project?.id===pid){threadStatus="commentFailed";renderDiscussion()}}finally{sending=false;updateDiscussionControls()}
+};
+function pollDiscussion(){if(document.hidden||!shareReady)return;refreshActivity();if(visibleThread())loadDiscussion().then(markThreadRead)}
+window.addEventListener("online",pollDiscussion);document.addEventListener("visibilitychange",pollDiscussion);setInterval(pollDiscussion,20000);
+async function init(){localize();controls();try{const key=localStorage.getItem("mybas.markup.active");if(key){const p=await db("readonly",s=>s.get(key));if(p)await open(p)}}catch{}await list();refreshBoard();flushShares();pollDiscussion()}
 init();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();

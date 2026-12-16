@@ -1,17 +1,20 @@
 const assert=require('node:assert/strict'),engine=require('playwright')[process.env.TEST_BROWSER||'chromium'];
 const origin='http://localhost:8081',base=origin+'/field-markup.html?lang=en';
-const records=new Map(),requests=[];let unavailable=false;
+const records=new Map(),requests=[],comments=[];let unavailable=false;
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey, content-type, authorization','cache-control':'no-store'};
-const publicRow=(p,full=false)=>({id:p.p_id,title:p.p_title,comment:p.p_comment,width:p.p_width,height:p.p_height,thumb:p.p_thumb,updated_at:p.updated_at,...(full?{image:p.p_image}:{})});
+const publicRow=(p,full=false)=>({id:p.p_id,title:p.p_title,author:p.p_author,comment_count:comments.filter(c=>c.id===p.p_id).length,comment:p.p_comment,width:p.p_width,height:p.p_height,thumb:p.p_thumb,updated_at:p.updated_at,...(full?{image:p.p_image}:{})});
 async function install(ctx){
  await ctx.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"https://markup-test.supabase.co",key:"sb_publishable_test_only_123456789"};'}));
  await ctx.route('https://markup-test.supabase.co/rest/v1/rpc/**',async r=>{
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
-  const name=r.request().url().split('/').at(-1),a=r.request().postDataJSON();requests.push({name,args:a});if(unavailable&&['markup_publish','markup_unpublish'].includes(name))return r.fulfill({status:503,headers:cors,contentType:'application/json',body:'{}'});
+  const name=r.request().url().split('/').at(-1),a=r.request().postDataJSON();requests.push({name,args:a});if(unavailable&&['markup_publish_named','markup_unpublish'].includes(name))return r.fulfill({status:503,headers:cors,contentType:'application/json',body:'{}'});
   const old=records.get(a.p_id);let result;
   if(name==='markup_list')result=[...records.values()].filter(x=>x.active).slice(a.p_offset,a.p_offset+30).map(x=>publicRow(x));
   else if(name==='markup_read')result=old?.active?publicRow(old,true):null;
-  else if(name==='markup_publish'){result=(!old||old.p_token===a.p_token)&&(a.p_activate||!!old?.active);if(result)records.set(a.p_id,{...a,active:true,updated_at:new Date().toISOString()})}
+  else if(name==='markup_publish_named'){result=(!old||old.p_token===a.p_token)&&(a.p_activate||!!old?.active);if(result)records.set(a.p_id,{...a,active:true,updated_at:new Date().toISOString()})}
+  else if(name==='markup_discuss')result=old?.active?comments.filter(c=>c.id===a.p_id):null;
+  else if(name==='markup_activity')result=a.p_ids.filter(id=>records.get(id)?.active).map(id=>({id,comment_count:comments.filter(c=>c.id===id).length,last_seq:Math.max(0,...comments.filter(c=>c.id===id).map(c=>c.seq))}));
+  else if(name==='markup_comment_add'){result=!!old?.active;if(result&&!comments.some(c=>c.request===a.p_request))comments.push({id:a.p_id,request:a.p_request,seq:comments.length+1,author:a.p_author,body:a.p_body,created_at:new Date().toISOString()})}
   else if(name==='markup_unpublish'){result=!old||old.p_token===a.p_token;if(result&&old)old.active=false}
   else return r.fulfill({status:404,headers:cors});
   return r.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(result)})
@@ -29,7 +32,7 @@ async function stroke(p,dy=0){
  const owner=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),reader=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  await install(owner);await install(reader);
  const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
- await p.goto(base);await p.locator('#blank').click();await waitSaved(p);
+ await p.goto(base);await p.locator('#displayName').fill('Journeyman');await p.locator('#blank').click();await waitSaved(p);
  await p.locator('#name').fill('BAS route 204');await p.locator('#notes').fill('Use the red route above the ceiling.');
  await stroke(p);await stroke(p,10);await stroke(p,20);await waitSaved(p);
  let local=await localRows(p);assert.equal(local.length,1);assert.equal(local[0].marks,3);assert.equal(local[0].comment,'Use the red route above the ceiling.');const id=local[0].id;
@@ -51,10 +54,13 @@ async function stroke(p,dy=0){
  const dl=p.waitForEvent('download');await p.locator('#backup').click();const backup=await dl;
  const raw=require('node:fs').readFileSync(await backup.path(),'utf8');const data=JSON.parse(raw);
  assert.equal(data.projects.length,1);assert.equal(data.projects[0].id,id);assert.equal(data.projects[0].marks.length,3);assert.equal(data.projects[0].comment,'Use the red route above the ceiling.');
- await q.goto(base);await q.locator('#sharedLibrary .sharedCard').waitFor();assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Use the red route/);
+ await q.goto(base);await q.locator('#displayName').fill('Apprentice');await q.locator('#sharedLibrary .sharedCard').waitFor();assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Journeyman/);assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Use the red route/);
  await q.locator('#sharedLibrary .sharedOpen').click();await q.waitForFunction(()=>document.getElementById('viewOnly').hidden===false);
  assert.equal(await q.locator('#modeMarkup').isDisabled(),true);assert.equal(await q.locator('#name').isDisabled(),true);assert.equal(await q.locator('#notes').evaluate(n=>n.readOnly),true);
  assert.equal(await q.locator('#notes').inputValue(),'Use the red route above the ceiling.');
+ await q.locator('#commentInput').fill('Which ceiling route?');await q.locator('#sendComment').click();await q.locator('#discussionList').getByText('Which ceiling route?').waitFor();
+ await p.locator('#refresh').click();await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
+ await p.locator('#discussionRefresh').click();await p.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  await q.locator('#plus').click();await stroke(q);assert.equal(await q.locator('#undo').isDisabled(),true);assert.equal((await localRows(q)).length,0);
  unavailable=true;
  await p.locator('#modeMarkup').click();await p.locator('#notes').fill('Updated note for Room 205');await waitSaved(p);
