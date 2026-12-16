@@ -78,7 +78,10 @@ async function stroke(p,dy=0){
  await p.locator('#refresh').click();await p.waitForFunction(()=>document.getElementById('shareProject').getAttribute('aria-checked')==='false');
  await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('boardStatus').textContent==='No shared drawings yet.');
  assert.equal(records.get(id).active,false);assert.equal((await localRows(p)).length,1);
- await p.locator('#blank').click();await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);
+ await p.locator('#jumpNew').click();assert.equal(await p.locator('#newProjectDialog').isVisible(),true);
+ await p.locator('#newProjectCancel').click();assert.equal((await localRows(p)).length,1);
+ await p.locator('#jumpNew').click();await p.locator('#newBlank').click();
+ await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);assert.ok((await localRows(p)).some(row=>row.id===id));
  const recovery=await browser.newContext({serviceWorkers:'block'});await recovery.route('**/field-share-config.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.MB_SHARE_CONFIG={url:"",key:""};'}));const rp=await recovery.newPage();await rp.goto(base);
  await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await rp.waitForFunction(()=>document.querySelectorAll('#library .saved').length===1);
