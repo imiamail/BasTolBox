@@ -380,6 +380,22 @@ jobs:
               assert.equal(await p.locator('#redo').isEnabled(),true);
               await p.locator('#redo').click();
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
+              // Review mode cannot create marks. Notes remain attached to the same IndexedDB record.
+              const localBefore=await p.locator('#library .saved').count();
+              const currentId=await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id');
+              await p.locator('#notes').fill('Route above ceiling – room 204');
+              await p.locator('#modeReview').click();
+              assert.equal(await p.locator('#tools').isVisible(),false);
+              assert.equal(await p.locator('#notes').evaluate(n=>n.readOnly),true);
+              const viewBox=await p.locator('#canvas').boundingBox();
+              await p.mouse.move(viewBox.x+viewBox.width/2,viewBox.y+viewBox.height/2);await p.mouse.down();await p.mouse.move(viewBox.x+viewBox.width/2+30,viewBox.y+viewBox.height/2+20);await p.mouse.up();
+              assert.equal(await p.locator('#library .saved').count(),localBefore);
+              await p.reload();
+              await p.waitForFunction(()=>document.getElementById('notes').value==='Route above ceiling – room 204');
+              assert.equal(await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id'),currentId);
+              assert.equal(await p.locator('#shareProject').isDisabled(),true);
+              assert.equal(await p.locator('#sharedLibrary .sharedCard').count(),0);
+              await p.locator('#modeMarkup').click();
               const firstProject=p.locator('#library .saved').first();
               await firstProject.locator('.rename').click();
               await p.locator('#renameValue').fill('Panel A – cable routes');
@@ -518,7 +534,7 @@ jobs:
               await p.goto('http://localhost:8080/hvac-academy.html?lang=ru');
               await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});
               const cacheRevision=await p.evaluate(async()=>{const c=await caches.open('base-toolbox-20261215-markup-3');const r=await c.match(new URL('offline-ready',location.href));return r?.headers.get('X-MyBAS-Revision')});
-              assert.equal(cacheRevision,'20261215-language-6');
+              assert.equal(cacheRevision,'20261215-share-1');
               await ctx.setOffline(true);
               const illustration = await p.evaluate(async()=>{const r=await fetch('field-illustrations.js');return r.ok && (await r.text()).length>100});
               assert.ok(illustration,'Offline illustrations unavailable');
