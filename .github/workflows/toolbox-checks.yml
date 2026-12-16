@@ -48,6 +48,15 @@ jobs:
           const bank=JSON.parse(src.slice(src.indexOf('const bank=')+11,src.indexOf('const uiExtra=')).trim().replace(/;$/,''));
           const en=v=>Array.isArray(v)?v[0]:v;
           assert.equal(bank.length,100);
+          const revised=JSON.parse(src.slice(src.indexOf('const revisedQuestions=')+'const revisedQuestions='.length,src.indexOf(';\nconst allBank=')));
+          const active=bank.filter((r,i)=>r.c===2||(r.c===0&&i<12)||(r.c===1&&i>=48&&i<55)).concat(revised);
+          assert.deepEqual([0,1,2].map(c=>active.filter(r=>r.c===c).length),[48,35,17]);
+          assert.equal(new Set(active.map(r=>en(r.q))).size,100);
+          for(const r of revised){assert.equal(r.q.length,12);assert.ok(r.q.every(Boolean));assert.equal(r.o.length,4);assert.equal(new Set(r.o.map(en)).size,4);for(const v of [...r.o,r.e])if(Array.isArray(v))assert.equal(v.length,12);}
+          vm.runInContext(fs.readFileSync('learning-data.js','utf8'),context);
+          const studio=context.window.MB_LEARNING;
+          assert.equal(studio.langs.length,12);
+          for(const l of studio.lessons){assert.equal(l.rows.length,12);for(const r of l.rows){assert.equal(r.length,5);assert.ok(r.every(Boolean))}assert.equal(l.questions.length,3);for(const q of l.questions){assert.equal(q.q.length,12);assert.ok(q.q.every(Boolean))}}
           const langs=['fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW'];
           for(const lang of langs){
             const d=context.window.MB_APPRENTICE_LOCALES[lang],n=context.window.MB_ENTRANCE_NUMERIC[lang],r=context.window.MB_ENTRANCE_READING[lang];
@@ -139,6 +148,13 @@ jobs:
               await p.locator('#entrance-academy .ent-summary').waitFor();
               assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/2 \/ 100/);
               assert.equal(await p.locator('#academy-start .academy-courses a').count(),5);
+              assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas.entrance.session.v2')).session.filter(r=>r.index>=100).length),64);
+              p.once('dialog',dialog=>dialog.accept());
+              await p.getByRole('button',{name:'Submit exam',exact:true}).click();
+              await p.locator('#ent-score').waitFor();
+              assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas.entrance.history.v1')).length),1);
+              await p.getByRole('button',{name:'Practise mistakes',exact:true}).click();
+              assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/1 \/ (99|100)/);
               await p.goto('http://localhost:8080/apprenticeship.html?lang=en');
               await p.locator('#cec-academy').waitFor();
               assert.equal(await p.locator('[data-cec-period]').count(),4);
@@ -183,7 +199,6 @@ jobs:
               }
               await p.goto('http://localhost:8080/apprenticeship.html?lang=fr');
               await p.locator('#entrance-academy').waitFor();
-              p.once('dialog',dialog=>dialog.accept());
               await p.locator('#entrance-academy .ent-actions button').nth(2).click();
               assert.equal(await p.locator('#entrance-academy .ent-passage').count(),2);
               assert.match(await p.locator('#entrance-academy .ent-summary').textContent(),/Lecture/);
@@ -236,6 +251,13 @@ jobs:
                 assert.equal(await p.locator('html').getAttribute('lang'),lang);
                 assert.equal(await p.locator('.ls-block').count(),4);
               }
+              await p.locator('#language').selectOption('ru');
+              await p.locator('#ls-content .ls-primary').click();
+              await p.locator('.ls-options button').nth(1).click();
+              await p.locator('#ls-content .ls-primary').click();
+              await p.locator('.ls-options button').nth(2).click();
+              await p.locator('#ls-content .ls-primary').click();
+              assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas.learning.progress')).signals.passed),true);
               await p.locator('#ls-tabs button').nth(1).click();
               assert.equal(await p.locator('#ls-content article').count(),6);
               assert.deepEqual(await p.evaluate(()=>[MB_LEARNING_CALC.scale('ma',50),MB_LEARNING_CALC.scale('v',25,true),MB_LEARNING_CALC.linkLoss(.5,.4,.6,.1),MB_LEARNING_CALC.networkStatus(1,38400),MB_LEARNING_CALC.networkStatus(3,9600)]),[12,7.5,.9,'collision','rateMismatch']);
