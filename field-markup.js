@@ -2,6 +2,15 @@
 (()=>{
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d"),view=$("viewport"),langs=["en","ru","uk","fr","es","ar","hi","pa","ur","tl","zh-CN","zh-TW"];
 const words={
+focus:"Focus mode|Чистый холст|Чисте полотно|Mode concentration|Modo enfoque|وضع التركيز|फ़ोकस मोड|ਫੋਕਸ ਮੋਡ|فوکس موڈ|Focus mode|专注模式|專注模式",
+showTools:"Show tools|Показать инструменты|Показати інструменти|Afficher les outils|Mostrar herramientas|إظهار الأدوات|टूल दिखाएँ|ਟੂਲ ਵੇਖਾਓ|ٹول دکھائیں|Ipakita ang tools|显示工具|顯示工具",
+backup:"Back up projects|Резервная копия проектов|Резервна копія проєктів|Sauvegarder les projets|Respaldar proyectos|نسخ المشاريع احتياطياً|प्रोजेक्ट बैकअप|ਪ੍ਰੋਜੈਕਟ ਬੈਕਅੱਪ|پروجیکٹ بیک اپ|Backup ng projects|备份项目|備份專案",
+restore:"Restore backup|Восстановить копию|Відновити копію|Restaurer la sauvegarde|Restaurar copia|استعادة النسخة|बैकअप बहाल करें|ਬੈਕਅੱਪ ਬਹਾਲ ਕਰੋ|بیک اپ بحال کریں|I-restore ang backup|恢复备份|還原備份",
+backupWarning:"The backup contains private drawings and ownership keys. Keep it secure. Do not share this file.|Копия содержит личные рисунки и ключи владельца. Храни её в безопасности, не отправляй другим.|Копія містить приватні рисунки й ключі власника. Зберігай безпечно, не надсилай іншим.|La sauvegarde contient des dessins privés et des clés de propriété. Gardez-la en sécurité, ne la partagez pas.|La copia contiene dibujos privados y claves de propiedad. Guárdala de forma segura, no la compartas.|تتضمن النسخة رسومات خاصة ومفاتيح ملكية. احفظها بأمان ولا تشاركها.|बैकअप में निजी चित्र और स्वामित्व कुंजियाँ हैं। सुरक्षित रखें, साझा न करें।|ਬੈਕਅੱਪ ਵਿੱਚ ਨਿੱਜੀ ਚਿੱਤਰ ਤੇ ਮਾਲਕੀ ਕੁੰਜੀਆਂ ਹਨ। ਸੁਰੱਖਿਅਤ ਰੱਖੋ, ਸਾਂਝਾ ਨਾ ਕਰੋ।|بیک اپ میں نجی ڈرائنگ اور ملکیت کی چابیاں ہیں۔ محفوظ رکھیں، شیئر نہ کریں۔|May pribadong drawing at ownership key ang backup. Ingatan ito at huwag ibahagi.|备份包含私密图纸和所有权密钥。请妥善保管，不要分享。|備份包含私人圖面和所有權金鑰。請妥善保管，不要分享。",
+backupDone:"Backup created|Резервная копия создана|Резервну копію створено|Sauvegarde créée|Copia creada|تم إنشاء النسخة|बैकअप बना|ਬੈਕਅੱਪ ਬਣਿਆ|بیک اپ بن گیا|Nagawa ang backup|备份已创建|備份已建立",
+restored:"Restored / existing skipped|Восстановлено / существующие пропущены|Відновлено / наявні пропущено|Restaurés / existants ignorés|Restaurados / existentes omitidos|تمت الاستعادة / تم تخطي الموجود|बहाल / मौजूदा छोड़े गए|ਬਹਾਲ / ਮੌਜੂਦਾ ਛੱਡੇ|بحال / موجودہ چھوڑے گئے|Na-restore / nilaktawan ang existing|已恢复 / 跳过现有|已還原 / 略過現有",
+backupFailed:"Backup or restore failed. Existing projects were not overwritten.|Ошибка резервного копирования или восстановления. Существующие проекты не перезаписаны.|Помилка резервного копіювання або відновлення. Наявні проєкти не перезаписано.|Échec de sauvegarde ou de restauration. Les projets existants ne sont pas écrasés.|Falló la copia o restauración. No se sobrescribieron proyectos existentes.|فشل النسخ أو الاستعادة. لم يتم استبدال المشاريع الموجودة.|बैकअप या बहाली विफल। मौजूदा प्रोजेक्ट नहीं बदले।|ਬੈਕਅੱਪ ਜਾਂ ਬਹਾਲੀ ਅਸਫਲ। ਮੌਜੂਦਾ ਪ੍ਰੋਜੈਕਟ ਨਹੀਂ ਬਦਲੇ।|بیک اپ یا بحالی ناکام۔ موجودہ پروجیکٹ تبدیل نہیں ہوئے۔|Nabigo ang backup o restore. Hindi napalitan ang existing projects.|备份或恢复失败。现有项目未被覆盖。|備份或還原失敗。現有專案未被覆蓋。",
+offlineSync:"Local copy saved. Sync resumes online.|Локальная копия сохранена. Синхронизация продолжится при подключении.|Локальну копію збережено. Синхронізація продовжиться онлайн.|Copie locale enregistrée. Synchronisation au retour en ligne.|Copia local guardada. Sincronización al reconectar.|تم حفظ النسخة المحلية. تستأنف المزامنة عند الاتصال.|स्थानीय प्रति सहेजी गई। ऑनलाइन होने पर सिंक होगा।|ਲੋਕਲ ਕਾਪੀ ਸੰਭਾਲੀ। ਆਨਲਾਈਨ ਹੋਣ ’ਤੇ ਸਿੰਕ ਹੋਵੇਗਾ।|مقامی کاپی محفوظ۔ آن لائن ہونے پر سنک ہوگا۔|Naka-save ang local copy. Magsi-sync kapag online.|本地副本已保存。联网后继续同步。|本機副本已儲存。連線後繼續同步。",
 markupMode:"Markup|Разметка|Розмітка|Annotation|Anotar|رسم وتعديل|मार्कअप|ਮਾਰਕਅੱਪ|مارک اپ|Markup|标注|標註",
 reviewMode:"Review|Просмотр|Перегляд|Consultation|Ver|عرض|देखें|ਵੇਖੋ|جائزہ|Review|查看|檢視",
 reviewHint:"Drag with one finger. Pinch to zoom; double-tap to zoom in or reset.|Двигай одним пальцем. Масштабируй двумя; двойное касание — увеличить или сбросить.|Рухай одним пальцем. Масштабуй двома; подвійний дотик — збільшити або скинути.|Glissez avec un doigt. Pincez pour zoomer ; double-tap pour agrandir ou réinitialiser.|Arrastra con un dedo. Pellizca para ampliar; doble toque para ampliar o restablecer.|اسحب بإصبع واحد. كبّر بإصبعين؛ انقر مرتين للتكبير أو إعادة الضبط.|एक उंगली से खिसकाएँ। दो से ज़ूम करें; डबल टैप से बढ़ाएँ या रीसेट करें।|ਇੱਕ ਉਂਗਲ ਨਾਲ ਖਿੱਚੋ। ਦੋ ਨਾਲ ਜ਼ੂਮ ਕਰੋ; ਡਬਲ ਟੈਪ ਨਾਲ ਵਧਾਓ ਜਾਂ ਰੀਸੈੱਟ ਕਰੋ।|ایک انگلی سے کھینچیں۔ دو سے زوم کریں؛ ڈبل ٹیپ سے بڑا یا ری سیٹ کریں۔|I-drag gamit ang isang daliri. Pinch para mag-zoom; double-tap para palakihin o i-reset.|单指平移，双指缩放；双击放大或复位。|單指平移，雙指縮放；雙擊放大或重設。",
@@ -74,24 +83,32 @@ limit:"Project limit reached. Export or start a new project.|Достигнут 
 };
 let lang="en";try{lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("bas.language")||"en"}catch{}if(!langs.includes(lang))lang="en";
 const T=k=>(words[k]||k).split("|")[langs.indexOf(lang)]||(words[k]||k).split("|")[0];
-let statusKey="empty",statusError=false,extra="",project=null,bg=null,tool="pen",color="#e23d3d",width=5,scale=1,fitMode=true,draft=null,pointers=new Map(),gesture=null,busy=false,dirty=false,revision=0,saveTimer=0,saveDeadline=0,queue=Promise.resolve(),mode='markup',remote=false;
+let statusKey="empty",statusError=false,extra="",project=null,bg=null,tool="pen",color="#e23d3d",width=5,scale=1,fitMode=true,draft=null,pointers=new Map(),gesture=null,busy=false,dirty=false,revision=0,saveTimer=0,saveDeadline=0,queue=Promise.resolve(),mode='markup',remote=false,focusMode=false,dbHandle=null,writingRevision=-1,shareFlushTimer=0;
 function status(k,error=false,x=""){statusKey=k;statusError=error;extra=x;$("status").textContent=T(k)+(x?" · "+x:"");$("status").classList.toggle("error",error)}
 function localize(){document.documentElement.lang=lang;document.documentElement.dir=["ar","ur"].includes(lang)?"rtl":"ltr";$("language").value=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=T(n.dataset.t));$("labelText").placeholder=T("label");$("home").href="index.html?lang="+encodeURIComponent(lang);$("about").href="about-project.html?lang="+encodeURIComponent(lang);status(statusKey,statusError,extra);controls();list();renderBoard()}
 $("language").onchange=()=>{lang=$("language").value;try{localStorage.setItem("bas.language",lang);const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u)}catch{}localize()};
-const database=new Promise((resolve,reject)=>{try{const req=indexedDB.open("mybas.fieldmarkup",1);req.onupgradeneeded=()=>{req.result.createObjectStore("projects",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("blocked"))}catch(e){reject(e)}});database.catch(()=>{});
-async function db(mode,fn){const d=await database;return new Promise((resolve,reject)=>{const tx=d.transaction("projects",mode);let request;try{request=fn(tx.objectStore("projects"))}catch(e){reject(e);return}tx.oncomplete=()=>resolve(request.result);tx.onerror=()=>reject(tx.error||request.error);tx.onabort=()=>reject(tx.error||Error("aborted"))})}
+const database=new Promise((resolve,reject)=>{try{const req=indexedDB.open("mybas.fieldmarkup",1);req.onupgradeneeded=()=>{req.result.createObjectStore("projects",{keyPath:"id"})};req.onsuccess=()=>{dbHandle=req.result;dbHandle.onversionchange=()=>{dbHandle.close();dbHandle=null};resolve(req.result)};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("blocked"))}catch(e){reject(e)}});database.catch(()=>{});
+async function db(mode,fn){const d=dbHandle||await database;return new Promise((resolve,reject)=>{let tx;try{tx=d.transaction("projects",mode,mode==="readwrite"?{durability:"strict"}:undefined)}catch{tx=d.transaction("projects",mode)};let request;try{request=fn(tx.objectStore("projects"))}catch(e){reject(e);return}tx.oncomplete=()=>resolve(request.result);tx.onerror=()=>reject(tx.error||request.error);tx.onabort=()=>reject(tx.error||Error("aborted"))})}
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
 const clone=p=>({...p,marks:p.marks.slice(),undo:p.undo.slice(),redo:p.redo.slice()});
 function rememberActive(v){try{if(v)localStorage.setItem("mybas.markup.active",v);else localStorage.removeItem("mybas.markup.active")}catch{}}
 function cancelSave(){clearTimeout(saveTimer);clearTimeout(saveDeadline);saveTimer=saveDeadline=0}
+function markSync(p,action){p.syncIntent=action;p.syncVersion=id()}
 function saveNow(sync=true){
-  cancelSave();if(!project||remote)return Promise.resolve(true);if(!dirty)return queue;
-  const snap=clone(project),rev=revision;snap.updated=Date.now();project.updated=snap.updated;
+  cancelSave();if(!project||remote)return Promise.resolve(true);if(!dirty||writingRevision===revision)return queue;
+  const rev=revision;
+  if(sync&&project.shared&&project.syncIntent!=="unpublish")markSync(project,project.syncIntent==="publish"?"publish":"update");
+  const snap=clone(project);snap.updated=Date.now();project.updated=snap.updated;writingRevision=rev;
   try{snap.thumbnail=makeThumb(snap,bg);project.thumbnail=snap.thumbnail}catch{}
   status("saving");
-  queue=queue.catch(()=>{}).then(async()=>{try{await db("readwrite",s=>s.put(snap));if(project?.id===snap.id&&!remote&&revision===rev){dirty=false;status("saved")}if(sync&&snap.shared)queueShare(snap);return true}catch{if(project?.id===snap.id&&!remote&&revision===rev){dirty=true;status("failed",true)}return false}});return queue
+  // Start the IndexedDB transaction immediately, including when a page is being hidden.
+  const write=db("readwrite",s=>s.put(snap)).then(()=>{
+    if(project?.id===snap.id&&!remote&&revision===rev){dirty=false;status("saved")}
+    if(sync&&snap.syncIntent)scheduleShareFlush();return true
+  },()=>{if(project?.id===snap.id&&!remote&&revision===rev){dirty=true;status("failed",true)}return false}).finally(()=>{if(writingRevision===rev)writingRevision=-1});
+  queue=Promise.all([queue.catch(()=>false),write]).then(x=>x[1]);return queue
 }
-function changed(immediate=false){if(remote||!project)return;dirty=true;revision++;status("saving");clearTimeout(saveTimer);if(immediate){saveNow();return}saveTimer=setTimeout(saveNow,900);if(!saveDeadline)saveDeadline=setTimeout(saveNow,3000)}
+function changed(immediate=true){if(remote||!project)return;dirty=true;revision++;status("saving");clearTimeout(saveTimer);if(immediate){saveNow();return}saveTimer=setTimeout(saveNow,180);if(!saveDeadline)saveDeadline=setTimeout(saveNow,1000)}
 async function canSwitch(){if(remote||!project||!dirty){await queue;return true}return await saveNow()||confirm(T("unsaved"))}
 function controls(){
   const on=!!project,edit=on&&!remote&&mode==="markup";
@@ -99,20 +116,21 @@ function controls(){
   for(const n of ["save","name"])$(n).disabled=!on||remote;
   $("name").readOnly=!edit;$("export").disabled=!on;
   $("undo").disabled=!edit||!project?.undo.length;$("redo").disabled=!edit||!project?.redo.length;$("clear").disabled=!edit||!project?.marks.length;
-  $("tools").hidden=!edit;document.querySelector(".settings").hidden=!edit;
+  $("tools").hidden=!edit||focusMode;document.querySelector(".settings").hidden=!edit||focusMode;$("focusToggle").hidden=!edit;$("focusToggle").setAttribute("aria-pressed",String(focusMode));$("focusLabel").textContent=T(focusMode?"showTools":"focus");$("quickHistory").hidden=!edit||!focusMode;$("quickUndo").disabled=!edit||!project?.undo.length;$("quickRedo").disabled=!edit||!project?.redo.length;document.body.classList.toggle("markup-focus",edit&&focusMode);
   $("modeMarkup").disabled=remote;$("modeMarkup").setAttribute("aria-pressed",String(edit));$("modeReview").setAttribute("aria-pressed",String(on&&!edit));
   $("editor").dataset.mode=edit?"markup":"review";$("viewOnly").hidden=!remote;$("originalHint").hidden=remote;
   $("hint").textContent=T(edit?"hint":"reviewHint");
   $("notes").readOnly=!edit;$("notes").placeholder=edit?T("notesHint"):T("noNotes");
   $("notePolicy").textContent=T(remote||project?.shared?"notesPublic":"notesPrivacy");$("noteCount").textContent=($("notes").value.length)+" / 2000";
   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));document.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
-  $("textRow").hidden=!edit||tool!=="text";canvas.dataset.pan=String(!edit||tool==="pan");$("widthVal").textContent=width;
+  $("textRow").hidden=!edit||focusMode||tool!=="text";canvas.dataset.pan=String(!edit||tool==="pan");$("widthVal").textContent=width;
   updateShareControls()
 }
-function setMode(next){if(!project||remote&&next==="markup")return;resetInteraction();mode=next;controls();if(dirty&&!remote)saveNow()}
+function setMode(next){if(!project||remote&&next==="markup")return;resetInteraction();mode=next;if(next!=="markup")focusMode=false;controls();resizeView();if(dirty&&!remote)saveNow()}
+$("focusToggle").onclick=()=>{if(!project||remote||mode!=="markup")return;resetInteraction();focusMode=!focusMode;controls();resizeView();$("viewport").scrollIntoView({block:"center",behavior:"instant"})};$("quickUndo").onclick=undo;$("quickRedo").onclick=redo;
 $("modeMarkup").onclick=()=>setMode("markup");$("modeReview").onclick=()=>setMode("review");
 // A viewport-sized raster avoids huge GPU layers when a large photo is zoomed.
-let offsetX=0,offsetY=0,viewW=0,viewH=0,dpr=1;
+let offsetX=0,offsetY=0,viewW=0,viewH=0,dpr=1,cameraFit=1;
 const MAX_ZOOM=8, MIN_PINCH=24, clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 function fitScale(){return Math.min(Math.max(1,view.clientWidth-24)/project.w,Math.max(1,view.clientHeight-24)/project.h,1)}
 function localPoint(x,y){const r=view.getBoundingClientRect();return {x:x-r.left-view.clientLeft,y:y-r.top-view.clientTop}}
@@ -132,7 +150,7 @@ function setPosition(x,y){
     const bx=Math.min(viewW/2,w/2),by=Math.min(viewH/2,h/2);
     offsetX=clamp(x,bx-w,viewW-bx);offsetY=clamp(y,by-h,viewH-by);
   }
-  const pct=Math.round(scale/fitScale()*100);
+  cameraFit=fitScale();const pct=Math.round(scale/cameraFit*100);
   $("zoomValue").textContent=pct+"%";$("minus").disabled=fitMode;$("plus").disabled=pct>=MAX_ZOOM*100;
   // Expose the logical image bounds for diagnostics and browser regression tests.
   Object.assign(view.dataset,{imageX:String(offsetX),imageY:String(offsetY),imageWidth:String(w),imageHeight:String(h),zoom:String(pct)});
@@ -145,12 +163,12 @@ function zoomAt(next,anchor,x,y){
   fitMode=scale<=min+1e-7;setPosition(x-anchor.x*scale,y-anchor.y*scale);
 }
 function zoom(next,cx=view.clientWidth/2,cy=view.clientHeight/2){if(!project)return;zoomAt(next,imagePoint(cx,cy),cx,cy)}
-function resizeView(){if(!project||pointers.size)return;if(viewW===view.clientWidth&&viewH===view.clientHeight)return;if(fitMode){fit();return}const anchor=imagePoint(viewW/2,viewH/2);zoomAt(scale,anchor,view.clientWidth/2,view.clientHeight/2)}
+function resizeView(){if(!project||pointers.size)return;if(viewW===view.clientWidth&&viewH===view.clientHeight)return;if(fitMode){fit();return}const anchor=imagePoint(viewW/2,viewH/2),relative=scale/cameraFit;zoomAt(relative*fitScale(),anchor,view.clientWidth/2,view.clientHeight/2)}
 function loadImage(blob){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("decode"))};im.src=u})}
 const blobOf=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("encode")),"image/png"));
 async function normalize(file){if(!file||file.size>30*1024*1024||!/^image\//.test(file.type)&&!/\.(png|jpe?g|webp|heic|heif|avif)$/i.test(file.name||""))throw Error("file");const im=await loadImage(file),w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw Error("size");const ratio=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return {blob:await blobOf(c),w:c.width,h:c.height,scaled:ratio<1}}
 function fresh(name,w,h,blob=null){return {id:id(),name,w,h,blob,marks:[],undo:[],redo:[],favorite:false,comment:"",shared:false,created:Date.now(),updated:Date.now()}}
-async function open(p,isNew=false,isRemote=false){const image=p.blob?await loadImage(p.blob):null;cancelSave();project=p;bg=image;remote=isRemote;mode=isRemote?"review":"markup";dirty=false;revision++;resetInteraction();$("name").value=p.name;$("notes").value=p.comment||"";if(!isRemote)rememberActive(p.id);controls();fit();render();status(isRemote?"viewOnly":isNew?"saving":"saved")}
+async function open(p,isNew=false,isRemote=false){const image=p.blob?await loadImage(p.blob):null;cancelSave();project=p;bg=image;remote=isRemote;mode=isRemote?"review":"markup";focusMode=false;dirty=false;revision++;resetInteraction();$("name").value=p.name;$("notes").value=p.comment||"";if(!isRemote)rememberActive(p.id);controls();fit();render();status(isRemote?"viewOnly":isNew?"saving":"saved")}
 async function create(file){if(busy)return;busy=true;try{if(!await canSwitch())return;let p,scaled=false;if(file){const n=await normalize(file);scaled=n.scaled;p=fresh((file.name||T("name")).replace(/\.[^.]+$/,"").slice(0,100)||T("name"),n.w,n.h,n.blob)}else p=fresh(T("blank"),1600,1000);await open(p,true);dirty=true;revision++;const ok=await saveNow();busy=false;if(ok&&scaled)status("saved",false,T("large"));await list()}catch{status("bad",true)}finally{busy=false}}
 function paintMark(m,ctx=canvas.getContext("2d")){const p=m.points,a=p[0],b=p[p.length-1];ctx.save();ctx.strokeStyle=m.color;ctx.fillStyle=m.color;ctx.lineWidth=m.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();if(m.type==="text"){ctx.font="700 "+m.font+"px system-ui, sans-serif";ctx.textBaseline="top";ctx.fillText(m.text,a.x,a.y);ctx.restore();return}if(m.type==="highlight"){ctx.globalAlpha=.30;ctx.lineWidth=m.width*3}if(m.type==="pen"||m.type==="highlight"){ctx.moveTo(a.x,a.y);if(p.length===1){ctx.lineTo(a.x+.01,a.y+.01)}else for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y)}else if(m.type==="rect"){ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y)}else if(m.type==="ellipse"){ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(.1,Math.abs(b.x-a.x)/2),Math.max(.1,Math.abs(b.y-a.y)/2),0,0,Math.PI*2)}else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);if(m.type==="arrow"){const angle=Math.atan2(b.y-a.y,b.x-a.x),len=Math.min(Math.hypot(b.x-a.x,b.y-a.y)*.6,Math.max(m.width*4,12));ctx.moveTo(b.x-len*Math.cos(angle-.48),b.y-len*Math.sin(angle-.48));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-len*Math.cos(angle+.48),b.y-len*Math.sin(angle+.48))}}ctx.stroke();ctx.restore()}
 let frame=0;
@@ -182,13 +200,14 @@ for(const type of ["gesturestart","gesturechange","gestureend","contextmenu"])vi
 function point(p){const q=imagePoint(p.x,p.y);return {x:clamp(q.x,0,project.w),y:clamp(q.y,0,project.h)}}
 let holdTimer=0,inputKind=null,mouseId=null;
 function stopHold(){clearTimeout(holdTimer);holdTimer=0}
-function moving(on){view.dataset.moving=String(on)}
-function resetInteraction(){stopHold();draft=null;pointers.clear();gesture=null;inputKind=null;mouseId=null;moving(false);scheduleRender()}
+function moving(on){view.dataset.moving=String(on);if(on)$("editor").dataset.interacting="true";else if(!pointers.size)$("editor").dataset.interacting="false"}
+function resetInteraction(){stopHold();draft=null;pointers.clear();gesture=null;inputKind=null;mouseId=null;moving(false);$("editor").dataset.interacting="false";scheduleRender()}
 function pinch(){const [a,b]=[...pointers.values()];return {distance:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 function startPan(p){stopHold();draft=null;gesture={type:"pan",x:p.x,y:p.y,left:offsetX,top:offsetY};moving(true);scheduleRender()}
 function startPinch(){stopHold();draft=null;gesture={type:"pinch",last:pinch()};moving(true);scheduleRender()}
 function tapAction(mode,p){if(mode==="erase"){eraseAt(p);return}const t=$("labelText").value.trim();if(!t){status("label");$("labelText").focus();return}addMark({type:"text",color,width:width/scale,font:Math.max(14,width*4)/scale,text:t,points:[p]})}
 function beginSingle(p,touch){
+  $("editor").dataset.interacting="true";
   if(remote||mode==="review"||tool==="pan"||!inImage(p)){startPan(p);return}
   gesture={type:tool==="erase"||tool==="text"?"tap":"draw",mode:tool,x:p.x,y:p.y,moved:false};
   if(gesture.type==="draw"){draft={type:tool,color,width:width/scale,points:[point(p)]};scheduleRender()}
@@ -264,8 +283,8 @@ for(const type of ["pointercancel","lostpointercapture"])view.addEventListener(t
 window.addEventListener("blur",resetInteraction);window.addEventListener("pagehide",resetInteraction);document.addEventListener("visibilitychange",()=>{if(document.hidden)resetInteraction()});
 view.addEventListener("dblclick",e=>{if(project&&(remote||mode==="review")){e.preventDefault();const p=localPoint(e.clientX,e.clientY);if(fitMode)zoom(scale*2.5,p.x,p.y);else fit()}});
 view.addEventListener("wheel",e=>{if(!project||pointers.size||!(e.ctrlKey||e.metaKey))return;e.preventDefault();const p=localPoint(e.clientX,e.clientY);zoom(scale*Math.exp(-clamp(e.deltaY,-100,100)*.01),p.x,p.y)},{passive:false});
-document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{resetInteraction();tool=b.dataset.tool;controls()});document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{color=b.dataset.color;controls()});$("width").oninput=()=>{width=Number($("width").value);controls()};$("undo").onclick=undo;$("redo").onclick=redo;$("clear").onclick=()=>{if(project?.marks.length&&confirm(T("clear")+"?"))commit({kind:"clear",marks:project.marks.slice()})};$("minus").onclick=()=>{resetInteraction();zoom(scale/1.3)};$("plus").onclick=()=>{resetInteraction();zoom(scale*1.3)};$("fit").onclick=()=>{resetInteraction();fit()};window.addEventListener("resize",resizeView);
-$("upload").onclick=()=>$("file").click();$("file").onchange=()=>{const file=$("file").files[0];$("file").value="";if(file)create(file)};$("blank").onclick=()=>create(null);$("name").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.name=$("name").value.slice(0,100);changed()}};$("notes").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.comment=$("notes").value.slice(0,2000);$("noteCount").textContent=project.comment.length+" / 2000";changed()}};$("notes").onblur=()=>{if(dirty&&!remote)saveNow().then(list)};$("name").onblur=()=>{if(project)(dirty?saveNow():queue).then(list)};$("save").onclick=()=>saveNow().then(list);$("refresh").onclick=()=>{list();if(project&&!remote&&project.shared)queueShare(clone(project));};$("boardRefresh").onclick=()=>refreshBoard();$("boardMore").onclick=()=>refreshBoard(true);$("jumpMine").onclick=()=>$("my-board").scrollIntoView({block:"start",behavior:"smooth"});$("jumpShared").onclick=()=>{$("shared-board").scrollIntoView({block:"start",behavior:"smooth"});refreshBoard()};
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{resetInteraction();tool=b.dataset.tool;controls()});document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{color=b.dataset.color;controls()});$("width").oninput=()=>{width=Number($("width").value);controls()};$("undo").onclick=undo;$("redo").onclick=redo;for(const n of ["undo","redo","quickUndo","quickRedo","clear","plus","minus","fit"]){$(n).addEventListener("dblclick",e=>e.preventDefault());$(n).addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault()})}$("clear").onclick=()=>{if(project?.marks.length&&confirm(T("clear")+"?"))commit({kind:"clear",marks:project.marks.slice()})};$("minus").onclick=()=>{resetInteraction();zoom(scale/1.3)};$("plus").onclick=()=>{resetInteraction();zoom(scale*1.3)};$("fit").onclick=()=>{resetInteraction();fit()};window.addEventListener("resize",resizeView);
+$("upload").onclick=()=>{requestPersistence();$("file").click()};$("file").onchange=()=>{const file=$("file").files[0];$("file").value="";if(file)create(file)};$("blank").onclick=()=>{requestPersistence();create(null)};$("name").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.name=$("name").value.slice(0,100);changed(false)}};$("notes").oninput=()=>{if(project&&!remote&&!busy&&mode==="markup"){project.comment=$("notes").value.slice(0,2000);$("noteCount").textContent=project.comment.length+" / 2000";changed(false)}};$("notes").onblur=()=>{if(dirty&&!remote)saveNow().then(list)};$("name").onblur=()=>{if(project)(dirty?saveNow():queue).then(list)};$("save").onclick=()=>saveNow().then(list);$("refresh").onclick=()=>{list();flushShares()};$("boardRefresh").onclick=()=>refreshBoard();$("boardMore").onclick=()=>refreshBoard(true);$("jumpMine").onclick=()=>$("my-board").scrollIntoView({block:"start",behavior:"smooth"});$("jumpShared").onclick=()=>{$("shared-board").scrollIntoView({block:"start",behavior:"smooth"});refreshBoard()};
 document.addEventListener("paste",e=>{if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;const f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"))?.getAsFile();if(f){e.preventDefault();create(f)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)saveNow()});window.addEventListener("pagehide",()=>{if(dirty)saveNow()});
 $("export").onclick=async()=>{if(!project)return;try{const out=document.createElement("canvas");out.width=project.w;out.height=project.h;paintProject(out.getContext("2d"));const name=(project.name||"markup").replace(/[\\/:*?"<>|]/g,"_");const png=await blobOf(out);out.width=out.height=1;const u=URL.createObjectURL(png),a=document.createElement("a");a.href=u;a.download=name+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch{status("failed",true)}};
@@ -292,10 +311,10 @@ async function updateProjectMeta(pid,patch){
       const d=await database;
       await new Promise((resolve,reject)=>{
         const tx=d.transaction("projects","readwrite"),store=tx.objectStore("projects"),req=store.get(pid);
-        req.onsuccess=()=>{const p=req.result;if(!p){tx.abort();return}store.put({...p,...patch})};
+        req.onsuccess=()=>{const p=req.result;if(!p){tx.abort();return}Object.assign(p,patch);p.updated=Date.now();store.put(p)};
         tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Missing project"));
       });
-      const updated=await db("readonly",s=>s.get(pid));if(updated?.shared)queueShare(updated);if(!dirty&&!remote)status("saved");
+      const updated=await db("readonly",s=>s.get(pid));if(updated?.shared&&"name" in patch){await stageShare(updated,updated.syncIntent==="publish"?"publish":"update");scheduleShareFlush()}if(!dirty&&!remote)status("saved");
     }
     await list();return true;
   }catch{status("failed",true);return false}finally{busy=false}
@@ -312,12 +331,12 @@ async function list(){
       row.dataset.projectId=p.id;row.dataset.favorite=String(!!p.favorite);row.dataset.active=String(active);
       b.type="button";if(p.thumbnail){const img=make("img","localThumb");img.src=p.thumbnail;img.alt="";b.append(img)}b.append(make("span","projectTitle",p.name||T("name")));
       if(active)b.append(make("span","activeProject",T("activeProject")));
-      small.textContent=new Date(p.updated).toLocaleString(lang)+" · "+p.w+" × "+p.h+" · "+p.marks.length;b.append(small);if(p.comment)b.append(make("small","noteExcerpt",p.comment));if(p.shared)b.append(make("small","shareState",T(shareStates.get(p.id)||"sharePending")));
+      small.textContent=new Date(p.updated).toLocaleString(lang)+" · "+p.w+" × "+p.h+" · "+p.marks.length;b.append(small);if(p.comment)b.append(make("small","noteExcerpt",p.comment));if(p.shared||p.syncIntent)b.append(make("small","shareState",T(shareStates.get(p.id)|| (p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed"))));
       b.onclick=async()=>{if(busy||!remote&&p.id===project?.id)return;busy=true;try{if(await canSwitch()){const latest=await db("readonly",s=>s.get(p.id));if(latest)await open(latest);await list()}}catch{status("failed",true)}finally{busy=false}};
       const star=action("favorite",p.favorite?"★":"☆",T(p.favorite?"unfavorite":"favorite"));
       star.setAttribute("aria-pressed",String(!!p.favorite));star.onclick=()=>updateProjectMeta(p.id,{favorite:!p.favorite});
       const rename=action("rename","✎",T("rename"));rename.onclick=()=>openRename(p);
-      const share=action("shareToggle",p.shared?"●":"○",T("share"));share.setAttribute("role","switch");share.dataset.state=p.shared?(shareStates.get(p.id)||"sharePending"):"privateOnly";share.setAttribute("aria-checked",String(!!p.shared));share.disabled=!shareReady;share.onclick=()=>toggleShare(p.id);const del=action("delete","×",T("del"));del.onclick=async()=>{if(busy||!confirm(T("confirmDel")))return;busy=true;try{if(!remote&&project?.id===p.id&&dirty&&!await saveNow())return;await queue;const latest=await db("readonly",s=>s.get(p.id));if(latest?.shared){if(!shareReady||!await queueShare(latest,false))return}if(!remote&&project?.id===p.id){cancelSave();project=null;bg=null;resetInteraction();dirty=false;rememberActive(null);$("name").value="";$("notes").value="";controls();status("empty")}await db("readwrite",s=>s.delete(p.id));await list();refreshBoard()}catch{status("failed",true)}finally{busy=false}};
+      const share=action("shareToggle",p.shared?"●":"○",T("share"));share.setAttribute("role","switch");share.dataset.state=p.shared?(shareStates.get(p.id)||(p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed")):"privateOnly";share.setAttribute("aria-checked",String(!!p.shared));share.disabled=!shareReady;share.onclick=()=>toggleShare(p.id);const del=action("delete","×",T("del"));del.onclick=async()=>{if(busy||!confirm(T("confirmDel")))return;busy=true;try{if(!remote&&project?.id===p.id&&dirty&&!await saveNow())return;await queue;const latest=await db("readonly",s=>s.get(p.id));if(latest?.shared||latest?.syncIntent){if(!shareReady||!await requestUnpublish(latest))return}if(!remote&&project?.id===p.id){cancelSave();project=null;bg=null;resetInteraction();dirty=false;rememberActive(null);$("name").value="";$("notes").value="";controls();status("empty")}await db("readwrite",s=>s.delete(p.id));await list();refreshBoard()}catch{status("failed",true)}finally{busy=false}};
       tools.append(share,star,rename,del);row.append(b,tools);root.append(row)
     }
     if(!projects.length)root.textContent=T("none");
@@ -347,40 +366,77 @@ async function rpc(name,args={}){
  if(!res.ok)throw Error("share "+res.status);return await res.json()
 }
 function updateShareControls(){
- const p=project,on=!!p&&!remote,wanted=on&&!!p.shared,state=wanted?(shareStates.get(p.id)||"sharePending"):"privateOnly";
+ const p=project,on=!!p&&!remote,wanted=on&&!!p.shared,state=wanted?(shareStates.get(p.id)||(p.syncIntent?"sharePending":p.shareConfirmed?"published":"shareFailed")):"privateOnly";
  $("shareProject").hidden=!on;$("shareProject").disabled=!on||!shareReady;$("shareProject").setAttribute("aria-checked",String(wanted));
  $("shareLabel").textContent=T("share");$("shareInfo").textContent=T(!shareReady?"shareUnavailable":state);$("shareInfo").hidden=!on;
- $("shareRetry").hidden=!wanted||state!=="shareFailed";$("shareRetry").disabled=!shareReady;
+ $("shareRetry").hidden=!wanted||!["shareFailed","offlineSync","sharePending"].includes(state);$("shareRetry").disabled=!shareReady;
 }
 function setShareState(pid,state){shareStates.set(pid,state);updateShareControls();for(const row of document.querySelectorAll(".saved[data-project-id]"))if(row.dataset.projectId===pid){const node=row.querySelector(".shareState");if(node)node.textContent=T(state);const toggle=row.querySelector(".shareToggle");if(toggle)toggle.dataset.state=state}}
-function queueShare(p,enable=true,activate=false){
- if(!shareReady){setShareState(p.id,"shareFailed");return Promise.resolve(false)}
- setShareState(p.id,"sharePending");
- shareQueue=shareQueue.catch(()=>{}).then(async()=>{try{
-   if(enable){if(!p.shareToken)throw Error("missing capability");if(await rpc("markup_publish",{...await shareSnapshot(p),p_activate:activate})!==true)throw Error("not confirmed")}
-   else{if(await rpc("markup_unpublish",{p_id:p.id,p_token:p.shareToken})!==true)throw Error("not confirmed")}
-   setShareState(p.id,enable?"published":"privateOnly");refreshBoard();return true
- }catch{setShareState(p.id,"shareFailed");return false}});
- return shareQueue
+// Persistent per-project outbox. Network completion never replaces local drawing data.
+async function patchStored(pid,fn){
+ const d=dbHandle||await database;return new Promise((resolve,reject)=>{
+  const tx=d.transaction("projects","readwrite"),store=tx.objectStore("projects"),r=store.get(pid);let result=null;
+  r.onsuccess=()=>{if(r.result){const p=r.result;if(fn(p)!==false){store.put(p);result=p}}};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("aborted"))
+ })
+}
+function mirrorSync(p){
+ if(!remote&&project?.id===p.id){for(const k of ["shared","shareToken","shareConfirmed","syncIntent","syncVersion"])project[k]=p[k]}
+}
+async function stageShare(p,action){
+ const version=id(),token=p.shareToken||ownerToken();
+ const result=await patchStored(p.id,latest=>{latest.shareToken=token;latest.shared=action!=="unpublish"||latest.shared;latest.syncIntent=action;latest.syncVersion=version});
+ if(result){mirrorSync(result);setShareState(p.id,"sharePending")}return result
+}
+function scheduleShareFlush(){if(!shareReady)return;clearTimeout(shareFlushTimer);shareFlushTimer=setTimeout(()=>flushShares(),850)}
+let flushing=false,flushAgain=false,flushPromise=Promise.resolve(false);
+function flushShares(){
+ if(!shareReady)return Promise.resolve(false);
+ if(flushing){flushAgain=true;return flushPromise}
+ flushing=true;flushPromise=(async()=>{
+  let all=true;
+  try{
+   const rows=await db("readonly",s=>s.getAll());
+   for(const row of rows){
+    if(!row.syncIntent)continue;
+    if(!navigator.onLine){setShareState(row.id,"offlineSync");all=false;continue}
+    const p=await db("readonly",s=>s.get(row.id));if(!p?.syncIntent)continue;
+    const action=p.syncIntent,version=p.syncVersion;
+    setShareState(p.id,"sharePending");
+    try{
+     if(action==="unpublish"){if(await rpc("markup_unpublish",{p_id:p.id,p_token:p.shareToken})!==true)throw Error("unpublish")}
+     else{if(await rpc("markup_publish",{...await shareSnapshot(p),p_activate:action==="publish"})!==true)throw Error("publish")}
+     const done=await patchStored(p.id,latest=>{if(latest.syncVersion!==version)return false;latest.syncIntent=null;latest.shareConfirmed=action!=="unpublish";latest.shared=action!=="unpublish"});
+     if(done){
+      // A newer in-memory edit can be waiting for its IndexedDB commit.
+      if(remote||project?.id!==done.id||project.syncVersion===version)mirrorSync(done);
+      setShareState(p.id,action==="unpublish"?"privateOnly":"published")
+     }else flushAgain=true;
+    }catch{setShareState(p.id,navigator.onLine?"shareFailed":"offlineSync");all=false}
+   }
+   refreshBoard();await list();return all
+  }catch{return false}
+  finally{flushing=false;if(flushAgain){flushAgain=false;scheduleShareFlush()}}
+ })();return flushPromise
+}
+async function requestUnpublish(p){
+ await stageShare(p,"unpublish");await flushShares();const latest=await db("readonly",s=>s.get(p.id));
+ return !!latest&&!latest.shared&&!latest.syncIntent
 }
 async function toggleShare(pid){
- if(!shareReady||busy)return;
- let p=!remote&&project?.id===pid?project:await db("readonly",s=>s.get(pid));if(!p)return;
- if(!p.shared&&!confirm(T("publicConfirm")))return;
- busy=true;$("name").readOnly=true;$("notes").readOnly=true;resetInteraction();
+ if(!shareReady||busy)return;busy=true;$("name").readOnly=true;$("notes").readOnly=true;resetInteraction();
  try{
-   if(!remote&&project?.id===pid){if(dirty&&!await saveNow(false))return;await queue;p=project}
-   else{await queue;p=await db("readonly",s=>s.get(pid))}
-   if(!p)return;
-   if(p.shared){if(!await queueShare(clone(p),false))return;p.shared=false}
-   else{p.shareToken=p.shareToken||ownerToken();p.shared=true;setShareState(pid,"sharePending")}
-   await db("readwrite",store=>store.put(clone(p)));
-   if(p.shared)await queueShare(clone(p),true,true);
-   controls();await list()
+  if(!remote&&project?.id===pid&&dirty&&!await saveNow(false))return;
+  await queue;
+  const p=await db("readonly",s=>s.get(pid));if(!p)return;
+  if(!p.shared&&!confirm(T("publicConfirm")))return;
+  if(p.shared){await requestUnpublish(p)}else{await stageShare(p,"publish");await flushShares()}
+  controls();await list()
  }catch{setShareState(pid,"shareFailed")}finally{busy=false;controls()}
 }
 $("shareProject").onclick=()=>{if(project&&!remote)toggleShare(project.id)};
-$("shareRetry").onclick=async()=>{if(!project||remote||!project.shared||busy)return;const pid=project.id;if(dirty&&!await saveNow(false))return;if(project?.id===pid&&!remote){await queueShare(clone(project),true,true);await list()}};
+$("shareRetry").onclick=async()=>{if(!project||remote||!project.shared||busy)return;const pid=project.id;if(dirty&&!await saveNow(false))return;const p=await db("readonly",s=>s.get(pid));if(!p)return;if(!p.syncIntent){if(!confirm(T("publicConfirm")))return;await stageShare(p,"publish")}await flushShares()};
+window.addEventListener("online",()=>{flushShares();refreshBoard()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shareReady){flushShares();refreshBoard()}});
 function renderBoard(){
  const root=$("sharedLibrary");root.replaceChildren();$("boardRefresh").disabled=!shareReady;$("boardMore").hidden=!boardMore;
  $("boardStatus").textContent=T(boardState||"");$("boardStatus").hidden=!boardState;
@@ -392,7 +448,7 @@ async function refreshBoard(append=false){
  if(!shareReady){renderBoard();return}
  const req=++boardRequest,offset=append?boardOffset:0;boardState="boardLoading";renderBoard();
  try{const rows=await rpc("markup_list",{p_offset:offset});if(req!==boardRequest)return;if(!Array.isArray(rows))throw Error("list");
-   board=append?[...board,...rows]:rows;boardOffset=offset+rows.length;boardMore=rows.length===30;boardState=board.length?"":"boardEmpty";renderBoard()
+   board=append?[...new Map([...board,...rows].map(p=>[p.id,p])).values()]:rows;boardOffset=offset+rows.length;boardMore=rows.length===30;boardState=board.length?"":"boardEmpty";renderBoard()
  }catch{if(req!==boardRequest)return;boardState="shareFailed";renderBoard()}
 }
 async function openShared(pid){
@@ -401,6 +457,39 @@ async function openShared(pid){
  const res=await fetch(p.image),blob=await res.blob();await open({id:p.id,name:p.title,comment:p.comment||"",w:p.width,h:p.height,blob,marks:[],undo:[],redo:[],updated:Date.parse(p.updated_at)},false,true);await list();$("editor").scrollIntoView({block:"start",behavior:"smooth"})
  }catch{boardState="shareFailed";renderBoard()}finally{busy=false}
 }
-async function init(){localize();controls();try{const key=localStorage.getItem("mybas.markup.active");if(key){const p=await db("readonly",s=>s.get(key));if(p){await open(p);if(p.shared&&shareReady)queueShare(clone(p))}}}catch{}await list();refreshBoard()}
+// Portable local backup (including the owner's private capability). Never upload this file.
+function downloadFile(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
+function backupStatus(key,details=""){$("backupStatus").textContent=T(key)+(details?" · "+details:"")}
+$("backup").onclick=async()=>{
+ if(busy)return;busy=true;
+ try{if(dirty&&!await saveNow())return;await queue;const rows=await db("readonly",s=>s.getAll()),out=[];
+ for(const p of rows){const {blob,...meta}=p;out.push({...meta,background:blob?await blobData(blob):null})}
+ downloadFile(new Blob([JSON.stringify({format:"mybas-markups",version:1,projects:out})],{type:"application/json"}),"MyBAS-Markups-"+new Date().toISOString().slice(0,10)+".json");backupStatus("backupDone",String(rows.length))
+ }catch{backupStatus("backupFailed")}finally{busy=false}
+};
+const allowedMark=new Set(["pen","line","arrow","rect","ellipse","text","highlight"]);
+function validMark(m){return !!m&&allowedMark.has(m.type)&&/^#[0-9a-f]{6}$/i.test(m.color)&&Number.isFinite(m.width)&&m.width>0&&m.width<100000&&Array.isArray(m.points)&&m.points.length>0&&m.points.length<=2500&&m.points.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=10000&&Math.abs(p.y)<=10000)&&(m.type!=="text"||typeof m.text==="string"&&m.text.length<=160&&Number.isFinite(m.font)&&m.font>0&&m.font<100000)}
+function validOp(o){return !!o&&(o.kind==="clear"?Array.isArray(o.marks)&&o.marks.length<=500&&o.marks.every(validMark):["add","remove"].includes(o.kind)&&Number.isInteger(o.index)&&o.index>=0&&o.index<=500&&validMark(o.mark))}
+async function restoreRecord(p){
+ if(!p||typeof p.id!=="string"||!(/^[A-Za-z0-9-]{10,80}$/).test(p.id)||!Number.isInteger(p.w)||!Number.isInteger(p.h)||p.w<1||p.h<1||p.w>4096||p.h>4096||p.w*p.h>12000000||!Array.isArray(p.marks)||p.marks.length>500||!p.marks.every(validMark))throw Error("record");
+ let blob=null,image=null;
+ if(p.background){if(typeof p.background!=="string"||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.background))throw Error("image");blob=await (await fetch(p.background)).blob();image=await loadImage(blob);if(image.naturalWidth!==p.w||image.naturalHeight!==p.h)throw Error("size")}
+ const token=typeof p.shareToken==="string"&&/^[a-f0-9]{64}$/.test(p.shareToken)?p.shareToken:null;
+ const restored={id:p.id,name:String(p.name||"Markup").slice(0,100),comment:String(p.comment||"").slice(0,2000),w:p.w,h:p.h,blob,marks:p.marks,undo:Array.isArray(p.undo)&&p.undo.length<=40&&p.undo.every(validOp)?p.undo:[],redo:Array.isArray(p.redo)&&p.redo.length<=40&&p.redo.every(validOp)?p.redo:[],favorite:!!p.favorite,created:Number.isFinite(p.created)?p.created:Date.now(),updated:Number.isFinite(p.updated)?p.updated:Date.now(),shared:!!p.shared&&!!token,shareToken:token,shareConfirmed:false,syncIntent:null,syncVersion:null};
+ restored.thumbnail=makeThumb(restored,image);return restored
+}
+$("restore").onclick=()=>$("backupFile").click();
+$("backupFile").onchange=async()=>{const file=$("backupFile").files[0];$("backupFile").value="";if(!file||busy)return;busy=true;
+ try{if(file.size>150*1024*1024)throw Error("size");if(dirty&&!await saveNow())return;await queue;const data=JSON.parse(await file.text());if(data.format!=="mybas-markups"||data.version!==1||!Array.isArray(data.projects)||data.projects.length>1000)throw Error("format");
+ const current=await db("readonly",s=>s.getAll()),ids=new Set(current.map(p=>p.id)),records=[];let skipped=0;
+ for(const p of data.projects){if(ids.has(p?.id)){skipped++;continue}const r=await restoreRecord(p);ids.add(r.id);records.push(r)}
+ // All-or-nothing import; add() never overwrites an existing ID.
+ const d=dbHandle||await database;await new Promise((resolve,reject)=>{const tx=d.transaction("projects","readwrite"),store=tx.objectStore("projects");for(const r of records)store.add(r);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("aborted"))});
+ await list();backupStatus("restored",records.length+" / "+skipped)
+ }catch{backupStatus("backupFailed")}finally{busy=false}
+};
+function requestPersistence(){try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})}catch{}}
+async function init(){localize();controls();try{const key=localStorage.getItem("mybas.markup.active");if(key){const p=await db("readonly",s=>s.get(key));if(p)await open(p)}}catch{}await list();refreshBoard();flushShares()}
 init();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();

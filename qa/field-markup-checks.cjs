@@ -33,11 +33,24 @@ async function stroke(p,dy=0){
  await p.locator('#name').fill('BAS route 204');await p.locator('#notes').fill('Use the red route above the ceiling.');
  await stroke(p);await stroke(p,10);await stroke(p,20);await waitSaved(p);
  let local=await localRows(p);assert.equal(local.length,1);assert.equal(local[0].marks,3);assert.equal(local[0].comment,'Use the red route above the ceiling.');const id=local[0].id;
+ await p.locator('#plus').click();await p.locator('#plus').click();
+ const camera=()=>p.locator('#viewport').evaluate(v=>[v.dataset.zoom,v.dataset.imageX,v.dataset.imageY,v.dataset.imageWidth,v.dataset.imageHeight]);
+ const stable=await camera();
+ for(let i=0;i<3;i++)await p.locator('#undo').click();
+ for(let i=0;i<3;i++)await p.locator('#redo').click();
+ assert.deepEqual(await camera(),stable,'Undo/redo must not alter image camera');
+ await p.locator('#focusToggle').click();assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#quickHistory').isVisible(),true);
+ await p.locator('#quickUndo').click();await p.locator('#quickRedo').click();
+ await p.locator('#focusToggle').click();assert.equal(await p.locator('#tools').isVisible(),true);
+ await waitSaved(p);
  await p.locator('#modeReview').click();await stroke(p);await p.locator('#fit').click();
  assert.equal((await localRows(p))[0].marks,3);assert.equal(await p.locator('#tools').isVisible(),false);assert.equal(await p.locator('#notes').evaluate(n=>n.readOnly),true);
  await p.reload();await p.waitForFunction(()=>document.getElementById('notes').value==='Use the red route above the ceiling.');assert.equal((await localRows(p))[0].id,id);
  await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent==='Published');
  assert.equal(records.size,1);assert.equal(records.get(id).p_comment,'Use the red route above the ceiling.');assert.match(records.get(id).p_token,/^[a-f0-9]{64}$/);
+ const dl=p.waitForEvent('download');await p.locator('#backup').click();const backup=await dl;
+ const raw=require('node:fs').readFileSync(await backup.path(),'utf8');const data=JSON.parse(raw);
+ assert.equal(data.projects.length,1);assert.equal(data.projects[0].id,id);assert.equal(data.projects[0].marks.length,3);assert.equal(data.projects[0].comment,'Use the red route above the ceiling.');
  await q.goto(base);await q.locator('#sharedLibrary .sharedCard').waitFor();assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Use the red route/);
  await q.locator('#sharedLibrary .sharedOpen').click();await q.waitForFunction(()=>document.getElementById('viewOnly').hidden===false);
  assert.equal(await q.locator('#modeMarkup').isDisabled(),true);assert.equal(await q.locator('#name').isDisabled(),true);assert.equal(await q.locator('#notes').evaluate(n=>n.readOnly),true);
@@ -51,6 +64,12 @@ async function stroke(p,dy=0){
  await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('boardStatus').textContent==='No shared drawings yet.');
  assert.equal(records.get(id).active,false);assert.equal((await localRows(p)).length,1);
  await p.locator('#blank').click();await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);assert.equal((await localRows(p)).length,2);
+ const recovery=await browser.newContext({serviceWorkers:'block'});const rp=await recovery.newPage();await rp.goto(base);
+ await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ await rp.waitForFunction(()=>document.querySelectorAll('#library .saved').length===1);
+ const restored=await localRows(rp);assert.equal(restored[0].id,id);assert.equal(restored[0].marks,3);assert.equal(restored[0].comment,'Use the red route above the ceiling.');
+ await rp.locator('#backupFile').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ await rp.waitForFunction(()=>document.getElementById('backupStatus').textContent.includes('0 / 1'));assert.equal((await localRows(rp)).length,1);await recovery.close();
  assert.deepEqual(errors,[]);console.log('Markup persistence, review-only interaction, public notes, two-session share and revoke: passed with simulated API. SQL ownership tested separately.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

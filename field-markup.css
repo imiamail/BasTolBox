@@ -29,3 +29,22 @@
 .savedActions .shareToggle{position:relative}.savedActions .shareToggle .projectIcon{font-size:0;width:31px;height:19px;border-radius:12px;background:#afc4c0;position:relative}.savedActions .shareToggle .projectIcon:after{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #123d4340;transition:transform .18s}.savedActions .shareToggle[aria-checked=true] .projectIcon{background:#168a7c}.savedActions .shareToggle[aria-checked=true] .projectIcon:after{transform:translateX(12px)}.savedActions .shareToggle[data-state=sharePending] .projectIcon,.savedActions .shareToggle[data-state=shareFailed] .projectIcon{background:#b58232}
 
 .markupJump{display:flex;gap:8px;margin-bottom:12px}.markupJump button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#fff,#eff7f4);border-color:#d2e3dd}.markupJump button span:first-child{font-size:21px;color:#137367}#my-board,#shared-board{scroll-margin-top:16px}.shareSwitch[aria-checked=true]{border-color:#9ac9bb}.shareStrip:has(#shareRetry:not([hidden])) .shareSwitch i{background:#b58232}
+
+/* Stable canvas and rapid history actions: browser double-tap must not zoom the page. */
+html{scrollbar-gutter:stable}
+#editor,#editor *{overflow-anchor:none}
+#editor button,.project button,.savedActions button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#editor button{flex-shrink:0}
+#editor .history{min-height:44px}
+#editor[data-interacting=true] .toolbar,#editor[data-interacting=true] .settings,#editor[data-interacting=true] .modeBar,#editor[data-interacting=true] .zoom{opacity:0;pointer-events:none}
+#editor .toolbar,#editor .settings,#editor .modeBar,#editor .zoom{transition:opacity .12s}
+#quickHistory{display:inline-flex;gap:6px;flex:0 0 auto;min-width:0}
+#quickHistory button{padding-inline:9px;font-size:12px}
+#focusToggle{font-size:12px;white-space:normal}
+.markup-focus .hero,.markup-focus .project,.markup-focus #my-board,.markup-focus #shared-board,.markup-focus footer,.markup-focus .notesCard,.markup-focus #originalHint{display:none!important}
+.markup-focus #editor{margin-top:8px}
+.markup-focus #viewport{height:clamp(300px,69svh,740px)}
+.markup-focus .shareStrip{display:none}
+.markup-focus #editor .modeBar{gap:6px}
+.markup-focus .mb-bottom-dock{display:none!important}
+.backupBox{margin-top:16px;border-top:1px solid #dce8e4;padding-top:12px}.backupBox .actions button{flex:1;font-size:13px}.backupBox #backupStatus{font-size:12px;color:#35645c}
