@@ -30,7 +30,7 @@ async function stroke(p,dy=0){
 }
 (async()=>{
  const browser=await engine.launch();try{
- const owner=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),reader=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+ const owner=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),reader=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});
  await install(owner);await install(reader);
  const p=await owner.newPage(),q=await reader.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.text().startsWith('Markup import failed:'))console.log(m.text())});q.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  await p.goto(base);await p.locator('#displayName').fill('Journeyman');await p.locator('#blank').click();await waitSaved(p);
@@ -64,13 +64,27 @@ async function stroke(p,dy=0){
  const dl=p.waitForEvent('download');await p.locator('#backup').click();const backup=await dl;
  const raw=require('node:fs').readFileSync(await backup.path(),'utf8');const data=JSON.parse(raw);
  assert.equal(data.projects.length,1);assert.equal(data.projects[0].id,id);assert.equal(data.projects[0].marks.length,3);assert.equal(data.projects[0].comment,'Use the red route above the ceiling.');
- await q.goto(base);await q.locator('#displayName').fill('Apprentice');await q.locator('#sharedLibrary .sharedCard').waitFor();assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Journeyman/);assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Use the red route/);
+ await q.goto(base);await q.locator('#sharedLibrary .sharedCard').waitFor();assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Journeyman/);assert.match(await q.locator('#sharedLibrary .sharedCard').textContent(),/Use the red route/);
  await q.locator('#sharedLibrary .sharedOpen').click();await q.waitForFunction(()=>document.getElementById('viewOnly').hidden===false);
  assert.equal(await q.locator('#modeMarkup').isDisabled(),true);assert.equal(await q.locator('#name').isDisabled(),true);assert.equal(await q.locator('#notes').evaluate(n=>n.readOnly),true);
  assert.equal(await q.locator('#notes').inputValue(),'Use the red route above the ceiling.');
  await stroke(q);assert.equal((await localRows(q)).length,0);await q.locator('#focusToggle').click();
  assert.equal(await q.locator('#modeMarkup').isDisabled(),true);
- await q.locator('#commentInput').fill('Which ceiling route?');await q.locator('#sendComment').click();await q.locator('#discussionList').getByText('Which ceiling route?').waitFor();
+ assert.equal(await q.locator('#notes').isVisible(),false,'Read-only author notes must not resemble a text input');
+ assert.match(await q.locator('#notesPreview').textContent(),/Use the red route/);
+ await q.locator('#writeComment').tap();
+ assert.equal(await q.locator('#commentName').evaluate(n=>document.activeElement===n),true,'Tap must focus name synchronously on mobile');
+ await q.locator('#commentName').pressSequentially('Apprentice');
+ assert.equal(await q.locator('#displayName').inputValue(),'Apprentice');
+ await q.locator('#commentInput').tap();
+ assert.equal(await q.locator('#commentInput').evaluate(n=>document.activeElement===n&&!n.readOnly),true,'Discussion must allow native text focus');
+ assert.equal(await q.locator('#mb-bottom-dock').isVisible(),false,'Navigation must not cover active text input');
+ await q.locator('#commentInput').pressSequentially('Which ceiling route?');
+ await q.locator('#discussionRefresh').click();
+ assert.equal(await q.locator('#commentInput').inputValue(),'Which ceiling route?','Refreshing discussion must keep draft');
+ await q.locator('#sendComment').click();await q.locator('#discussionList').getByText('Which ceiling route?').waitFor();
+ assert.equal(comments.find(c=>c.body==='Which ceiling route?')?.author,'Apprentice');
+ assert.equal(await q.locator('#commentInput').inputValue(),'');
  await p.locator('#refresh').click();await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
  await p.locator('#discussionRefresh').click();await p.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  await q.locator('#plus').click();await stroke(q);assert.equal(await q.locator('#undo').isDisabled(),true);assert.equal((await localRows(q)).length,0);
