@@ -1,0 +1,2 @@
+# HVAC/BAS expansion
+Independent course content. References: https://www.belimo.com/us/en_US/blog/Understand-Control-Signal-Jargon ; https://bacnet.org/faq/ ; https://bsesc.energy.gov/energy-basics/hvac-energy-recovery-ventilation . Concept diagrams are not installation drawings. Data validation: 12 titles per topic, two four-part lesson translations, four choices per question, valid answer index and photo reference. Browser testing remains required.
