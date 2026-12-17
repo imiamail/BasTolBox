@@ -298,6 +298,8 @@ jobs:
               const planButton=key=>lab.locator('[data-build-plan='+key+']');
               await selectWorkspace('plan');
               await planButton('four').click();
+              assert.equal(await lab.getAttribute('data-build-door-count'),'4');
+              assert.equal(await lab.locator('[data-preset-wall]').count(),16);
               assert.equal(await lab.getAttribute('data-build-plan'),'four');
               assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
               await lab.locator('[data-build-floor=select]').selectOption('3');
@@ -308,6 +310,8 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-plan'),'four');
               await selectWorkspace('plan');
               await planButton('six').click();
+              assert.equal(await lab.getAttribute('data-build-door-count'),'6');
+              assert.equal(await lab.locator('[data-preset-wall]').count(),22);
               await selectWorkspace('plan');
               await planButton('top').click();
               await selectWorkspace('plan');
@@ -633,6 +637,8 @@ jobs:
               await blueControl('add').click();
               assert.equal(await lab.getAttribute('data-build-blueprint-count'),'2');
               assert.equal(await studioControl('plan').locator('[data-blue-wall]').count(),3);
+              assert.equal(await lab.getAttribute('data-build-door-count'),'1');
+              assert.equal(await lab.locator('[data-preset-wall]').count(),0);
               await selectWorkspace('plan');
               await blueControl('x2').fill('20');
               await selectWorkspace('plan');
