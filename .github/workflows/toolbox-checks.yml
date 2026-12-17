@@ -22,7 +22,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html'];
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html','virtual-building.html'];
           for (const p of pages) {
             const text = fs.readFileSync(p,'utf8');
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
@@ -42,7 +42,9 @@ jobs:
           console.log('All root scripts, nine pages, local asset references and ten guide anchors OK');
           NODE
       - name: Verify BAS virtual lab model
-        run: node qa/bas-lab-checks.cjs
+        run: |
+          node qa/bas-lab-checks.cjs
+          node qa/virtual-building-checks.cjs
       - name: Verify multilingual apprenticeship and entrance content
         run: |
           node <<'NODE'
@@ -185,6 +187,15 @@ jobs:
               assert.equal(await p.locator('#vb-air-out').textContent(),'0%');
               await p.locator('#language').selectOption('ru');
               assert.match(await p.locator('#vb-live-title').textContent(),/Динамическая/);
+              await p.locator('#vb-answer').selectOption('2');
+              await p.locator('#vb-check').click();
+              assert.match(await p.locator('#vb-exam-result').textContent(),/Верно/);
+              assert.equal(await p.locator('#vb-score').textContent(),'1 / 1');
+              await p.reload();
+              assert.equal(await p.locator('#vb-score').textContent(),'1 / 1');
+              assert.equal(await p.locator('#vb-check').isDisabled(),true);
+              await p.locator('#vb-next').click();
+              assert.equal(await p.locator('#vb-case').textContent(),'2 / 5');
               await p.goto('http://localhost:8080/index.html?lang=en');
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               await p.locator('#mb-paths [data-path="calc"]').click();
