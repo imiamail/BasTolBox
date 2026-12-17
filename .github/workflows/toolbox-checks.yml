@@ -581,6 +581,9 @@ jobs:
               await selectWorkspace('install');
               await eqButton('place').click();
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
+              await lab.locator('[data-build-view=inside]').click();await lab.locator('[data-build-interior-action=inspect]').selectOption('3');
+              assert.equal(await lab.getAttribute('data-build-hvac-erv-count'),'1');assert.equal(await lab.getAttribute('data-build-hvac-erv-running'),'0');await hvac('erv-request').click();await p.waitForFunction(()=>document.querySelector('#build3d').dataset.buildHvacErvRunning==='1',{},{timeout:10000});
+              await hvac('erv-fault').click();await p.waitForFunction(()=>document.querySelector('#build3d').dataset.buildHvacErvRunning==='0',{},{timeout:10000});await hvac('erv-fault').click();await p.waitForFunction(()=>document.querySelector('#build3d').dataset.buildHvacErvRunning==='1',{},{timeout:10000});await hvac('erv-request').click();await p.waitForFunction(()=>document.querySelector('#build3d').dataset.buildHvacErvRunning==='0',{},{timeout:10000});await lab.locator('[data-build-view=inside]').click();
               await lab.locator('[data-build-floor=select]').selectOption('3');
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'0');
               await selectWorkspace('install');
