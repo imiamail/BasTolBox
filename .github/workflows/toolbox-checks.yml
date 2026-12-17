@@ -173,12 +173,18 @@ jobs:
               await lab.locator('[data-build-view=focus]').click();
               assert.equal(await lab.locator('canvas').isVisible(),true);
               assert.equal(await lab.locator('.build3d-designer').isVisible(),false);
+              assert.equal(await p.evaluate(()=>document.body.style.position),'fixed');
+              assert.equal(await lab.locator('canvas').evaluate(c=>getComputedStyle(c).touchAction),'none');
+              assert.equal(await lab.locator('canvas').evaluate(c=>!c.dispatchEvent(new Event('touchmove',{bubbles:true,cancelable:true}))),true);
               await lab.locator('[data-build-view=top]').click();
               await lab.locator('[data-build-view=zoomIn]').click();
               await lab.locator('[data-build-view=orbit]').click();
               await lab.locator('[data-build-view=focus]').click();
               assert.equal(await lab.locator('.build3d-designer').isVisible(),true);
+              assert.notEqual(await p.evaluate(()=>document.body.style.position),'fixed');
               assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
+              assert.equal(await lab.getAttribute('data-build-window-count'),'110');
+              assert.ok(Number(await lab.getAttribute('data-build-detail-count'))>0);
               assert.equal(await lab.getAttribute('data-build-glass-view'),'false');
               await lab.locator('[data-build-view=glass]').click();
               assert.equal(await lab.getAttribute('data-build-glass-view'),'true');
