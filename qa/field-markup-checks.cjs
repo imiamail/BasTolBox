@@ -87,10 +87,16 @@ async function stroke(p,dy=0){
  await q.locator('#commentInput').pressSequentially('Which ceiling route?');
  await q.locator('#discussionRefresh').click();
  assert.equal(await q.locator('#commentInput').inputValue(),'Which ceiling route?','Refreshing discussion must keep draft');
+ // The owner is viewing the saved library, not the discussion. Establish this before
+ // the remote comment arrives so background polling cannot legitimately mark it read.
+ await p.locator('#my-board').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+ await p.waitForFunction(()=>document.getElementById('discussionPanel').getBoundingClientRect().bottom<=0);
  await q.locator('#sendComment').click();await q.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  assert.equal(comments.find(c=>c.body==='Which ceiling route?')?.author,'Apprentice');
  assert.equal(await q.locator('#commentInput').inputValue(),'');
- await p.locator('#refresh').scrollIntoViewIfNeeded();await p.locator('#refresh').click();await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
+ await p.locator('#refresh').click();
+ await p.waitForFunction(()=>document.getElementById('discussionPanel').getBoundingClientRect().bottom<=0);
+ await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
  await p.locator('#discussionRefresh').click();await p.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  await q.locator('#plus').click();await stroke(q);assert.equal(await q.locator('#undo').isDisabled(),true);assert.equal((await localRows(q)).length,0);
  unavailable=true;
