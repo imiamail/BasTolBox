@@ -212,7 +212,7 @@ jobs:
               await p.locator('#wl-check').click();
               assert.match(await p.locator('#wl-feedback').textContent(),/Не хватает/);
               const port=t=>p.locator('#mb-wiring [data-port="'+t+'"]');
-              await port('TR.AC1').click();await port('DDC.P2').click();
+              await port('TR.AC1').click();await port('TR.AC2').click();
               await p.locator('#wl-check').click();
               assert.match(await p.locator('#wl-feedback').textContent(),/Лишние/);
               await p.locator('#wl-undo').click();
