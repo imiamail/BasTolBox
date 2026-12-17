@@ -454,6 +454,8 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'3');
               const hvac=key=>lab.locator('[data-build-hvac='+key+']');
               assert.equal(await hvac('mode').isVisible(),true);
+              assert.equal(await lab.getAttribute('data-build-hvac-device'),'fcu');
+              assert.equal(await lab.getAttribute('data-build-hvac-device-points'),'5');
               assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:idle');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'off');
               assert.equal(await lab.getAttribute('data-build-hvac-meter'),'0.00');
@@ -523,6 +525,7 @@ jobs:
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'');
               assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'');
+              assert.equal(await lab.getAttribute('data-build-hvac-device'),'');
               await selectWorkspace('install');
               await eqButton('type').selectOption('erv');
               await selectWorkspace('install');
@@ -537,6 +540,13 @@ jobs:
               await selectWorkspace('install');
               await eqButton('place').click();
               assert.equal(await lab.getAttribute('data-build-equipment-total'),'2');
+              await lab.locator('[data-build-view=inside]').click();
+              await lab.locator('[data-build-interior-action=inspect]').selectOption('0');
+              assert.equal(await hvac('mode').isVisible(),true);
+              assert.equal(await lab.getAttribute('data-build-hvac-device'),'ddc');
+              assert.equal(await lab.getAttribute('data-build-hvac-device-points'),'5');
+              await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-hvac-device'),'');
               await selectWorkspace('project');
               await projectButton('projectSave').click();
               const equipmentProject=await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas-build3d-building-v1')));
