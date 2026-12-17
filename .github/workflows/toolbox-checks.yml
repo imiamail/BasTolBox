@@ -477,6 +477,48 @@ jobs:
                 assert.ok((await studioControl('move').textContent()).trim());
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               }
+              // Custom partitions are per floor and retained by project save/import.
+              const blueControl=key=>lab.locator('[data-build-blueprint='+key+']');
+              assert.equal(await blueControl('add').isDisabled(),true);
+              await blueControl('toggle').click();
+              assert.equal(await lab.getAttribute('data-build-blueprint-enabled'),'true');
+              await blueControl('add').click();
+              assert.equal(await lab.getAttribute('data-build-blueprint-count'),'1');
+              assert.equal(await studioControl('plan').locator('[data-blue-wall]').count(),1);
+              assert.match(await blueControl('status').textContent(),/9\.60$/);
+              await blueControl('kind').selectOption('door');
+              await blueControl('x1').fill('0');
+              await blueControl('z1').fill('-30');
+              await blueControl('x2').fill('0');
+              await blueControl('z2').fill('30');
+              await blueControl('add').click();
+              assert.equal(await lab.getAttribute('data-build-blueprint-count'),'2');
+              assert.equal(await studioControl('plan').locator('[data-blue-wall]').count(),3);
+              await blueControl('x2').fill('20');
+              await blueControl('add').click();
+              assert.equal(await lab.getAttribute('data-build-blueprint-count'),'2');
+              await lab.locator('[data-build-floor=select]').selectOption('3');
+              assert.equal(await lab.getAttribute('data-build-blueprint-enabled'),'false');
+              await lab.locator('[data-build-floor=select]').selectOption('2');
+              await projectButton('projectSave').click();
+              const blueProject=await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas-build3d-building-v1')));
+              assert.deepEqual(blueProject.blueprints,{'2':{enabled:true,walls:[['wall',-300,0,300,0],['door',0,-300,0,300]]}});
+              await blueControl('list').selectOption('1');
+              await blueControl('remove').click();
+              assert.equal(await lab.getAttribute('data-build-blueprint-count'),'1');
+              await projectButton('projectRestore').click();
+              assert.equal(await lab.getAttribute('data-build-blueprint-count'),'2');
+              await importProject({...blueProject,blueprints:{'2':{enabled:true,walls:[['wall',0,0,100,100]]}}});
+              await projectStatus.filter({hasText:'Invalid building file.'}).waitFor();
+              assert.equal(await lab.getAttribute('data-build-blueprint-count'),'2');
+              await importProject(legacyProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
+              assert.equal(await lab.getAttribute('data-build-blueprint-enabled'),'false');
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(lang);
+                assert.ok((await blueControl('toggle').textContent()).trim());
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              }
               await layers.locator('[data-build-system=none]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
               await lab.locator('[data-build-floor=cutaway]').click();
