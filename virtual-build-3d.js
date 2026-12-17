@@ -165,7 +165,7 @@ function routeEdges(a,b,orientation){const pts=planPoints(a,b,orientation);retur
 function touches(r,s){const shared=[r[1],r[2]].filter(i=>i===s[1]||i===s[2]).map(i=>[i%5,Math.floor(i/5)]);const exempt=(x,z)=>shared.some(p=>p[0]===x&&p[1]===z);
  for(const [a,b] of routeEdges(r[1],r[2],r[3]))for(const [c,d] of routeEdges(s[1],s[2],s[3])){const x1=Math.max(Math.min(a[0],b[0]),Math.min(c[0],d[0])),x2=Math.min(Math.max(a[0],b[0]),Math.max(c[0],d[0])),z1=Math.max(Math.min(a[1],b[1]),Math.min(c[1],d[1])),z2=Math.min(Math.max(a[1],b[1]),Math.max(c[1],d[1]));if(x1<=x2&&z1<=z2&&(x1<x2||z1<z2||!exempt(x1,z1)))return true}return false}
 function routeContacts(candidate,list,exclude=-1){return list.reduce((n,r,i)=>n+(i!==exclude&&touches(candidate,r)?1:0),0)}
-let routingChoice="auto",reserve=0;
+let routingChoice="xz",reserve=0;
 function routeCandidate(ids,index=-1){const a=[routeType,...ids],b=[...a,"zx"],list=routes[selectedFloor]||[];return routingChoice==="zx"||routingChoice==="auto"&&routeContacts(b,list,index)<routeContacts(a,list,index)?b:a}
 function removeIncident(floor,slot){if(!routes[floor])return;routes[floor]=routes[floor].filter(r=>r[1]!==slot&&r[2]!==slot);if(!routes[floor].length)delete routes[floor]}
 const currentPlan=()=>floorPlans[selectedFloor]||"standard";
