@@ -540,6 +540,11 @@ jobs:
               await hvac('device-zone').selectOption('0');assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:active');
               await hvac('reset').click();assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.00,21.80');
               await hvac('zone').selectOption('1');assert.equal(await lab.getAttribute('data-build-hvac-fault'),'fan');await hvac('reset').click();await hvac('zone').selectOption('0');
+              await hvac('bms').locator(':scope > summary').click();await hvac('zone-count').selectOption('4');assert.equal(await lab.getAttribute('data-build-hvac-zone-count'),'4');assert.equal(await lab.getAttribute('data-build-hvac-thermal-meshes'),'4');assert.equal(await lab.getAttribute('data-build-hvac-bms-rows'),'4');
+              await hvac('setpoint').fill('25');await hvac('setpoint').dispatchEvent('change');await hvac('mode').selectOption('heat');
+              await hvac('zone').selectOption('3');await hvac('setpoint').fill('19');await hvac('setpoint').dispatchEvent('change');await hvac('mode').selectOption('cool');
+              await hvac('device-zone').selectOption('3');await hvac('step-all').click();assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.20,22.00,22.00,21.80');
+              await hvac('zone-count').selectOption('2');assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.20,22.00');assert.equal(await lab.getAttribute('data-build-hvac-thermal-meshes'),'2');assert.equal(await lab.getAttribute('data-build-hvac-device-zone'),'0');
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'');
