@@ -1,4 +1,4 @@
-const CACHE='base-toolbox-20261216-unique-covers-1';
+const CACHE='base-toolbox-20261216-unique-covers-2';
 // Refresh the existing offline cache without changing the public offline-build contract.
 const ASSET_REVISION='20261216-mep-xray-1';
 const MARKUP_STYLE_REVISION='20261216-markup-layout-1';
