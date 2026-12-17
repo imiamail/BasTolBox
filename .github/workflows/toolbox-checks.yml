@@ -202,6 +202,8 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-inside'),'true');
               assert.equal(await lab.getAttribute('data-build-interior-envelope'),'true');
               assert.equal(await lab.getAttribute('data-build-plumbing-count'),'2');
+              assert.equal(await lab.getAttribute('data-build-safety-count'),'5');
+              assert.equal(await lab.getAttribute('data-build-stair-count'),'0');
               assert.ok(Number(await lab.getAttribute('data-build-interior-windows'))>=8);
               assert.equal(await lab.getAttribute('data-build-interior-lights'),'2');
               assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
@@ -297,6 +299,8 @@ jobs:
               await lab.locator('[data-build-floor=select]').selectOption('2');
               await lab.locator('[data-build-floor=cutaway]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'57');
+              assert.equal(await lab.getAttribute('data-build-tray-count'),'1');
+              assert.equal(await lab.getAttribute('data-build-stair-count'),'1');
               await selectWorkspace('model');
               await layers.locator('[data-build-system=bas]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
@@ -350,6 +354,7 @@ jobs:
               await selectWorkspace('plan');
               await planButton('four').click();
               assert.equal(await lab.getAttribute('data-build-door-count'),'4');
+              assert.equal(await lab.getAttribute('data-build-stair-count'),'1');
               assert.ok(Number(await lab.getAttribute('data-build-fixture-count'))>=1);
               assert.ok(Number(await lab.getAttribute('data-build-render-mesh-count'))<Number(await lab.getAttribute('data-build-mesh-count')));
               assert.ok(Number(await lab.getAttribute('data-build-detail-count'))>=50);
