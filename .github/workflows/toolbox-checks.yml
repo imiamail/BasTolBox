@@ -519,6 +519,24 @@ jobs:
                 assert.ok((await blueControl('toggle').textContent()).trim());
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               }
+              // Mock official public data endpoints; no network dependency for the geometry test.
+              const lookupControl=key=>lab.locator('[data-build-lookup='+key+']');
+              const lat=51.05,lon=-114.06,dx=12/(111320*Math.cos(lat*Math.PI/180)),dz=10/110540;
+              await p.route('https://data.calgary.ca/resource/9zvu-p8uz.json?*',async r=>{assert.equal(new URL(r.request().url()).searchParams.get('address'),'800 MACLEOD TR SE');await r.fulfill({json:[{address:'800 MACLEOD TR SE',latitude:lat,longitude:lon}],headers:{'access-control-allow-origin':'*'}})});
+              await p.route('https://services1.arcgis.com/AVP60cs0Q9PEA8rH/ArcGIS/rest/services/Buildings_from_Digital_Aerial_Survey/FeatureServer/0/query?*',async r=>r.fulfill({json:{features:[{geometry:{rings:[[[lon,lat],[lon+dx,lat],[lon+dx,lat+dz],[lon,lat+dz],[lon,lat]]]}}]},headers:{'access-control-allow-origin':'*'}}));
+              await lookupControl('address').fill('800 Macleod Trail SE');
+              await lookupControl('search').click();
+              await lookupControl('results').locator('option').waitFor();
+              await lookupControl('apply').click();
+              assert.equal(await lab.locator('[data-build-number=buildingWidth]').inputValue(),'12');
+              assert.equal(await lab.locator('[data-build-number=buildingDepth]').inputValue(),'10');
+              assert.equal(await floorInput.inputValue(),'6');
+              await lookupControl('address').fill('OTHER ADDRESS');
+              assert.equal(await lookupControl('apply').isDisabled(),true);
+              await p.unroute('https://data.calgary.ca/resource/9zvu-p8uz.json?*');
+              await p.unroute('https://services1.arcgis.com/AVP60cs0Q9PEA8rH/ArcGIS/rest/services/Buildings_from_Digital_Aerial_Survey/FeatureServer/0/query?*');
+              await importProject(legacyProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
               await layers.locator('[data-build-system=none]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
               await lab.locator('[data-build-floor=cutaway]').click();
