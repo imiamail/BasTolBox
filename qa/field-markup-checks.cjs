@@ -90,7 +90,7 @@ async function stroke(p,dy=0){
  await q.locator('#sendComment').click();await q.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  assert.equal(comments.find(c=>c.body==='Which ceiling route?')?.author,'Apprentice');
  assert.equal(await q.locator('#commentInput').inputValue(),'');
- await p.locator('#refresh').click();await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
+ await p.locator('#refresh').scrollIntoViewIfNeeded();await p.locator('#refresh').click();await p.waitForFunction(()=>document.querySelector('#library .discussionBadge')?.textContent.includes('New comments'));
  await p.locator('#discussionRefresh').click();await p.locator('#discussionList').getByText('Which ceiling route?').waitFor();
  await q.locator('#plus').click();await stroke(q);assert.equal(await q.locator('#undo').isDisabled(),true);assert.equal((await localRows(q)).length,0);
  unavailable=true;
