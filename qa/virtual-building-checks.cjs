@@ -5,3 +5,13 @@ vm.runInContext(fs.readFileSync('virtual-building-ddc.js','utf8'),ctx);const ddc
 vm.runInContext(fs.readFileSync('virtual-building-wiring.js','utf8'),ctx);const wire=ctx.window.MB_WIRING_LAB;for(const [k,v] of Object.entries(wire.labels)){assert.equal(v.length,12,k);assert.ok(v.every(Boolean),k)}assert.equal(wire.cases.length,4);for(const c of wire.cases){const good=c.links.map(p=>wire.key(...p));assert.ok(wire.evaluate(c,good).ok,c.id);assert.ok(!wire.evaluate(c,[]).ok);assert.ok(!wire.evaluate(c,good.slice(1)).ok);assert.equal(wire.simulate(c,good.slice(1),26,true),null);assert.ok(wire.simulate(c,good,26,true));assert.ok(!wire.evaluate(c,[...good,wire.key(c.links[0][0],c.links[1][1])]).ok);assert.equal(wire.clean(c,[...good,good[0],'bad|port']).length,good.length)}const a=wire.cases[1],f=wire.cases[2],e=wire.cases[3];const links=c=>c.links.map(p=>wire.key(...p));assert.equal(wire.simulate(a,links(a),26,true).VA,'100%');assert.equal(wire.simulate(a,links(a),22,true).VA,'0%');assert.equal(wire.simulate(f,links(f),20,true).FCU,0);assert.equal(wire.simulate(f,links(f),26,true).FCU,1);assert.equal(wire.simulate(e,links(e),26,false).DI,0);console.log('Wiring lab: four exercises, twelve locales, validation, simulation and invalid state handling OK');
 
 assert.ok(wire.evaluate(wire.cases[0],[wire.key('TR.AC1','DDC.P2'),wire.key('TR.AC2','DDC.P1')]).ok,'Isolated AC pair has no DC polarity');
+
+vm.runInContext(fs.readFileSync('virtual-building-commission.js','utf8'),ctx);
+const cc=ctx.window.MB_COMMISSIONING;
+for(const [k,v] of Object.entries(cc.L)){assert.equal(v.length,12,k);assert.ok(v.every(Boolean),k)}
+for(const f of cc.faults){let s=cc.blank();assert.equal(cc.advance(s,f).stage,0);s.wire=[...cc.ends];s=cc.advance(s,f);assert.equal(s.stage,1);assert.equal(cc.advance(s,f).stage,1);s.setpoint=22;s=cc.advance(s,f);assert.equal(s.stage,2);s.read=[...cc.required];s=cc.advance(s,f);assert.equal(s.stage,3);assert.equal(cc.advance(s,f,'bad').stage,3);s=cc.advance(s,f,f);assert.equal(s.stage,4);assert.equal(cc.advance(s,f).stage,4);assert.equal(ddc.model(cc.model(f,4,20,22)).feedback,0);assert.equal(ddc.model(cc.model(f,4,26,22)).feedback,100);s.checks=[20,26];s=cc.advance(s,f);assert.equal(s.stage,5);assert.equal(cc.clean(s).stage,5)}
+assert.equal(cc.clean({stage:5}).stage,0);
+assert.equal(ddc.measure(cc.model('power',2,26,22),'AC','R','C'),0);
+assert.equal(ddc.measure(cc.model('open',2,26,22),'DC','ACT','0V'),null);
+assert.equal(ddc.measure(cc.model('normal',2,26,22),'DC','ACT','0V'),10);
+console.log('Commissioning: 3 tickets, 5 gates, persistence, fault model and 12 locales OK');
