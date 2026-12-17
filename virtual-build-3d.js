@@ -25,7 +25,7 @@ progress:"Practice items|Элементы монтажа|Елементи мон
 const L=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,v.split("|")]));
 const t=k=>L[k][Math.max(0,langs.indexOf(picker.value))]||L[k][0];
 const url="https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.0.0/babylon.min.js";
-let engine,scene,camera,anchors=[],items=[],pending=null,site="res",mode="route",active=false,generation=0,loadPromise;
+let engine,scene,camera,anchors=[],items=[],pending=null,site="res",mode="route",active=false,generation=0,loadPromise,selectAnchor;
 const el=(tag,parent,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;parent.append(n);return n};
 const heading=el("h2",host),intro=el("p",host),bar=el("div",host,"is-tabs"),panel=el("div",host),toolbar=el("div",panel,"is-tabs"),canvas=el("canvas",panel,"build3d-canvas"),status=el("p",host),hint=el("p",panel,"is-note"),credit=el("a",host);
 credit.href="https://github.com/BabylonJS/Babylon.js";credit.textContent="Babylon.js · Apache-2.0";credit.target="_blank";credit.rel="noopener noreferrer";
@@ -36,18 +36,19 @@ for(const k of ["res","com"])button(toolbar,k,()=>{if(site!==k){site=k;build();s
 for(const k of ["route","device"])button(toolbar,k,()=>{mode=k;clearPending();sync()});
 button(toolbar,"view",resetCamera);button(toolbar,"undo",()=>{clearPending();items.pop()?.mesh.dispose();sync()});
 button(toolbar,"reset",()=>{clearPending();for(const i of items)i.mesh.dispose();items=[];sync()});
-function sync(message){heading.textContent=t("title");intro.textContent=t("intro");hint.textContent=t("hint");for(const [k,b] of Object.entries(buttons))b.textContent=t(k==="start"&&active?"close":k);for(const k of ["res","com"])buttons[k].setAttribute("aria-pressed",String(k===site));for(const k of ["route","device"])buttons[k].setAttribute("aria-pressed",String(k===mode));buttons.undo.disabled=!items.length;buttons.reset.disabled=!items.length;status.textContent=message?t(message):active?t("progress")+": "+items.length:"";}
+const pointBar=el("div",panel,"is-tabs");const pointButtons=Array.from({length:6},(_,i)=>{const b=el("button",pointBar);b.type="button";b.textContent=String(i+1);b.dataset.point=String(i);b.onclick=()=>selectAnchor?.(i);return b});
+function sync(message){heading.textContent=t("title");intro.textContent=t("intro");hint.textContent=t("hint");for(const [k,b] of Object.entries(buttons))b.textContent=t(k==="start"&&active?"close":k);for(const k of ["res","com"])buttons[k].setAttribute("aria-pressed",String(k===site));for(const k of ["route","device"])buttons[k].setAttribute("aria-pressed",String(k===mode));for(const [i,b] of pointButtons.entries()){b.setAttribute("aria-label",String(i+1));b.setAttribute("aria-pressed",String(pending?.metadata?.anchor===i));b.disabled=mode==="device"&&![0,5].includes(i)}buttons.undo.disabled=!items.length;buttons.reset.disabled=!items.length;status.textContent=message?t(message):active?t("progress")+": "+items.length:"";}
 function load(){if(window.BABYLON)return Promise.resolve();if(loadPromise)return loadPromise;loadPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.crossOrigin="anonymous";const fail=()=>{clearTimeout(timer);s.remove();reject(new Error("3D dependency unavailable"))};const timer=setTimeout(fail,18000);s.onload=()=>{clearTimeout(timer);window.BABYLON?resolve():fail()};s.onerror=fail;document.head.append(s)}).catch(e=>{loadPromise=null;throw e});return loadPromise}
 async function start(){active=true;const token=++generation;toggle.disabled=true;sync("loading");try{await load();if(token!==generation)return;if(!BABYLON.Engine.isSupported())throw new Error("WebGL");panel.hidden=false;engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,doNotHandleContextLost:false},false);engine.setHardwareScalingLevel(Math.max(1,(devicePixelRatio||1)/1.5));build();engine.runRenderLoop(()=>{if(!document.hidden&&scene)scene.render()});engine.resize();sync()}catch{if(token===generation){stop();sync("unavailable")}}finally{toggle.disabled=false}}
-function stop(){generation++;active=false;scene?.dispose();engine?.dispose();scene=engine=camera=null;anchors=[];items=[];pending=null;panel.hidden=true;toggle.disabled=false;sync()}
-function resetCamera(){if(!camera)return;camera.alpha=-Math.PI*.72;camera.beta=Math.PI*.34;camera.radius=13;camera.setTarget(new BABYLON.Vector3(0,1.1,0))}
+function stop(){generation++;active=false;scene?.dispose();engine?.dispose();scene=engine=camera=null;selectAnchor=null;anchors=[];items=[];pending=null;panel.hidden=true;toggle.disabled=false;sync()}
+function resetCamera(){if(!camera)return;camera.alpha=-Math.PI*.28;camera.beta=Math.PI*.34;camera.radius=13;camera.setTarget(new BABYLON.Vector3(0,1.1,0))}
 function clearPending(){if(pending)pending.material=anchorMat;pending=null}
 let anchorMat,selectedMat;
 function build(){if(!engine)return;scene?.dispose();const B=BABYLON;scene=new B.Scene(engine);scene.clearColor=new B.Color4(.055,.10,.14,1);scene.ambientColor=new B.Color3(.35,.35,.35);
 camera=new B.ArcRotateCamera("orbit",0,0,13,new B.Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.lowerRadiusLimit=4;camera.upperRadiusLimit=22;camera.lowerBetaLimit=.15;camera.upperBetaLimit=Math.PI*.48;camera.panningSensibility=0;camera.wheelDeltaPercentage=.04;camera.pinchDeltaPercentage=.01;resetCamera();
 const hemi=new B.HemisphericLight("sky",new B.Vector3(0,1,0),scene);hemi.intensity=.85;const light=new B.DirectionalLight("sun",new B.Vector3(-.5,-1,.6),scene);light.intensity=1.4;light.position=new B.Vector3(5,8,-5);
 const shadow=new B.ShadowGenerator(512,light);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=12;
-const mat=(name,hex,metal=false)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(metal?.5:.08,metal?.5:.08,metal?.5:.08);return m};
+const mat=(name,hex,metal=false)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(metal ? .5 : .08,metal ? .5 : .08,metal ? .5 : .08);return m};
 const concrete=mat("concrete","#9da8ad"),wood=mat("wood","#bc8d5c"),steel=mat("steel","#6e8a9c",true),wall=mat("wall","#c2cdd0"),duct=mat("duct","#aab9bf",true),device=mat("device","#edf4f5"),cable=mat("cable",site==="com"?"#39d5df":"#f8ce73",true);anchorMat=mat("anchor","#38d9b0");anchorMat.emissiveColor=new B.Color3(.08,.55,.38);selectedMat=mat("selected","#ffd06a");selectedMat.emissiveColor=new B.Color3(.8,.38,.04);
 function box(name,w,h,d,x,y,z,m,cast=true){const o=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=m;o.isPickable=false;o.receiveShadows=true;if(cast)shadow.addShadowCaster(o);return o}
 box("floor",8,.2,6,0,-.12,0,concrete,false);
@@ -61,8 +62,8 @@ for(let i=0;i<pos.length;i++){const a=B.MeshBuilder.CreateSphere("point-"+i,{dia
 scene.onPointerObservable.add(info=>{const mesh=info.pickInfo?.pickedMesh;if(mesh?.metadata?.anchor===undefined)return;choose(mesh.metadata.anchor)},B.PointerEventTypes.POINTERTAP);
 function place(name,mesh,ids){mesh.isPickable=false;shadow.addShadowCaster(mesh);items.push({name,mesh,ids});sync()}
 function choose(i){const a=anchors[i];if(mode==="device"){clearPending();if(![0,5].includes(i)){sync("mount");return}if(items.some(o=>o.name==="device"&&o.ids[0]===i))return;const m=box("mounted device",.32,.42,.15,a.position.x,a.position.y,a.position.z-.16,device);place("device",m,[i]);return}
-if(!pending){pending=a;a.material=selectedMat;return}const j=pending.metadata.anchor;if(j===i){clearPending();return}if(Math.abs(i-j)!==1){sync("adjacent");return}
-if(!items.some(o=>o.name==="route"&&o.ids.includes(i)&&o.ids.includes(j))){const m=B.MeshBuilder.CreateTube("installed cable",{path:[pending.position.clone(),a.position.clone()],radius:site==="com"?.043:.025,tessellation:12},scene);m.material=cable;place("route",m,[i,j])}clearPending();sync()}
-host.dataset.scene=site;}
+if(!pending){pending=a;a.material=selectedMat;sync();return}const j=pending.metadata.anchor;if(j===i){clearPending();sync();return}if(Math.abs(i-j)!==1){sync("adjacent");return}
+if(!items.some(o=>o.name==="route"&&o.ids.includes(i)&&o.ids.includes(j))){const m=B.MeshBuilder.CreateTube("installed cable",{path:[pending.position.clone(),a.position.clone()],radius:site==="com" ? .043 : .025,tessellation:12},scene);m.material=cable;place("route",m,[i,j])}clearPending();sync()}
+selectAnchor=choose;host.dataset.scene=site;}
 window.addEventListener("resize",()=>engine?.resize());window.addEventListener("pagehide",stop);picker.addEventListener("change",()=>sync());sync();
 })();
