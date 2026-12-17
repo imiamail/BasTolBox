@@ -22,7 +22,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html','virtual-building.html'];
+          const pages = ['index.html','field-guides.html','fittings.html','apprenticeship.html','about-project.html','professional.html','learning-studio.html','hvac-academy.html','field-markup.html','virtual-building.html','installation-studio.html'];
           for (const p of pages) {
             const text = fs.readFileSync(p,'utf8');
             for (const m of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1],{filename:p});
@@ -165,9 +165,10 @@ jobs:
               assert.deepEqual(await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path)),['building','hvac','study','field','calc','markup']);
               assert.equal(await p.locator('#mb-paths > :last-child.mb-quick').count(),1);
               assert.equal(await p.locator('#mb-paths > :nth-last-child(2)').getAttribute('data-path'),'markup');
-              assert.equal(await p.locator('#mb-paths .mb-quick-grid > *').count(),8);
+              assert.equal(await p.locator('#mb-paths .mb-quick-grid > *').count(),9);
               assert.deepEqual((await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path))).sort(),['building','calc','field','hvac','markup','study']);
-              assert.match(await p.locator('#mb-paths [data-path="markup"]').getAttribute('href'),/field-markup\.html/);
+              assert.match(await p.locator('#mb-paths [data-path="markup"]').getAttribute('href'),/installation-studio\.html/);
+              assert.equal(await p.locator('#mb-paths .mb-quick-grid a[href*="field-markup.html"]').count(),1);
               assert.equal(await p.locator('#home-pane .welcome-actions').isVisible(),false);
               assert.equal(await p.locator('#home-pane .mb-home-editorial').isVisible(),false);
               assert.match(await p.locator('#mb-paths [data-path="hvac"]').getAttribute('href'),/hvac-academy\.html/);
@@ -503,6 +504,17 @@ jobs:
               assert.equal(await p.locator('#grid article').count(),count);
               await p.goto('http://localhost:8080/index.html?lang=ru');
               await p.locator('#mb-paths [data-path="markup"]').click();
+              await p.locator('#is-markup').waitFor();
+              assert.match(await p.locator('h1').textContent(),/Монтажная студия/);
+              assert.match(await p.locator('#is-learning').getAttribute('href'),/virtual-building\.html\?lang=ru/);
+              for(const lang of ['en','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','ru']){
+                await p.locator('#language').selectOption(lang);
+                assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                assert.equal(await p.locator('html').getAttribute('dir'),['ar','ur'].includes(lang)?'rtl':'ltr');
+                assert.ok((await p.locator('h1').textContent()).trim());
+                assert.ok((await p.locator('#is-markup').getAttribute('href')).includes('lang='+lang));
+              }
+              await p.locator('#is-markup').click();
               await p.locator('#blank').click();
               await p.locator('#canvas').waitFor({state:'visible'});
               for(const lang of ['fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','uk','en','ru']){
