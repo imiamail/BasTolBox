@@ -93,6 +93,35 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps "$TEST_BROWSER"
+      - name: Verify independent worksite explorer
+        run: |
+          python3 -m http.server 8082 > /tmp/worksite-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://localhost:8082/ >/dev/null && break; sleep 1; done
+          node <<'NODE'
+          const assert=require('node:assert/strict'), engine=require('playwright')[process.env.TEST_BROWSER];
+          (async()=>{const b=await engine.launch();try{
+            const p=await b.newPage({viewport:{width:390,height:844}});
+            await p.goto('http://localhost:8082/installation-studio.html?lang=en');
+            const w=p.locator('#is-worksite');await w.locator('svg').waitFor();
+            for(const site of ['res','com'])for(const task of ['drill','route','device']){
+              await w.locator('[data-choice="'+site+'"]').click();
+              await w.locator('[data-choice="'+task+'"]').click();
+              assert.equal(await w.locator('[data-choice="'+task+'"]').getAttribute('aria-pressed'),'true');
+              assert.equal(await w.locator('input:checked').count(),0);
+              for(const input of await w.locator('input').all())await input.check();
+              assert.equal(await w.locator('[role=status]').textContent(),'Practice review complete');
+              await w.getByRole('button',{name:'Reset checklist'}).click();
+              assert.equal(await w.locator('[role=status]').textContent(),'0 / 3');
+            }
+            for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+              await p.locator('#language').selectOption(lang);
+              assert.ok((await w.locator('h2').textContent()).trim());
+              assert.equal(await w.locator('a').first().getAttribute('href'),'https://red-seal.ca/eng/trades/const-elect.shtml');
+              assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+            }
+            assert.match(await p.locator('#is-learning').getAttribute('href'),/virtual-building/);
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          NODE
       - name: Verify editor and shared board in isolated browser sessions
         run: |
           python3 -m http.server 8081 > /tmp/markup-server.log 2>&1 &
