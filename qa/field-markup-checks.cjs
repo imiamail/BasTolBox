@@ -161,6 +161,38 @@ async function stroke(p,dy=0){
  unavailable=false;await p.locator('#refresh').click();
  await p.waitForFunction(id=>document.querySelector('#library .saved[data-project-id="'+id+'"] .shareToggle')?.getAttribute('aria-checked')==='false',id);
  assert.equal(records.get(id).active,false);
+ // Independent Virtual Building browser regression in a separate context.
+ const vb=await browser.newContext({viewport:{width:320,height:720},serviceWorkers:'block'});
+ try{
+ const v=await vb.newPage(),vbErrors=[];v.on('pageerror',e=>vbErrors.push(e.message));
+ await v.goto(origin+'/virtual-building.html?lang=en');
+ await v.locator('#building button').first().waitFor();
+ assert.equal(await v.locator('#building button').count(),4);
+ assert.match(await v.locator('#metrics').innerText(),/75%/);
+ await v.locator('#fault').selectOption('sensor');
+ assert.match(await v.locator('#alarms').innerText(),/temperature is invalid/);
+ assert.match(await v.locator('#metrics').innerText(),/0%/);
+ await v.locator('#fault').selectOption('fan');
+ await v.locator('#building button').first().click();
+ assert.match(await v.locator('#alarms').innerText(),/feedback is missing/);
+ await v.locator('#power').uncheck();
+ assert.match(await v.locator('#metrics').innerText(),/Unknown/);
+ await v.reload();
+ assert.equal(await v.locator('#power').isChecked(),false);
+ assert.equal(await v.locator('#fault').inputValue(),'fan');
+ await v.locator('#reset').click();
+ assert.equal(await v.locator('#power').isChecked(),true);
+ assert.equal(await v.locator('#fault').inputValue(),'normal');
+ for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
+ await v.locator('#language').selectOption(lang);
+ assert.equal(await v.locator('html').getAttribute('lang'),lang);
+ assert.equal(await v.locator('html').getAttribute('dir'),['ar','ur'].includes(lang)?'rtl':'ltr');
+ assert.ok((await v.locator('h1').innerText()).length>2);
+ assert.equal(await v.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Virtual Building mobile overflow '+lang);
+ }
+ assert.deepEqual(vbErrors,[]);
+ console.log('Virtual Building: mobile, all 12 locales, faults, reset and persistence passed.');
+ }finally{await vb.close()}
  assert.deepEqual(errors,[]);console.log('Markup persistence, review-only interaction, public notes, two-session share and revoke: passed with simulated API. SQL ownership tested separately.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
