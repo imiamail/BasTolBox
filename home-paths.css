@@ -19,3 +19,6 @@
 /* Virtual Building entry: original illustration, accessible contrast, full-width feature. */
 #home-pane #mb-paths>.mb-path-card[data-path=building]{grid-column:1/-1;background:linear-gradient(135deg,#123247,#126d70)!important;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
 @media(max-width:340px){#home-pane #mb-paths>.mb-path-card[data-path=building]{grid-template-columns:minmax(0,1fr)}}
+
+/* Primary 3D studio launch; distinct from the training map. */
+#home-pane #mb-3d-entry{grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr);background:linear-gradient(132deg,#102a3c,#166b68)!important;border-color:#64c4b2!important;min-height:126px;padding:15px!important;margin:10px 0!important;border-radius:19px!important}#home-pane #mb-3d-entry h2{font-size:clamp(19px,3.4vw,29px)!important;margin:0 0 6px!important;overflow-wrap:anywhere}#home-pane #mb-3d-entry p{font-size:13px!important;margin:0 0 7px!important;overflow-wrap:anywhere}#home-pane #mb-3d-entry img{max-height:110px;object-fit:contain}#home-pane #mb-3d-entry .mb-path-action{background:#e5fff4;color:#104941;padding:8px 12px;border:0;font-size:13px;margin:3px 0 0}@media(max-width:340px){#home-pane #mb-3d-entry{grid-template-columns:minmax(0,1fr)}#home-pane #mb-3d-entry img{display:none}}
