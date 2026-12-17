@@ -201,6 +201,7 @@ jobs:
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'true');
               assert.equal(await lab.getAttribute('data-build-interior-envelope'),'true');
+              assert.ok(Number(await lab.getAttribute('data-build-collision-count'))>=8);
               assert.equal(await lab.getAttribute('data-build-plumbing-count'),'2');
               assert.equal(await lab.getAttribute('data-build-safety-count'),'5');
               assert.equal(await lab.getAttribute('data-build-stair-count'),'0');
@@ -216,9 +217,17 @@ jobs:
               await forward.dispatchEvent('pointerdown',{pointerId:1,button:0});
               await p.waitForFunction(old=>document.querySelector('#build3d').dataset.buildInsidePosition!==old,heldPosition,{timeout:5000});
               await forward.dispatchEvent('pointerup',{pointerId:1,button:0});
+              const beforeKeyboard=await lab.getAttribute('data-build-inside-position');
+              await lab.locator('canvas').dispatchEvent('keydown',{key:'ArrowDown'});
+              assert.notEqual(await lab.getAttribute('data-build-inside-position'),beforeKeyboard);
+              await lab.locator('canvas').evaluate(c=>{for(let i=0;i<100;i++)c.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true,cancelable:true}))});
+              const blockedPosition=await lab.getAttribute('data-build-inside-position');
+              await lab.locator('canvas').dispatchEvent('keydown',{key:'ArrowUp'});
+              assert.equal(await lab.getAttribute('data-build-inside-position'),blockedPosition);
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'false');
               assert.equal(await lab.getAttribute('data-build-interior-envelope'),'false');
+              assert.equal(await lab.getAttribute('data-build-collision-count'),'0');
               assert.equal(await lab.getAttribute('data-build-interior-windows'),'0');
               assert.equal(await lab.getAttribute('data-build-interior-lights'),'0');
               assert.equal(await lab.locator('[data-build-inside=forward]').isVisible(),false);
