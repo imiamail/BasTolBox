@@ -158,6 +158,32 @@ jobs:
               await lab.locator('[data-build-action=sensor]').click();await lab.locator('[data-point="5"]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               assert.match(await lab.locator('[data-build-stats]').textContent(),/2.65$/);
+              // Parametric overview must preserve work in the room and stay within the mobile viewport.
+              await lab.locator('[data-build-designer=toggle]').click();
+              assert.equal(await lab.getAttribute('data-build-overview'),'true');
+              assert.equal(await lab.getAttribute('data-build-floors'),'5');
+              const meshCount=Number(await lab.getAttribute('data-build-mesh-count'));
+              const floorInput=lab.locator('[data-build-number=floors]');
+              await floorInput.fill('20');
+              assert.equal(await lab.getAttribute('data-build-floors'),'20');
+              assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))>meshCount);
+              assert.match(await lab.locator('[data-build-total]').textContent(),/64\.0$/);
+              await floorInput.fill('6');
+              assert.equal(await lab.getAttribute('data-build-floors'),'6');
+              await lab.locator('[data-build-number=floorHeight]').fill('4');
+              assert.match(await lab.locator('[data-build-total]').textContent(),/24\.0$/);
+              await floorInput.fill('99');
+              assert.equal(await lab.getAttribute('data-build-floors'),'6');
+              await floorInput.blur();
+              assert.equal(await floorInput.inputValue(),'6');
+              assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await p.locator('#language').selectOption('ru');
+              assert.match(await lab.locator('[data-build-total]').textContent(),/Высота здания/);
+              await p.locator('#language').selectOption('en');
+              await lab.locator('[data-build-designer=toggle]').click();
+              assert.equal(await lab.getAttribute('data-build-overview'),'false');
+              assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
+
               await lab.locator('[data-build-action=save]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Saved on this device.');
               await lab.locator('[data-build-action=reset]').click();
