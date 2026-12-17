@@ -64,3 +64,15 @@ assert.equal(electrical.model('c').demandAmps,20);
 assert.equal(electrical.model('c').branch,'tripped');
 assert.equal(electrical.clean({verified:true}).verified,false);
 console.log('Electrical lab: 4 scenarios, 12 locales, load model and guarded progression OK');
+
+vm.runInContext(fs.readFileSync('virtual-building-systems.js','utf8'),ctx);
+const ip=ctx.window.MB_INTEGRATED_POWER;
+for(const [k,v] of Object.entries(ip.L)){assert.equal(v.length,12,k);assert.ok(v.every(Boolean),k)}
+const normal=ip.model();assert.equal(normal.ac,24);assert.equal(normal.dc,24);assert.ok(normal.running&&normal.feedback&&!normal.alarm);
+for(const k of Object.keys(ip.initial)){const m=ip.model({[k]:false});assert.equal(m.feedback,false,k);assert.equal(m.running,k==='proof',k)}
+const noAC=ip.model({transformer:false});assert.equal(noAC.ac,0);assert.equal(noAC.dc,24);assert.ok(noAC.command&&noAC.alarm&&!noAC.coil);
+const noDC=ip.model({dcSupply:false});assert.equal(noDC.ac,24);assert.equal(noDC.dc,0);assert.ok(!noDC.command&&!noDC.coil&&!noDC.alarm);
+const motorTrip=ip.model({motorBreaker:false});assert.ok(motorTrip.coil&&motorTrip.contacts&&!motorTrip.running&&motorTrip.alarm);
+const sensor=ip.model({proof:false});assert.ok(sensor.running&&!sensor.feedback&&sensor.alarm);
+assert.ok(!ip.model({demand:false}).alarm);assert.ok(!ip.model({source:false}).alarm);
+console.log('Integrated power and control: independent AC/DC, all eleven interruptions, proof mismatch and 12 locales OK');
