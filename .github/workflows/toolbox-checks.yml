@@ -197,6 +197,18 @@ jobs:
               await lab.locator('[data-build-view=slice]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
               assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
+              await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-inside'),'true');
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
+              assert.equal(await lab.locator('[data-build-view=zoomIn]').isDisabled(),true);
+              const insidePosition=await lab.getAttribute('data-build-inside-position');
+              await lab.locator('[data-build-inside=forward]').click();
+              assert.notEqual(await lab.getAttribute('data-build-inside-position'),insidePosition);
+              await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-inside'),'false');
+              assert.equal(await lab.locator('[data-build-inside=forward]').isVisible(),false);
+              await lab.locator('[data-build-view=slice]').click();
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
               const meshCount=Number(await lab.getAttribute('data-build-mesh-count'));
               const renderedCount=Number(await lab.getAttribute('data-build-render-mesh-count'));
               assert.ok(renderedCount>0&&renderedCount<meshCount/2,'Opaque architecture must batch without losing logical geometry');
