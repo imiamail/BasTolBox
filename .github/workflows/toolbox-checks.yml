@@ -521,6 +521,15 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:idle');
               assert.equal(await lab.getAttribute('data-build-hvac-temp'),'22.00');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'off');
+              assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.00,22.00');
+              await hvac('setpoint').fill('25');await hvac('setpoint').dispatchEvent('change');await hvac('mode').selectOption('heat');await hvac('step').click();
+              assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.20,22.00');
+              await hvac('zone').selectOption('1');assert.equal(await lab.getAttribute('data-build-hvac-demand'),'off');
+              await hvac('setpoint').fill('19');await hvac('setpoint').dispatchEvent('change');await hvac('mode').selectOption('cool');await hvac('step').click();
+              assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.20,21.80');
+              await hvac('fault').selectOption('fan');await hvac('zone').selectOption('0');assert.equal(await lab.getAttribute('data-build-hvac-fault'),'normal');assert.equal(await lab.getAttribute('data-build-hvac-demand'),'heat');
+              await hvac('reset').click();assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.00,21.80');
+              await hvac('zone').selectOption('1');assert.equal(await lab.getAttribute('data-build-hvac-fault'),'fan');await hvac('reset').click();await hvac('zone').selectOption('0');
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'');
