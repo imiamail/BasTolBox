@@ -726,6 +726,41 @@ jobs:
                 assert.ok((await intelControl('wire').textContent()).trim());
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               }
+              // Equipment vision: deterministic OCR mock, editable label parsing and explicit passport form transfer.
+              const visionControl=key=>lab.locator('[data-build-vision='+key+']');
+              assert.equal(await visionControl('scan').isDisabled(),true);
+              await visionControl('text').fill('Belimo\nModel:LM24-SR\nS/N: SN-001');
+              await visionControl('extract').click();
+              assert.equal(await visionControl('make').inputValue(),'Belimo');
+              assert.equal(await visionControl('model').inputValue(),'LM24-SR');
+              assert.equal(await visionControl('serial').inputValue(),'SN-001');
+              await visionControl('serial').fill('SN-002');
+              await visionControl('apply').click();
+              assert.equal(await passControl('serial').inputValue(),'SN-002');
+              assert.equal(await lab.getAttribute('data-build-passport-count'),'0');
+              await visionControl('text').fill('Unidentified label');
+              assert.equal(await visionControl('apply').isDisabled(),true);
+              await visionControl('extract').click();
+              assert.equal(await visionControl('model').inputValue(),'');
+              await p.evaluate(()=>{window.Tesseract={createWorker:async()=>({recognize:async c=>({data:{text:c.width>0?'Siemens\nModel: QAA123\nSerial: A0123':''}}),terminate:async()=>{}})}});
+              await visionControl('file').setInputFiles({name:'label.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+              await visionControl('scan').click();
+              await p.waitForFunction(()=>document.querySelector('[data-build-vision=model]').value==='QAA123');
+              assert.equal(await visionControl('make').inputValue(),'Siemens');
+              assert.equal(await visionControl('serial').inputValue(),'A0123');
+              await visionControl('apply').click();
+              assert.equal(await passControl('model').inputValue(),'QAA123');
+              assert.equal(await lab.getAttribute('data-build-passport-count'),'0');
+              await p.evaluate(()=>{delete window.Tesseract});
+              await importProject(legacyProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
+              assert.equal(await visionControl('text').inputValue(),'');
+              assert.equal(await visionControl('scan').isDisabled(),true);
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(lang);
+                assert.ok((await visionControl('scan').textContent()).trim());
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              }
               await layers.locator('[data-build-system=none]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
               await lab.locator('[data-build-floor=cutaway]').click();
