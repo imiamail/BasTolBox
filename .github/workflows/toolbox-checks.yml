@@ -442,6 +442,41 @@ jobs:
                 for(const o of await verticalButton('type').locator('option').all())assert.ok((await o.textContent()).trim());
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               }
+              // Precision placement retains stable equipment identifiers and recalculates route lengths.
+              const studioControl=key=>lab.locator('[data-build-studio='+key+']');
+              await importProject(routedProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
+              await eqSlot(6).click();
+              assert.equal(await studioControl('x').inputValue(),'-17');
+              await studioControl('x').fill('-10');
+              await studioControl('z').fill('10');
+              await studioControl('move').click();
+              assert.equal(await lab.getAttribute('data-build-route-total'),'2');
+              assert.match(await lab.locator('[data-build-bom=bas]').textContent(),/8\.64 m$/);
+              assert.equal(await studioControl('plan').locator('circle').count(),2);
+              await studioControl('x').fill('-34');
+              await studioControl('z').fill('-30');
+              await studioControl('move').click();
+              assert.match(await studioControl('status').textContent(),/Position already occupied/);
+              assert.match(await lab.locator('[data-build-bom=bas]').textContent(),/8\.64 m$/);
+              await projectButton('projectSave').click();
+              const preciseProject=await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas-build3d-building-v1')));
+              assert.deepEqual(preciseProject.positions,{'2':{'6':[-100,100]}});
+              await studioControl('reset').click();
+              assert.match(await lab.locator('[data-build-bom=bas]').textContent(),/6\.32 m$/);
+              await projectButton('projectRestore').click();
+              assert.equal(await studioControl('x').inputValue(),'-10');
+              await importProject({...preciseProject,positions:{'2':{'6':[451,0]}}});
+              await projectStatus.filter({hasText:'Invalid building file.'}).waitFor();
+              assert.equal(await studioControl('x').inputValue(),'-10');
+              await importProject(legacyProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
+              assert.equal(await studioControl('move').isDisabled(),true);
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(lang);
+                assert.ok((await studioControl('move').textContent()).trim());
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              }
               await layers.locator('[data-build-system=none]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
               await lab.locator('[data-build-floor=cutaway]').click();
