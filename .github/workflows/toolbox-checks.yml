@@ -203,9 +203,32 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'57');
               await layers.locator('[data-build-system=bas]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
+              const project=lab.locator('[data-build-project=save]');
+              const openProject=lab.locator('[data-build-project=restore]');
+              const projectKey='mybas-building-workspace-v1';
+              await p.evaluate(k=>localStorage.removeItem(k),projectKey);
+              await openProject.click();
+              assert.match(await openProject.locator('../..').textContent(),/No saved building/);
+              await project.click();
+              await floorInput.fill('3');
+              await lab.locator('[data-build-floor=cutaway]').click();
+              await layers.locator('[data-build-system=none]').click();
+              await openProject.click();
+              assert.equal(await floorInput.inputValue(),'6');
+              assert.equal(await floorSelect.inputValue(),'2');
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
+              assert.equal(await lab.getAttribute('data-build-systems'),'electrical,hvac,riser');
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
+              await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({version:1,building:{floors:999}})),projectKey);
+              await openProject.click();
+              assert.equal(await floorInput.inputValue(),'6');
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
+              await project.click();
               for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
                 await p.locator('#language').selectOption(lang);
                 for(const btn of await layers.locator('button').all()) assert.ok((await btn.textContent()).trim());
+                assert.ok((await project.textContent()).trim());
+                assert.ok((await openProject.textContent()).trim());
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               }
               await layers.locator('[data-build-system=none]').click();
