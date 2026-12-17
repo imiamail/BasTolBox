@@ -981,6 +981,36 @@ function mechanicalBay(cx,cz,y,k){
  }
  f("mechanical equipment base",.43,-.10,.38,.13,.36,metal,.07);
  f("circulator housing",.43,-.10,.25,.27,.24,interior,.20);
+ // Detailed training-model fittings, kept local to the rack and excluded from the moving parts.
+ if(interiorMode){
+ const cyl=(name,x,level,z,diameter,length,mat,axis="y")=>{const m=roundDetail(name,cx+x*k,y+.25+level*k,cz+z*k,diameter*k,length*k,mat,20);if(axis==="x")m.rotation.z=Math.PI/2;if(axis==="z")m.rotation.x=Math.PI/2;return m};
+ const pipe=(name,points,r,mat)=>plumbingTube(name,points.map(([x,l,z])=>[cx+x*k,y+.25+l*k,cz+z*k]),r*k,mat);
+ for(const [i,z] of [-.12,.09].entries()){
+ const level=1.20-i*.36;
+ for(const x of [-.58,.30]){cyl("bolted flange",x,level,z,.145,.045,metal,"x");for(let j=0;j<4;j++){const a=j*Math.PI/2;const bolt=cyl("flange bolt",x+.025,level+Math.sin(a)*.057,z+Math.cos(a)*.057,.015,.026,frame,"x");}}
+ cyl("valve stem",-.17,level+.085,z,.035,.11,metal);
+ for(let j=0;j<4;j++){const angle=j*Math.PI/2;const spoke=f("handwheel spoke",-.17+Math.cos(angle)*.045,z+Math.sin(angle)*.045,.085,.015,.018,metal,level+.11);spoke.rotation.y=-angle}
+ f("pipe identification band",.18,z,.055,.095,.095,i===0?fireRed:towerMat[5+systemKeys.indexOf("hvac")],level-.047);
+ pipe("gauge tapping",[[.08,level,z],[.08,level+.10,z]],.012,metal);
+ }
+ for(let j=0;j<6;j++)f("motor cooling fin",.35+j*.028,.025,.014,.20,.08,metal,.235);
+ f("motor electrical terminal box",.43,.03,.11,.08,.10,frame,.46);
+ pipe("motor flexible conduit",[[.43,.50,.07],[.57,.50,.16],[.57,.74,.16]],.018,frame);
+ cyl("pump discharge neck",.43,.52,-.10,.075,.16,metal);
+ cyl("pump discharge flange",.43,.60,-.10,.13,.035,metal);
+ cyl("pump suction flange",.43,.335,.055,.14,.045,metal,"z");
+ for(const x of [-.38,.38]){
+ f("source cabinet plinth",x,.36,.48,.055,.34,frame,.745);
+ f("source cabinet latch",x+.14,.155,.025,.09,.025,frame,.99);
+ f("source cabinet top seam",x,.36,.44,.016,.31,metal,1.275);
+ pipe("source outlet connection",[[x-.10,1.28,.36],[x-.10,1.42,.36],[x-.10,1.42,.09]],.026,metal);
+ cyl("source connection union",x-.10,1.35,.36,.085,.045,metal);
+ }
+ f("control enclosure",0,.25,.19,.28,.10,frame,.40);
+ f("control enclosure display",0,.19,.13,.06,.018,screen,.56);
+ for(const x of [-.045,.045])f("control status indicator",x,.185,.028,.025,.018,x<0?green:fireRed,.46);
+ }
+
  roundDetail("pressure gauge",cx+.08*k,y+.25+1.36*k,cz-.12*k,.13*k,.035*k,linen,12).rotation.x=Math.PI/2;
  if(interiorMode){const px=cx+.43*k,py=y+.25+.335*k,pz=cz-.24*k,rad=.105*k;const cyl=B.MeshBuilder.CreateCylinder("circulator motor face",{diameter:rad*2.2,height:.035*k,tessellation:24},scene);cyl.rotation.x=Math.PI/2;cyl.position.set(px,py,pz);cyl.material=screen;cyl.isPickable=false;towerMeshes.push(cyl);const rotor=new B.Mesh("illustrative pump rotating motor indicator",scene);rotor.position.set(px,py,pz-.025*k);rotor.isPickable=false;towerMeshes.push(rotor);for(let j=0;j<5;j++){const a=j*Math.PI*2/5,m=B.MeshBuilder.CreateBox("pump impeller illustration",{width:rad*.28,height:rad*.70,depth:.012*k},scene);m.parent=rotor;m.position.set(Math.sin(a)*rad*.48,Math.cos(a)*rad*.48,0);m.rotation.z=-a+.25;m.material=metal;m.isPickable=false;towerMeshes.push(m)}const led=B.MeshBuilder.CreateSphere("pump running indicator",{diameter:.025*k,segments:8},scene);led.position.set(px+.12*k,py+.12*k,pz-.025*k);led.material=green;led.isPickable=false;led.setEnabled(false);towerMeshes.push(led);
  const needle=new B.Mesh("symbolic gauge needle pivot",scene);needle.position.set(cx+.08*k,y+.25+1.36*k,cz-.12*k-.026*k);needle.rotation.z=.9;needle.isPickable=false;towerMeshes.push(needle);const pointer=B.MeshBuilder.CreateBox("gauge needle",{width:.008*k,height:.055*k,depth:.007*k},scene);pointer.parent=needle;pointer.position.y=.02*k;pointer.material=fireRed;pointer.isPickable=false;towerMeshes.push(pointer);
