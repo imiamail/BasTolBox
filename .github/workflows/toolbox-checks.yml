@@ -321,6 +321,8 @@ jobs:
               await selectWorkspace('plan');
               await planButton('four').click();
               assert.equal(await lab.getAttribute('data-build-door-count'),'4');
+              assert.ok(Number(await lab.getAttribute('data-build-fixture-count'))>=1);
+              assert.ok(Number(await lab.getAttribute('data-build-render-mesh-count'))<Number(await lab.getAttribute('data-build-mesh-count')));
               assert.ok(Number(await lab.getAttribute('data-build-detail-count'))>=50);
               assert.equal(await lab.locator('[data-preset-wall]').count(),16);
               assert.equal(await lab.getAttribute('data-build-plan'),'four');
