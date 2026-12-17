@@ -256,6 +256,10 @@ jobs:
               await cc.locator('select').nth(1).selectOption('normal');await step();
               assert.match(await cc.locator('[role=status]').textContent(),/Not accepted/);
               await cc.locator('select').nth(1).selectOption('open');await step();
+              assert.match(await cc.locator('[role=status]').textContent(),/Not accepted/);
+              await cc.locator('select').nth(2).selectOption('power');await step();
+              assert.match(await cc.locator('[role=status]').textContent(),/Not accepted/);
+              await cc.locator('select').nth(2).selectOption('open');await step();
               await cc.getByRole('button',{name:'20 °C',exact:true}).click();
               await cc.getByRole('button',{name:'26 °C',exact:true}).click();await step();
               assert.match(await cc.locator('h3').textContent(),/Training work order completed/);
