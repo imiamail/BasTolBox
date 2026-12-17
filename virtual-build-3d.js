@@ -117,7 +117,7 @@ const mepActions=el("div",mep,"build3d-mep-controls"),mepAll=el("button",mepActi
 const mepNote=el("p",mep,"is-note");
 const project=el("div",designer,"build3d-mep"),projectHeading=el("h3",project),projectControls=el("div",project,"build3d-mep-controls"),projectButtons={};
 const projectKey="mybas-build3d-building-v1",projectStatus=el("p",project,"is-note"),projectNote=el("p",project,"is-note"),projectArea=el("p",project,"is-note"),projectTotalArea=el("p",project,"is-note");
-projectStatus.setAttribute("role","status");projectStatus.dataset.buildProjectStatus="true";projectArea.dataset.buildArea="floor";projectTotalArea.dataset.buildArea="total";
+projectStatus.setAttribute("aria-live","polite");projectStatus.dataset.buildProjectStatus="true";projectArea.dataset.buildArea="floor";projectTotalArea.dataset.buildArea="total";
 let projectMessage="",importToken=0;
 function projectFeedback(key){projectMessage=key;projectStatus.textContent=t(key)}
 function snapshot(){return {version:1,building:{...building},selectedFloor,cutaway,systems:systemKeys.filter(k=>systems.has(k))}}
