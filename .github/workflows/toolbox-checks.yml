@@ -190,6 +190,24 @@ jobs:
               await floorInput.fill('6');
               await lab.locator('[data-build-floor=cutaway]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+              // Local PNG import, scale calibration and floor-specific 3D wall reconstruction.
+              const planPng=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=600;c.height=400;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,400);g.fillStyle='#000';g.fillRect(150,180,300,5);return c.toDataURL().split(',')[1]});
+              await lab.locator('[data-plan-upload]').setInputFiles({name:'sample-plan.png',mimeType:'image/png',buffer:Buffer.from(planPng,'base64')});
+              const plan=lab.locator('[data-plan-canvas]');await plan.waitFor({state:'visible'});
+              await plan.scrollIntoViewIfNeeded();
+              const box=await plan.boundingBox();
+              const tapPlan=async(x,y)=>plan.click({position:{x:box.width*x,y:box.height*y}});
+              await tapPlan(.25,.45);await tapPlan(.75,.45);
+              await tapPlan(.25,.45);await tapPlan(.75,.45);
+              assert.equal(await lab.getAttribute('data-plan-wall-count'),'1');
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'1');
+              await lab.locator('[data-plan-action=planUndo]').click();
+              assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'0');
+              await lab.locator('[data-plan-action=planClear]').click();
+              assert.equal(await plan.isVisible(),false);
+              await lab.locator('[data-build-floor=cutaway]').click();
+
 
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               await p.locator('#language').selectOption('ru');
