@@ -235,6 +235,22 @@ jobs:
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               await p.locator('#language').selectOption('zh-CN');
               assert.match(await p.locator('#wl-title').textContent(),/接线/);
+              await p.locator('#cc-title').waitFor();
+              assert.match(await p.locator('#cc-title').textContent(),/调试/);
+              await p.locator('#cc-check').click();
+              assert.equal(await p.locator('#cc-wiring').isVisible(),true);
+              await p.locator('#wl-case').selectOption('1');
+              for(const [a,b] of [['TS.OUT','CTRL.AI'],['TS.REF','CTRL.AI-REF'],['CTRL.AO','VA.IN'],['CTRL.AO-REF','VA.REF']]){await port(a).click();await port(b).click()}
+              await p.locator('#cc-check').click();
+              await p.locator('#cc-configure').click();
+              for(const [i,mode] of [['0','AC'],['1','DC'],['2','DC']]){await p.locator('#cc-point').selectOption(i);await p.locator('#cc-mode').selectOption(mode);await p.locator('#cc-read').click()}
+              await p.locator('#cc-fault').selectOption('power');await p.locator('#cc-repair').click();
+              assert.equal(await p.locator('#cc-submit').isDisabled(),true);
+              await p.locator('#cc-low').click();await p.locator('#cc-high').click();
+              assert.match(await p.locator('#cc-tests').textContent(),/100%/);
+              await p.locator('#cc-submit').click();await p.locator('#cc-report').waitFor();
+              await p.reload();await p.locator('#cc-report').waitFor();
+              await p.locator('#cc-next').click();await p.locator('#cc-wiring').waitFor();
               await p.goto('http://localhost:8080/index.html?lang=en');
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               await p.locator('#mb-paths [data-path="calc"]').click();
