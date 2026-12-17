@@ -679,16 +679,16 @@ function serviceCore(cx,width,depth,y,wallHeight){
  const side=Math.min(.10,width*.05),flightWidth=(width-side*3)/2,run=depth*.72,landing=depth*.17,steps=8,rise=wallHeight*.88/steps;
  block("core back wall",cx+width/2-side/2,y+.22+wallHeight/2,0,side,wallHeight,depth,towerMat[2]);
  for(const sign of [-1,1])block("core end wall",cx,y+.22+wallHeight/2,sign*(depth/2-side/2),width,wallHeight,side,towerMat[2]);
- const fx=cx-width/2+side+flightWidth/2;
+ const fx=cx+width/2-side-flightWidth/2;
  for(let j=0;j<steps;j++){const stepH=(j+1)*rise,stepZ=-run/2+(j+.5)*run/steps;
  detail("illustrative stair tread",fx,y+.22+stepH/2,stepZ,flightWidth,stepH,run/steps+.004,stone);
  detail("stair nosing",fx,y+.22+stepH+.01,stepZ-run/steps/2+.012,flightWidth,.02,.025,frame);
- if(j%2===0)detail("stair rail post",fx+flightWidth/2-.045,y+.22+stepH+.38,stepZ,.035,.76,.035,metal);
+ if(j%2===0)detail("stair rail post",fx-flightWidth/2+.045,y+.22+stepH+.38,stepZ,.035,.76,.035,metal);
  }
  detail("stair landing",fx,y+.22+steps*rise-.055,run/2+landing/2-.025,flightWidth,.11,landing,stone);
- plumbingTube("illustrative stair handrail",[[fx+flightWidth/2-.045,y+.22+rise+.76,-run/2+run/steps/2],[fx+flightWidth/2-.045,y+.22+steps*rise+.76,run/2-run/steps/2]],.027,metal);
- const shaftX=cx+width/2-side-flightWidth/2;
- block("elevator shaft enclosure",shaftX,y+.22+wallHeight/2,0,flightWidth,wallHeight,depth*.82,towerMat[0]);
+ plumbingTube("illustrative stair handrail",[[fx-flightWidth/2+.045,y+.22+rise+.76,-run/2+run/steps/2],[fx-flightWidth/2+.045,y+.22+steps*rise+.76,run/2-run/steps/2]],.027,metal);
+ const shaftX=cx-width/2+(flightWidth+side)/2;
+ block("elevator shaft enclosure",shaftX,y+.22+wallHeight/2,0,flightWidth+side,wallHeight,depth*.82,towerMat[0]);
  stairCount++;
 }
 function mechanicalBay(cx,cz,y,k){
