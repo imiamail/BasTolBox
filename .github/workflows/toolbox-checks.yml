@@ -196,6 +196,17 @@ jobs:
               assert.equal(await p.locator('#vb-check').isDisabled(),true);
               await p.locator('#vb-next').click();
               assert.equal(await p.locator('#vb-case').textContent(),'2 / 5');
+              await p.locator('#ddc-display').waitFor();
+              assert.equal(await p.locator('#ddc-display').textContent(),'6.00 V DC');
+              await p.locator('#ddc-fault').check();
+              await p.locator('#ddc-red').selectOption('ACT');
+              assert.equal(await p.locator('#ddc-display').textContent(),'—');
+              await p.locator('#ddc-reset').click();
+              await p.locator('#ddc-mode').selectOption('AC');
+              await p.locator('#ddc-red').selectOption('R');
+              await p.locator('#ddc-black').selectOption('C');
+              assert.equal(await p.locator('#ddc-display').textContent(),'24.00 V AC');
+              assert.match(await p.locator('#ddc-title').textContent(),/мультиметр/);
               await p.goto('http://localhost:8080/index.html?lang=en');
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               await p.locator('#mb-paths [data-path="calc"]').click();
