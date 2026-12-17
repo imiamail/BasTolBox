@@ -198,6 +198,9 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
               assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
               const meshCount=Number(await lab.getAttribute('data-build-mesh-count'));
+              const renderedCount=Number(await lab.getAttribute('data-build-render-mesh-count'));
+              assert.ok(renderedCount>0&&renderedCount<meshCount/2,'Opaque architecture must batch without losing logical geometry');
+              assert.ok(Number(await lab.getAttribute('data-build-batches'))>0);
               const selectWorkspace=async key=>{const tab=lab.locator('[data-build-workspace='+key+']');if(await tab.getAttribute('aria-selected')!=='true')await tab.click();assert.equal(await tab.getAttribute('aria-selected'),'true')};
               assert.equal(await lab.locator('[role=tab]').count(),7);
               assert.equal(await lab.locator('[data-build-workspace-panel=model]').isVisible(),true);
@@ -216,6 +219,12 @@ jobs:
               await selectWorkspace('model');
               await floorInput.fill('20');
               assert.equal(await lab.getAttribute('data-build-floors'),'20');
+              assert.ok(Number(await lab.getAttribute('data-build-render-mesh-count'))<Number(await lab.getAttribute('data-build-mesh-count'))/2);
+              const floorSlider=lab.locator('[data-build-param=floors]');
+              await floorSlider.evaluate(n=>{n.value='3';n.dispatchEvent(new Event('input',{bubbles:true}))});
+              assert.equal(await floorInput.inputValue(),'3');
+              assert.equal(await lab.getAttribute('data-build-floors'),'20');
+              await floorSlider.evaluate(n=>{n.value='20';n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))});
               assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))>meshCount);
               assert.match(await lab.locator('[data-build-total]').textContent(),/64\.0$/);
               await selectWorkspace('model');
