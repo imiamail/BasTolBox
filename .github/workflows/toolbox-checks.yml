@@ -207,6 +207,13 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-stair-count'),'0');
               assert.ok(Number(await lab.getAttribute('data-build-interior-windows'))>=8);
               assert.equal(await lab.getAttribute('data-build-interior-lights'),'2');
+              const lighting=lab.locator('[data-build-interior-action=light]');
+              const litGeometry=await lab.getAttribute('data-build-mesh-count');
+              await lighting.click();
+              assert.equal(await lab.getAttribute('data-build-interior-lighting'),'false');
+              assert.equal(await lab.getAttribute('data-build-mesh-count'),litGeometry);
+              await lighting.click();
+              assert.equal(await lab.getAttribute('data-build-interior-lighting'),'true');
               assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
               assert.equal(await lab.locator('[data-build-view=zoomIn]').isDisabled(),true);
               const insidePosition=await lab.getAttribute('data-build-inside-position');
@@ -422,6 +429,12 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               assert.match(await eqSlot(3).getAttribute('aria-label'),/Fan coil/);
               assert.equal(await lab.getAttribute('data-build-mounted-count'),'1');
+              await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-inside'),'true');
+              await lab.locator('[data-build-interior-action=inspect]').selectOption('3');
+              assert.equal(await lab.getAttribute('data-build-inspected-slot'),'3');
+              await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-inspected-slot'),'');
               await selectWorkspace('install');
               await eqButton('type').selectOption('erv');
               await selectWorkspace('install');
