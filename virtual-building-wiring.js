@@ -40,7 +40,7 @@ const cases=[
 ];
 function terminals(c){return c.devices.flatMap(d=>devices[d].ports.map(p=>d+"."+p))}
 function clean(c,w){const allowed=new Set(terminals(c));return Array.isArray(w)?[...new Set(w.filter(x=>typeof x==="string").map(x=>x.split("|")).filter(p=>p.length===2&&p[0]!==p[1]&&p.every(t=>allowed.has(t))).map(p=>key(...p)))]:[]}
-function evaluate(c,w){const actual=clean(c,w),expected=c.links.map(p=>key(...p));const missing=expected.filter(x=>!actual.includes(x)),wrong=actual.filter(x=>!expected.includes(x));return {missing,wrong,ok:!missing.length&&!wrong.length}}
+function evaluate(c,w){const actual=clean(c,w),patterns=[c.links];if(c.id==="power")patterns.push([["TR.AC1","DDC.P2"],["TR.AC2","DDC.P1"]]);const results=patterns.map(p=>{const expected=p.map(x=>key(...x)),missing=expected.filter(x=>!actual.includes(x)),wrong=actual.filter(x=>!expected.includes(x));return {missing,wrong,ok:!missing.length&&!wrong.length}});return results.sort((a,b)=>(a.missing.length+a.wrong.length)-(b.missing.length+b.wrong.length))[0]}
 function simulate(c,w,room,enabled){if(!evaluate(c,w).ok)return null;const t=Number.isFinite(room)?Math.max(16,Math.min(30,room)):22;const demand=!!enabled&&t>22;if(c.id==="power")return {DDC:enabled?"24 V AC":"0 V AC"};if(c.id==="analog"){const v=enabled?Math.max(0,Math.min(10,(t-22)*2.5)):0;return {AI:((t-16)/14*10).toFixed(1)+" V",AO:v.toFixed(1)+" V",VA:(v*10).toFixed(0)+"%"};}if(c.id==="fan")return {CALL:demand?1:0,K:demand?1:0,FCU:demand?1:0};return {DO:enabled?1:0,ERV:enabled?1:0,DI:enabled?1:0}}
 root.MB_WIRING_LAB={langs,labels,devices,cases,key,clean,evaluate,simulate};
 if(typeof document==="undefined")return;
