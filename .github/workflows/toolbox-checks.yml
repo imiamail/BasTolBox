@@ -176,6 +176,21 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-floors'),'6');
               await floorInput.blur();
               assert.equal(await floorInput.inputValue(),'6');
+              const floorSelect=lab.locator('[data-build-floor=select]');
+              assert.equal(await floorSelect.locator('option').count(),6);
+              await floorSelect.selectOption('3');
+              assert.equal(await lab.getAttribute('data-build-selected-floor'),'3');
+              const wholeCount=Number(await lab.getAttribute('data-build-mesh-count'));
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
+              assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))<wholeCount);
+              await floorInput.fill('2');
+              assert.equal(await floorSelect.inputValue(),'2');
+              assert.equal(await lab.getAttribute('data-build-selected-floor'),'2');
+              await floorInput.fill('6');
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               await p.locator('#language').selectOption('ru');
               assert.match(await lab.locator('[data-build-total]').textContent(),/Высота здания/);
