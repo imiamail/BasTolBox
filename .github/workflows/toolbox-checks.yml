@@ -942,6 +942,14 @@ jobs:
               await signal.click();assert.equal(await lab.getAttribute('data-build-cabinet-coil-voltage'),'24');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'true');
               await coilFault.click();assert.equal(await lab.getAttribute('data-build-cabinet-coil-voltage'),'24');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'false');
               await coilFault.click();assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'true');
+              const fuse=lab.locator('[data-build-interior-action=cabinet-fuse]');
+              const meter=lab.locator('[data-build-interior-action=cabinet-meter]');await meter.locator('summary').click();
+              const redProbe=lab.locator('[data-build-interior-action=cabinet-probe-red]'),blackProbe=lab.locator('[data-build-interior-action=cabinet-probe-black]');
+              assert.equal(await lab.getAttribute('data-build-cabinet-meter'),'24.00');
+              await fuse.click();assert.equal(await lab.getAttribute('data-build-cabinet-bus'),'0');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'false');
+              await redProbe.selectOption('source');await blackProbe.selectOption('bus');assert.equal(await lab.getAttribute('data-build-cabinet-meter'),'24.00');
+              await redProbe.selectOption('bus');await blackProbe.selectOption('source');assert.equal(await lab.getAttribute('data-build-cabinet-meter'),'-24.00');
+              await fuse.click();assert.equal(await lab.getAttribute('data-build-cabinet-meter'),'0.00');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'true');
               await power.click();assert.equal(await lab.getAttribute('data-build-cabinet-coil-voltage'),'0');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'false');
               await cabinetFocus.click();
               assert.equal(await lab.getAttribute('data-build-cabinet-focus'),'false');
