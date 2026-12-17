@@ -926,6 +926,16 @@ jobs:
               assert.equal(await cabinetPart.locator('option').count(),15);
               await cabinetPart.selectOption('4');
               assert.equal(await lab.getAttribute('data-build-cabinet-part'),'4');
+              const wiring=lab.locator('[data-build-interior-action=cabinet-wiring]');
+              await wiring.locator('summary').click();
+              const from=lab.locator('[data-build-interior-action=cabinet-wire-from]'),to=lab.locator('[data-build-interior-action=cabinet-wire-to]'),connect=lab.locator('[data-build-interior-action=cabinet-connect]'),undo=lab.locator('[data-build-interior-action=cabinet-undo]');
+              await from.selectOption('0');await to.selectOption('1');await connect.click();
+              assert.equal(await lab.getAttribute('data-build-cabinet-wrong'),'1');
+              assert.equal(await connect.isDisabled(),true);
+              await undo.click();assert.equal(await lab.getAttribute('data-build-cabinet-wires'),'0');
+              for(let i=0;i<4;i++){await from.selectOption(String(i));await to.selectOption(String(i));await connect.click()}
+              assert.equal(await lab.getAttribute('data-build-cabinet-wiring-done'),'true');
+              assert.equal(await lab.getAttribute('data-build-cabinet-wires'),'4');
               await cabinetFocus.click();
               assert.equal(await lab.getAttribute('data-build-cabinet-focus'),'false');
               assert.equal(await lab.getAttribute('data-build-inside-position'),beforeCabinetFocus);
@@ -934,6 +944,7 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-cabinet-part'),'');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-cabinet-components'),'0');
+              assert.equal(await lab.getAttribute('data-build-cabinet-wires'),'0');
               await selectWorkspace('install');
               await eqSlot(8).click();
               await selectWorkspace('install');
