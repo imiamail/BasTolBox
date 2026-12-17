@@ -172,6 +172,18 @@ jobs:
               await lab.locator('[data-build-view=orbit]').click();
               await lab.locator('[data-build-view=focus]').click();
               assert.equal(await lab.locator('.build3d-designer').isVisible(),true);
+              assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
+              assert.equal(await lab.getAttribute('data-build-glass-view'),'false');
+              await lab.locator('[data-build-view=glass]').click();
+              assert.equal(await lab.getAttribute('data-build-glass-view'),'true');
+              assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+              await lab.locator('[data-build-view=slice]').click();
+              assert.equal(await lab.getAttribute('data-build-glass-view'),'false');
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
+              await lab.locator('[data-build-view=slice]').click();
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+              assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
               const meshCount=Number(await lab.getAttribute('data-build-mesh-count'));
               const selectWorkspace=async key=>{const tab=lab.locator('[data-build-workspace='+key+']');if(await tab.getAttribute('aria-selected')!=='true')await tab.click();assert.equal(await tab.getAttribute('aria-selected'),'true')};
               assert.equal(await lab.locator('[role=tab]').count(),7);
