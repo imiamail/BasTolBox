@@ -911,6 +911,17 @@ jobs:
               await eqButton('type').selectOption('panel');
               await selectWorkspace('install');
               await eqButton('place').click();
+              await lab.locator('[data-build-view=inside]').click();
+              await lab.locator('[data-build-interior-action=inspect]').selectOption('0');
+              assert.equal(await lab.getAttribute('data-build-cabinet-components'),'14');
+              const cabinet=lab.locator('[data-build-interior-action=cabinet]');
+              await cabinet.click();
+              assert.equal(await lab.getAttribute('data-build-cabinet-open'),'true');
+              await p.waitForFunction(()=>document.querySelector('[data-build-cabinet-settled=true]')!==null);
+              await cabinet.click();
+              assert.equal(await lab.getAttribute('data-build-cabinet-open'),'false');
+              await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-cabinet-components'),'0');
               await selectWorkspace('install');
               await eqSlot(8).click();
               await selectWorkspace('install');
