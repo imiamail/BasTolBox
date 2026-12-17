@@ -199,6 +199,7 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-facade-count'),'20');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'true');
+              assert.equal(await lab.getAttribute('data-build-interior-envelope'),'true');
               assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
               assert.equal(await lab.locator('[data-build-view=zoomIn]').isDisabled(),true);
               const insidePosition=await lab.getAttribute('data-build-inside-position');
@@ -206,6 +207,7 @@ jobs:
               assert.notEqual(await lab.getAttribute('data-build-inside-position'),insidePosition);
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'false');
+              assert.equal(await lab.getAttribute('data-build-interior-envelope'),'false');
               assert.equal(await lab.locator('[data-build-inside=forward]').isVisible(),false);
               await lab.locator('[data-build-view=slice]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
