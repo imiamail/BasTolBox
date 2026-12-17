@@ -224,7 +224,7 @@ jobs:
               assert.equal(await floorInput.inputValue(),'6');
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
               await project.click();
-              const planner=lab.locator('details').filter({has:lab.locator('[data-build-plan=type]')});
+              const planner=lab.locator('details').filter({has:p.locator('[data-build-plan=type]')});
               await planner.locator('summary').click();
               const cell=i=>planner.locator('[data-build-plan-cell="'+i+'"]');
               await cell(0).click(); await cell(9).click();
