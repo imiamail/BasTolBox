@@ -201,6 +201,7 @@ jobs:
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'true');
               assert.equal(await lab.getAttribute('data-build-interior-envelope'),'true');
+              assert.equal(await lab.getAttribute('data-build-plumbing-count'),'2');
               assert.ok(Number(await lab.getAttribute('data-build-interior-windows'))>=8);
               assert.equal(await lab.getAttribute('data-build-interior-lights'),'2');
               assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
