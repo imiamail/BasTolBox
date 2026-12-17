@@ -927,7 +927,7 @@ jobs:
               await cabinetPart.selectOption('4');
               assert.equal(await lab.getAttribute('data-build-cabinet-part'),'4');
               const wiring=lab.locator('[data-build-interior-action=cabinet-wiring]');
-              await wiring.locator('summary').click();
+              await wiring.locator(':scope > summary').click();
               const from=lab.locator('[data-build-interior-action=cabinet-wire-from]'),to=lab.locator('[data-build-interior-action=cabinet-wire-to]'),connect=lab.locator('[data-build-interior-action=cabinet-connect]'),undo=lab.locator('[data-build-interior-action=cabinet-undo]');
               await from.selectOption('0');await to.selectOption('1');await connect.click();
               assert.equal(await lab.getAttribute('data-build-cabinet-wrong'),'1');
