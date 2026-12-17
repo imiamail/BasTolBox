@@ -163,6 +163,15 @@ jobs:
               await lab.locator('[data-build-designer=toggle]').click();
               assert.equal(await lab.getAttribute('data-build-overview'),'true');
               assert.equal(await lab.getAttribute('data-build-floors'),'5');
+              assert.equal(await lab.locator('[data-build-view=open]').isVisible(),true);
+              await lab.locator('[data-build-view=focus]').click();
+              assert.equal(await lab.locator('canvas').isVisible(),true);
+              assert.equal(await lab.locator('.build3d-designer').isVisible(),false);
+              await lab.locator('[data-build-view=top]').click();
+              await lab.locator('[data-build-view=zoomIn]').click();
+              await lab.locator('[data-build-view=orbit]').click();
+              await lab.locator('[data-build-view=focus]').click();
+              assert.equal(await lab.locator('.build3d-designer').isVisible(),true);
               const meshCount=Number(await lab.getAttribute('data-build-mesh-count'));
               const floorInput=lab.locator('[data-build-number=floors]');
               await floorInput.fill('20');
