@@ -190,6 +190,27 @@ jobs:
               await floorInput.fill('6');
               await lab.locator('[data-build-floor=cutaway]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+              const layers=lab.locator('.build3d-mep');
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
+              await layers.locator('[data-build-system=electrical]').click();
+              assert.equal(await lab.getAttribute('data-build-systems'),'electrical');
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'42');
+              await layers.locator('[data-build-system=all]').click();
+              assert.equal(await lab.getAttribute('data-build-systems'),'electrical,bas,hvac,riser');
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'165');
+              await lab.locator('[data-build-floor=select]').selectOption('2');
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'57');
+              await layers.locator('[data-build-system=bas]').click();
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(lang);
+                for(const btn of await layers.locator('button').all()) assert.ok((await btn.textContent()).trim());
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              }
+              await layers.locator('[data-build-system=none]').click();
+              assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
+              await lab.locator('[data-build-floor=cutaway]').click();
 
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               await p.locator('#language').selectOption('ru');
