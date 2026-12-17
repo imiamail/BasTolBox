@@ -49,6 +49,8 @@ jobs:
           NODE
       - name: Verify Field Intelligence domain core
         run: node qa/field-intelligence-checks.cjs
+      - name: Verify shared MyBAS AI request contract
+        run: node qa/mybas-ai-checks.cjs
       - name: Verify BAS virtual lab model
         run: |
           node qa/bas-lab-checks.cjs
