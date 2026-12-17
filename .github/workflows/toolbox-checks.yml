@@ -528,6 +528,10 @@ jobs:
               await hvac('setpoint').fill('19');await hvac('setpoint').dispatchEvent('change');await hvac('mode').selectOption('cool');await hvac('step').click();
               assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.20,21.80');
               await hvac('fault').selectOption('fan');await hvac('zone').selectOption('0');assert.equal(await lab.getAttribute('data-build-hvac-fault'),'normal');assert.equal(await lab.getAttribute('data-build-hvac-demand'),'heat');
+              assert.equal(await lab.getAttribute('data-build-hvac-device-zone'),'0');assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:active');
+              await hvac('device-zone').selectOption('1');assert.equal(await lab.getAttribute('data-build-hvac-zone'),'1');assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:fault');
+              await hvac('zone').selectOption('0');assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:fault');assert.equal(await lab.getAttribute('data-build-hvac-device-zone'),'1');
+              await hvac('device-zone').selectOption('0');assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:active');
               await hvac('reset').click();assert.equal(await lab.getAttribute('data-build-hvac-zone-temps'),'22.00,21.80');
               await hvac('zone').selectOption('1');assert.equal(await lab.getAttribute('data-build-hvac-fault'),'fan');await hvac('reset').click();await hvac('zone').selectOption('0');
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
@@ -554,7 +558,9 @@ jobs:
               assert.equal(await hvac('mode').isVisible(),true);
               assert.equal(await lab.getAttribute('data-build-hvac-device'),'ddc');
               assert.equal(await lab.getAttribute('data-build-hvac-device-points'),'5');
+              assert.equal(await lab.getAttribute('data-build-hvac-device-zone'),'1');assert.equal(await lab.getAttribute('data-build-hvac-zone'),'1');
               await lab.locator('[data-build-view=inside]').click();
+              assert.equal(await lab.getAttribute('data-build-hvac-assignments'),'');
               assert.equal(await lab.getAttribute('data-build-hvac-device'),'');
               await selectWorkspace('project');
               await projectButton('projectSave').click();
