@@ -128,11 +128,11 @@ jobs:
             }
             assert.match(await p.locator('#is-learning').getAttribute('href'),/virtual-building/);
             const lab=p.locator('#build3d'), cdn='https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.0.0/babylon.min.js';
-            assert.equal(await lab.locator('canvas').isVisible(),false);
+            assert.equal(await lab.locator('.build3d-canvas').isVisible(),false);
             await p.route(cdn,r=>r.abort());
             await lab.locator('[data-build-action=start]').click();
             await lab.locator('[role=status]').filter({hasText:'3D unavailable'}).waitFor();
-            assert.equal(await lab.locator('canvas').isVisible(),false);
+            assert.equal(await lab.locator('.build3d-canvas').isVisible(),false);
             await p.unroute(cdn);
             if(process.env.TEST_BROWSER==='chromium'){
               const gl=await p.evaluate(()=>{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))});
@@ -140,7 +140,7 @@ jobs:
               await p.route(cdn,r=>r.fulfill({path:require.resolve('babylonjs/babylon.js'),contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}}));
               await lab.locator('[data-build-action=start]').click();
               await lab.locator('[role=status]').filter({hasText:'Practice items: 0'}).waitFor({timeout:30000});
-              assert.equal(await lab.locator('canvas').isVisible(),true);
+              assert.equal(await lab.locator('.build3d-canvas').isVisible(),true);
               await lab.locator('[data-point="0"]').click();await lab.locator('[data-point="1"]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 1');
               await lab.locator('[data-build-action=device]').click();await lab.locator('[data-point="5"]').click();
@@ -241,7 +241,7 @@ jobs:
               await lab.locator('[data-build-action=restore]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               await lab.locator('[data-build-action=start]').click();
-              assert.equal(await lab.locator('canvas').isVisible(),false);
+              assert.equal(await lab.locator('.build3d-canvas').isVisible(),false);
             }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           NODE
