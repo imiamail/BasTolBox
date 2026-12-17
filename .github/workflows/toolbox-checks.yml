@@ -109,6 +109,12 @@ jobs:
           (async()=>{const b=await engine.launch();try{
             // Isolate network-failure simulation from the service worker; offline caching is tested separately.
             const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+            await p.goto('http://localhost:8082/virtual-building.html?lang=ru');
+            assert.equal(await p.locator('#vb-open-3d').textContent(),'Открыть 3D-здание');
+            assert.equal(await p.locator('#vb-open-3d').getAttribute('href'),'installation-studio.html?view=3d&lang=ru#build3d');
+            assert.ok(await p.locator('#vb-open-3d').evaluate(a=>a.getBoundingClientRect().bottom<document.querySelector('.vb-map').getBoundingClientRect().top));
+            await p.locator('#language').selectOption('en');
+            assert.equal(await p.locator('#vb-open-3d').textContent(),'Open 3D Building');
             await p.goto('http://localhost:8082/installation-studio.html?lang=en');
             const w=p.locator('#is-worksite');await w.locator('svg').waitFor();
             for(const site of ['res','com'])for(const task of ['drill','route','device']){
