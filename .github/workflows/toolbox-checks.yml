@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,9 +17,13 @@ jobs:
       TEST_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Guard against committed credentials
+        run: node qa/credential-guard.cjs
       - name: Validate scripts and internal guide anchors
         run: |
           node <<'NODE'
@@ -144,6 +150,78 @@ jobs:
               await lab.locator('[data-build-action=com]').click();
               assert.equal(await lab.getAttribute('data-scene'),'com');
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 0');
+              await lab.locator('[data-build-action=emt]').click();
+              await lab.locator('[data-point="0"]').click();await lab.locator('[data-point="1"]').click();
+              await lab.locator('[data-build-action=tray]').click();
+              await lab.locator('[data-point="1"]').click();await lab.locator('[data-point="2"]').click();
+              await lab.locator('[data-build-action=drill]').click();await lab.locator('[data-point="3"]').click();
+              await lab.locator('[data-build-action=sensor]').click();await lab.locator('[data-point="5"]').click();
+              assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
+              assert.match(await lab.locator('[data-build-stats]').textContent(),/2.65$/);
+              // Parametric overview must preserve work in the room and stay within the mobile viewport.
+              await lab.locator('[data-build-designer=toggle]').click();
+              assert.equal(await lab.getAttribute('data-build-overview'),'true');
+              assert.equal(await lab.getAttribute('data-build-floors'),'5');
+              const meshCount=Number(await lab.getAttribute('data-build-mesh-count'));
+              const floorInput=lab.locator('[data-build-number=floors]');
+              await floorInput.fill('20');
+              assert.equal(await lab.getAttribute('data-build-floors'),'20');
+              assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))>meshCount);
+              assert.match(await lab.locator('[data-build-total]').textContent(),/64\.0$/);
+              await floorInput.fill('6');
+              assert.equal(await lab.getAttribute('data-build-floors'),'6');
+              await lab.locator('[data-build-number=floorHeight]').fill('4');
+              assert.match(await lab.locator('[data-build-total]').textContent(),/24\.0$/);
+              await floorInput.fill('99');
+              assert.equal(await lab.getAttribute('data-build-floors'),'6');
+              await floorInput.blur();
+              assert.equal(await floorInput.inputValue(),'6');
+              const floorSelect=lab.locator('[data-build-floor=select]');
+              assert.equal(await floorSelect.locator('option').count(),6);
+              await floorSelect.selectOption('3');
+              assert.equal(await lab.getAttribute('data-build-selected-floor'),'3');
+              const wholeCount=Number(await lab.getAttribute('data-build-mesh-count'));
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
+              assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))<wholeCount);
+              await floorInput.fill('2');
+              assert.equal(await floorSelect.inputValue(),'2');
+              assert.equal(await lab.getAttribute('data-build-selected-floor'),'2');
+              await floorInput.fill('6');
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+
+              assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await p.locator('#language').selectOption('ru');
+              assert.match(await lab.locator('[data-build-total]').textContent(),/Высота здания/);
+              await p.locator('#language').selectOption('en');
+              await lab.locator('[data-build-designer=toggle]').click();
+              assert.equal(await lab.getAttribute('data-build-overview'),'false');
+              assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
+
+              await lab.locator('[data-build-action=save]').click();
+              assert.equal(await lab.locator('[role=status]').textContent(),'Saved on this device.');
+              await lab.locator('[data-build-action=reset]').click();
+              assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 0');
+              await lab.locator('[data-build-action=restore]').click();
+              assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
+              await lab.locator('[data-build-action=front]').click();
+              await lab.locator('[data-build-action=top]').click();
+              await lab.locator('[data-build-action=expand]').click();
+              assert.match(await lab.getAttribute('class'),/build3d-expanded/);
+              await lab.locator('[data-build-action=expand]').click();
+              assert.doesNotMatch(await lab.getAttribute('class'),/build3d-expanded/);
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(lang);
+                for(const key of ['emt','tray','drill','sensor','front','top','expand','save','restore']) assert.ok((await lab.locator('[data-build-action='+key+']').textContent()).trim());
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              }
+              await lab.locator('[data-build-action=start]').click();
+              await lab.locator('[data-build-action=start]').click();
+              await lab.locator('[role=status]').filter({hasText:'Practice items: 0'}).waitFor({timeout:30000});
+              await lab.locator('[data-build-action=com]').click();
+              await lab.locator('[data-build-action=restore]').click();
+              assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               await lab.locator('[data-build-action=start]').click();
               assert.equal(await lab.locator('canvas').isVisible(),false);
             }
