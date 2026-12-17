@@ -15,3 +15,27 @@ assert.equal(ddc.measure(cc.model('power',2,26,22),'AC','R','C'),0);
 assert.equal(ddc.measure(cc.model('open',2,26,22),'DC','ACT','0V'),null);
 assert.equal(ddc.measure(cc.model('normal',2,26,22),'DC','ACT','0V'),10);
 console.log('Commissioning: 3 tickets, 5 gates, persistence, fault model and 12 locales OK');
+
+vm.runInContext(fs.readFileSync('virtual-building-systems.js','utf8'),ctx);
+const sys=ctx.window.MB_BUILDING_SYSTEMS;
+assert.equal(sys.cases.length,7);
+for(const [k,v] of Object.entries(sys.L)){assert.equal(v.length,12,k);assert.ok(v.every(Boolean),k)}
+const ids=new Set(sys.nodes.map(n=>n.id));assert.equal(ids.size,sys.nodes.length);
+for(const n of sys.nodes)for(const d of n.deps)assert.ok(ids.has(d),n.id+' dependency '+d);
+assert.ok(sys.nodes.some(n=>n.discipline==='electrical'&&n.planned));
+for(const c of sys.cases){
+  let s=sys.blank();const bad=sys.model(c.id);assert.equal(bad.feedback,0);
+  assert.equal(sys.act(c.id,s,'diagnose',c.fault).diagnosed,false);
+  assert.equal(sys.act(c.id,s,'verify',100).checks.length,0);
+  for(const k of sys.points)s=sys.act(c.id,s,'read',k);
+  s=sys.act(c.id,s,'diagnose','wrong');assert.equal(s.attempts,1);
+  s=sys.act(c.id,s,'diagnose',c.fault);assert.ok(s.diagnosed);
+  s=sys.act(c.id,s,'repair','wrong');assert.equal(s.repaired,false);
+  s=sys.act(c.id,s,'repair',c.fault);assert.ok(s.repaired);
+  s=sys.act(c.id,s,'verify',0);s=sys.act(c.id,s,'verify',100);
+  assert.equal(s.checks.length,2);assert.equal(sys.clean(s).checks.length,2);
+  assert.equal(sys.model(c.id,true,100,{power:false}).feedback,0);
+  assert.equal(sys.model(c.id,true,100,{network:false}).feedback,0);
+}
+assert.equal(sys.clean({diagnosed:true,repaired:true,checks:[0,100]}).checks.length,0);
+console.log('Building systems: 7 tickets, 12 locales, dependency registry, guarded progression and power/network interruptions OK');
