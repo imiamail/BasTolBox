@@ -22,10 +22,26 @@ hint:"Drag to orbit; pinch or scroll to zoom. Select two neighboring points to a
 adjacent:"Choose a neighboring point.|Выберите соседнюю точку.|Виберіть сусідню точку.|Choisissez un point voisin.|Elige un punto vecino.|اختر نقطة مجاورة.|पास का बिंदु चुनें।|ਨੇੜਲਾ ਬਿੰਦੂ ਚੁਣੋ।|قریبی نقطہ چنیں۔|Pumili ng katabing punto.|请选择相邻点。|請選擇相鄰點。",
 mount:"Choose a wall mounting point.|Выберите точку на стене.|Виберіть точку на стіні.|Choisissez un point mural.|Elige un punto de pared.|اختر نقطة على الجدار.|दीवार का बिंदु चुनें।|ਕੰਧ ਦਾ ਬਿੰਦੂ ਚੁਣੋ।|دیوار کا نقطہ چنیں۔|Pumili ng punto sa pader.|请选择墙面安装点。|請選擇牆面安裝點。",
 progress:"Practice items|Элементы монтажа|Елементи монтажу|Éléments posés|Elementos instalados|عناصر التدريب|अभ्यास वस्तुएँ|ਅਭਿਆਸ ਆਈਟਮਾਂ|مشق کے اجزا|Mga practice item|练习项目|練習項目"};
+Object.assign(rows,{
+emt:"EMT conduit|Труба EMT|Труба EMT|Tube EMT|Tubo EMT|أنبوب EMT|EMT पाइप|EMT ਪਾਈਪ|EMT پائپ|EMT conduit|EMT 导管|EMT 導管",
+tray:"Cable tray|Кабельный лоток (Cable tray)|Кабельний лоток (Cable tray)|Chemin de câbles|Bandeja de cables|حامل الكابلات|केबल ट्रे|ਕੇਬਲ ਟਰੇ|کیبل ٹرے|Cable tray|电缆桥架|電纜橋架",
+drill:"Mark drill point|Разметить отверстие (Drill)|Позначити отвір (Drill)|Marquer perçage|Marcar perforación|تحديد نقطة الحفر|ड्रिल बिंदु चिह्नित करें|ਡ੍ਰਿਲ ਬਿੰਦੂ ਨਿਸ਼ਾਨ ਲਗਾਓ|ڈرل کا نشان|Markahan ang butas|标记钻孔点|標記鑽孔點",
+sensor:"Mount sensor|Монтаж датчика (Sensor)|Монтаж датчика (Sensor)|Poser capteur|Montar sensor|تركيب مستشعر|सेंसर लगाएँ|ਸੈਂਸਰ ਲਗਾਓ|سینسر لگائیں|Mount sensor|安装传感器|安裝感測器",
+front:"Front view|Вид спереди|Вид спереду|Vue de face|Vista frontal|منظر أمامي|सामने का दृश्य|ਸਾਹਮਣੇ ਦਾ ਦ੍ਰਿਸ਼|سامنے کا منظر|Front view|正视图|正視圖",
+top:"Top view|Вид сверху|Вид зверху|Vue de dessus|Vista superior|منظر علوي|ऊपर का दृश्य|ਉੱਪਰਲਾ ਦ੍ਰਿਸ਼|اوپر کا منظر|Top view|顶视图|頂視圖",
+expand:"Expand workspace|Развернуть рабочую зону|Розгорнути робочу зону|Agrandir espace|Ampliar área|توسيع مساحة العمل|कार्य क्षेत्र बढ़ाएँ|ਕਾਰਜ ਖੇਤਰ ਵਧਾਓ|جگہ وسیع کریں|Palawakin ang workspace|展开工作区|展開工作區",
+compact:"Exit expanded view|Свернуть рабочую зону|Згорнути робочу зону|Réduire espace|Reducir área|تصغير مساحة العمل|कार्य क्षेत्र छोटा करें|ਕਾਰਜ ਖੇਤਰ ਘਟਾਓ|جگہ مختصر کریں|Ibalik ang workspace|退出展开视图|退出展開視圖",
+save:"Save practice|Сохранить монтаж|Зберегти монтаж|Enregistrer exercice|Guardar práctica|حفظ التدريب|अभ्यास सहेजें|ਅਭਿਆਸ ਸੰਭਾਲੋ|مشق محفوظ کریں|I-save ang pagsasanay|保存练习|儲存練習",
+restore:"Restore practice|Восстановить монтаж|Відновити монтаж|Restaurer exercice|Restaurar práctica|استعادة التدريب|अभ्यास पुनर्स्थापित करें|ਅਭਿਆਸ ਮੁੜ ਲਿਆਓ|مشق بحال کریں|Ibalik ang pagsasanay|恢复练习|還原練習",
+saved:"Saved on this device.|Сохранено на этом устройстве.|Збережено на цьому пристрої.|Enregistré sur cet appareil.|Guardado en este dispositivo.|تم الحفظ على هذا الجهاز.|इस डिवाइस पर सहेजा गया।|ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਸੰਭਾਲਿਆ।|اس آلے پر محفوظ ہوا۔|Naka-save sa device na ito.|已保存在此设备。|已儲存在此裝置。",
+nosave:"No saved practice for this room.|Нет сохранённого монтажа для этого помещения.|Немає збереженого монтажу для цієї кімнати.|Aucun exercice enregistré ici.|No hay práctica guardada aquí.|لا يوجد تدريب محفوظ لهذه الغرفة.|इस कमरे के लिए अभ्यास नहीं मिला।|ਇਸ ਕਮਰੇ ਲਈ ਅਭਿਆਸ ਨਹੀਂ ਮਿਲਿਆ।|اس کمرے کی محفوظ مشق نہیں ملی۔|Walang naka-save para sa silid na ito.|此房间没有保存的练习。|此房間沒有儲存的練習。",
+storage:"Local storage unavailable.|Локальное сохранение недоступно.|Локальне збереження недоступне.|Stockage local indisponible.|Almacenamiento local no disponible.|التخزين المحلي غير متاح.|स्थानीय भंडारण उपलब्ध नहीं है।|ਸਥਾਨਕ ਸਟੋਰੇਜ ਉਪਲਬਧ ਨਹੀਂ।|مقامی اسٹوریج دستیاب نہیں۔|Hindi available ang local storage.|本地存储不可用。|本機儲存不可用。",
+length:"Route length (model units)|Длина трассы (единицы модели)|Довжина траси (одиниці моделі)|Longueur (unités du modèle)|Longitud (unidades del modelo)|طول المسار (وحدات النموذج)|मार्ग लंबाई (मॉडल इकाइयाँ)|ਰੂਟ ਲੰਬਾਈ (ਮਾਡਲ ਇਕਾਈਆਂ)|راستے کی لمبائی (ماڈل یونٹ)|Haba (model units)|路径长度（模型单位）|路徑長度（模型單位）"
+});
 const L=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,v.split("|")]));
 const t=k=>L[k][Math.max(0,langs.indexOf(picker.value))]||L[k][0];
 const url="https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.0.0/babylon.min.js";
-let engine,scene,camera,anchors=[],items=[],pending=null,site="res",mode="route",active=false,generation=0,loadPromise,selectAnchor;
+let engine,scene,camera,anchors=[],items=[],pending=null,site="res",mode="route",active=false,generation=0,loadPromise,selectAnchor,expanded=false;
 const el=(tag,parent,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;parent.append(n);return n};
 const heading=el("h2",host),intro=el("p",host),bar=el("div",host,"is-tabs"),panel=el("div",host),toolbar=el("div",panel,"is-tabs"),canvas=el("canvas",panel,"build3d-canvas"),status=el("p",host),hint=el("p",panel,"is-note"),credit=el("a",host);
 credit.href="https://github.com/BabylonJS/Babylon.js";credit.textContent="Babylon.js · Apache-2.0";credit.target="_blank";credit.rel="noopener noreferrer";
@@ -33,14 +49,21 @@ canvas.tabIndex=0;canvas.setAttribute("aria-label","Virtual Build Lab 3D");statu
 const buttons={};function button(parent,key,fn){const b=el("button",parent);b.type="button";b.dataset.buildAction=key;b.onclick=fn;buttons[key]=b;return b}
 const toggle=button(bar,"start",()=>active?stop():start());
 for(const k of ["res","com"])button(toolbar,k,()=>{if(site!==k){site=k;build();sync()}});
-for(const k of ["route","device"])button(toolbar,k,()=>{mode=k;clearPending();sync()});
+for(const k of ["route","emt","tray","device","sensor","drill"])button(toolbar,k,()=>{mode=k;clearPending();sync()});
 button(toolbar,"view",resetCamera);button(toolbar,"undo",()=>{clearPending();items.pop()?.mesh.dispose();sync()});
 button(toolbar,"reset",()=>{clearPending();for(const i of items)i.mesh.dispose();items=[];sync()});
+const controls=el("div",panel,"is-tabs");
+button(controls,"front",()=>{if(camera){camera.alpha=-Math.PI/2;camera.beta=Math.PI*.46;camera.radius=12}});
+button(controls,"top",()=>{if(camera){camera.alpha=-Math.PI/2;camera.beta=.15;camera.radius=12}});
+button(controls,"expand",()=>{expanded=!expanded;host.classList.toggle("build3d-expanded",expanded);engine?.resize();sync()});
+button(controls,"save",()=>{try{localStorage.setItem("mybas-build3d-v2-"+site,JSON.stringify(items.map(({name,ids})=>({name,ids}))));sync("saved")}catch{sync("storage")}});
+button(controls,"restore",()=>{try{const raw=localStorage.getItem("mybas-build3d-v2-"+site);if(!raw){sync("nosave");return}const records=JSON.parse(raw);if(!Array.isArray(records)||records.length>40||records.some(o=>!o||!["route","emt","tray","device","drill","sensor"].includes(o.name)||!Array.isArray(o.ids)||o.ids.length!==(["route","emt","tray"].includes(o.name)?2:1)||o.ids.some(i=>!Number.isInteger(i)||i<0||i>5)||(["route","emt","tray"].includes(o.name)&&Math.abs(o.ids[0]-o.ids[1])!==1)||(["device","sensor"].includes(o.name)&&![0,5].includes(o.ids[0]))))throw Error("invalid save");const previous=mode;clearPending();for(const item of items)item.mesh.dispose();items=[];for(const o of records){mode=o.name;for(const id of o.ids)selectAnchor?.(id);clearPending()}mode=previous;sync()}catch{sync("storage")}});
+const stats=el("p",panel,"is-note");stats.dataset.buildStats="true";
 const pointBar=el("div",panel,"is-tabs");const pointButtons=Array.from({length:6},(_,i)=>{const b=el("button",pointBar);b.type="button";b.textContent=String(i+1);b.dataset.point=String(i);b.onclick=()=>selectAnchor?.(i);return b});
-function sync(message){heading.textContent=t("title");intro.textContent=t("intro");hint.textContent=t("hint");for(const [k,b] of Object.entries(buttons))b.textContent=t(k==="start"&&active?"close":k);for(const k of ["res","com"])buttons[k].setAttribute("aria-pressed",String(k===site));for(const k of ["route","device"])buttons[k].setAttribute("aria-pressed",String(k===mode));for(const [i,b] of pointButtons.entries()){b.setAttribute("aria-label",String(i+1));b.setAttribute("aria-pressed",String(pending?.metadata?.anchor===i));b.disabled=mode==="device"&&![0,5].includes(i)}buttons.undo.disabled=!items.length;buttons.reset.disabled=!items.length;status.textContent=message?t(message):active?t("progress")+": "+items.length:"";}
+function sync(message){heading.textContent=t("title");intro.textContent=t("intro");hint.textContent=t("hint");for(const [k,b] of Object.entries(buttons))b.textContent=t(k==="start"&&active?"close":k==="expand"&&expanded?"compact":k);for(const k of ["res","com"])buttons[k].setAttribute("aria-pressed",String(k===site));for(const k of ["route","emt","tray","device","sensor","drill"])buttons[k].setAttribute("aria-pressed",String(k===mode));for(const [i,b] of pointButtons.entries()){b.setAttribute("aria-label",String(i+1));b.setAttribute("aria-pressed",String(pending?.metadata?.anchor===i));b.disabled=["device","sensor"].includes(mode)&&![0,5].includes(i)}buttons.undo.disabled=!items.length;buttons.reset.disabled=!items.length;stats.textContent=t("length")+": "+items.reduce((sum,o)=>sum+(o.length||0),0).toFixed(2);status.textContent=message?t(message):active?t("progress")+": "+items.length:"";}
 function load(){if(window.BABYLON)return Promise.resolve();if(loadPromise)return loadPromise;loadPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.crossOrigin="anonymous";const fail=()=>{clearTimeout(timer);s.remove();reject(new Error("3D dependency unavailable"))};const timer=setTimeout(fail,18000);s.onload=()=>{clearTimeout(timer);window.BABYLON?resolve():fail()};s.onerror=fail;document.head.append(s)}).catch(e=>{loadPromise=null;throw e});return loadPromise}
 async function start(){active=true;const token=++generation;toggle.disabled=true;sync("loading");try{await load();if(token!==generation)return;if(!BABYLON.Engine.isSupported())throw new Error("WebGL");panel.hidden=false;engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,doNotHandleContextLost:false},false);engine.setHardwareScalingLevel(Math.max(1,(devicePixelRatio||1)/1.5));build();engine.runRenderLoop(()=>{if(!document.hidden&&scene)scene.render()});engine.resize();sync()}catch{if(token===generation){stop();sync("unavailable")}}finally{toggle.disabled=false}}
-function stop(){generation++;active=false;scene?.dispose();engine?.dispose();scene=engine=camera=null;selectAnchor=null;anchors=[];items=[];pending=null;panel.hidden=true;toggle.disabled=false;sync()}
+function stop(){generation++;active=false;scene?.dispose();engine?.dispose();scene=engine=camera=null;selectAnchor=null;anchors=[];items=[];pending=null;panel.hidden=true;expanded=false;host.classList.remove("build3d-expanded");toggle.disabled=false;sync()}
 function resetCamera(){if(!camera)return;camera.alpha=-Math.PI*.28;camera.beta=Math.PI*.34;camera.radius=13;camera.setTarget(new BABYLON.Vector3(0,1.1,0))}
 function clearPending(){if(pending)pending.material=anchorMat;pending=null}
 let anchorMat,selectedMat;
@@ -49,7 +72,7 @@ camera=new B.ArcRotateCamera("orbit",0,0,13,new B.Vector3(0,1,0),scene);camera.a
 const hemi=new B.HemisphericLight("sky",new B.Vector3(0,1,0),scene);hemi.intensity=.85;const light=new B.DirectionalLight("sun",new B.Vector3(-.5,-1,.6),scene);light.intensity=1.4;light.position=new B.Vector3(5,8,-5);
 const shadow=new B.ShadowGenerator(512,light);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=12;
 const mat=(name,hex,metal=false)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(metal ? .5 : .08,metal ? .5 : .08,metal ? .5 : .08);return m};
-const concrete=mat("concrete","#9da8ad"),wood=mat("wood","#bc8d5c"),steel=mat("steel","#6e8a9c",true),wall=mat("wall","#c2cdd0"),duct=mat("duct","#aab9bf",true),device=mat("device","#edf4f5"),cable=mat("cable",site==="com"?"#39d5df":"#f8ce73",true);anchorMat=mat("anchor","#38d9b0");anchorMat.emissiveColor=new B.Color3(.08,.55,.38);selectedMat=mat("selected","#ffd06a");selectedMat.emissiveColor=new B.Color3(.8,.38,.04);
+const copper=mat("copper","#c98646",true),black=mat("black","#202a31"),glass=mat("glass","#7baab7"),white=mat("white","#e7ebed"),orange=mat("mark","#e98542");const concrete=mat("concrete","#9da8ad"),wood=mat("wood","#bc8d5c"),steel=mat("steel","#6e8a9c",true),wall=mat("wall","#c2cdd0"),duct=mat("duct","#aab9bf",true),device=mat("device","#edf4f5"),cable=mat("cable",site==="com"?"#39d5df":"#f8ce73",true);anchorMat=mat("anchor","#38d9b0");anchorMat.emissiveColor=new B.Color3(.08,.55,.38);selectedMat=mat("selected","#ffd06a");selectedMat.emissiveColor=new B.Color3(.8,.38,.04);
 function box(name,w,h,d,x,y,z,m,cast=true){const o=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=m;o.isPickable=false;o.receiveShadows=true;if(cast)shadow.addShadowCaster(o);return o}
 box("floor",8,.2,6,0,-.12,0,concrete,false);
 for(let x=-3.5;x<4;x+=.5){box("floorJoint",.012,.004,6,x,.001,0,steel,false)}
@@ -57,13 +80,41 @@ for(let z=-2.5;z<3;z+=.5)box("floorJoint",8,.004,.012,0,.001,z,steel,false);
 box("back wall",8,3.2,.12,0,1.6,3,wall,false);box("side wall",.12,3.2,6,-4,1.6,0,wall,false);
 if(site==="res"){for(let x=-3.8;x<4;x+=.65)box("stud",.085,3.12,.17,x,1.56,2.86,wood);for(let z=-2.8;z<3;z+=.65)box("stud",.17,3.12,.085,-3.85,1.56,z,wood);for(const y of [.08,3.14]){box("plate",8,.12,.2,0,y,2.85,wood);box("plate",.2,.12,6,-3.85,y,0,wood)}}
 else{for(const x of [-3.8,0,3.8])box("column",.22,3.2,.25,x,1.6,2.75,steel);for(const x of [-3.65,0,3.65])box("ceiling beam",.18,.25,5.7,x,3.05,0,steel);box("duct",6.2,.5,.68,.1,2.77,1.2,duct);box("duct drop",.6,.9,.68,2.8,2.22,1.2,duct);for(let x=-2.7;x<3;x+=1.1)box("duct seam",.05,.53,.71,x,2.77,1.2,steel);box("control panel",.74,1,.22,-2.9,1.45,2.72,device);box("panel face",.6,.78,.025,-2.9,1.45,2.58,steel)}
+// Original stylized context geometry; all dimensions are model units, not installation instructions.
+box("door jamb left",.10,2.25,.14,2.55,1.125,2.63,site==="res"?wood:steel);
+box("door jamb right",.10,2.25,.14,3.55,1.125,2.63,site==="res"?wood:steel);
+box("door lintel",1.1,.12,.14,3.05,2.25,2.63,site==="res"?wood:steel);
+box("door leaf",.9,2.12,.055,3.05,1.06,2.69,site==="res"?wood:white);
+box("door handle",.12,.055,.08,3.38,1.02,2.63,steel);
+if(site==="res"){
+  box("window frame",1.65,1.2,.1,-1.0,1.8,2.63,white);
+  box("window glass",1.46,1.01,.04,-1.0,1.8,2.54,glass);
+  box("window mullion",.055,1.05,.055,-1.0,1.8,2.49,white);
+  box("fan coil cabinet",1.25,.52,.32,-2.8,.38,2.48,device);
+  for(let i=0;i<8;i++)box("fan coil grille",.92,.018,.018,-2.8,.23+i*.038,2.31,black,false);
+}else{
+  box("mechanical unit",1.5,1.15,.7,-.35,.65,2.36,device);
+  for(let i=0;i<10;i++)box("mechanical grille",.85,.022,.02,-.35,.35+i*.065,1.99,black,false);
+  for(const x of [-.78,-.57]){const pipe=B.MeshBuilder.CreateTube("service pipe",{path:[new B.Vector3(x,1.2,2.3),new B.Vector3(x,2.25,2.3),new B.Vector3(x+1,2.25,2.3)],radius:.045,tessellation:12},scene);pipe.material=copper;pipe.isPickable=false;shadow.addShadowCaster(pipe)}
+  for(const x of [-2.3,0,2.3]){box("ceiling light",.34,.09,1.1,x,2.92,-.65,white);box("light diffuser",.28,.025,1.02,x,2.86,-.65,device,false)}
+}
+box("workbench top",1.7,.1,.72,-1.9,.92,-1.65,wood);
+for(const x of [-2.65,-1.15])for(const z of [-1.94,-1.36])box("workbench leg",.075,.86,.075,x,.43,z,steel);
+box("tool case",.46,.22,.34,-2.16,1.08,-1.65,black);
+box("tool case latch",.14,.05,.03,-2.16,1.08,-1.84,orange);
 items=[];pending=null;anchors=[];const pos=[[-2.2,1.2,2.64],[-2.2,2.45,2.64],[-.8,2.45,2.64],[.6,2.45,2.64],[2,2.45,2.64],[2,1.2,2.64]];
 for(let i=0;i<pos.length;i++){const a=B.MeshBuilder.CreateSphere("point-"+i,{diameter:.22,segments:12},scene);a.position.set(...pos[i]);a.material=anchorMat;a.metadata={anchor:i};anchors.push(a)}
 scene.onPointerObservable.add(info=>{const mesh=info.pickInfo?.pickedMesh;if(mesh?.metadata?.anchor===undefined)return;choose(mesh.metadata.anchor)},B.PointerEventTypes.POINTERTAP);
-function place(name,mesh,ids){mesh.isPickable=false;shadow.addShadowCaster(mesh);items.push({name,mesh,ids});sync()}
-function choose(i){const a=anchors[i];if(mode==="device"){clearPending();if(![0,5].includes(i)){sync("mount");return}if(items.some(o=>o.name==="device"&&o.ids[0]===i))return;const m=box("mounted device",.32,.42,.15,a.position.x,a.position.y,a.position.z-.16,device);place("device",m,[i]);return}
+function place(name,mesh,ids,length=0){mesh.isPickable=false;shadow.addShadowCaster(mesh);items.push({name,mesh,ids,length});sync()}
+function choose(i){const a=anchors[i];if(!a)return;
+if(mode==="drill"){clearPending();if(items.some(o=>o.name===mode&&o.ids[0]===i))return;const m=B.MeshBuilder.CreateTorus("drill layout marker",{diameter:.29,thickness:.045,tessellation:24},scene);m.rotation.x=Math.PI/2;m.position.copyFrom(a.position);m.position.z-=.11;m.material=orange;place(mode,m,[i]);return}
+if(["device","sensor"].includes(mode)){clearPending();if(![0,5].includes(i)){sync("mount");return}if(items.some(o=>["device","sensor"].includes(o.name)&&o.ids[0]===i))return;const m=box(mode==="sensor"?"mounted sensor":"mounted device",mode==="sensor"?.22:.32,mode==="sensor"?.25:.42,.15,a.position.x,a.position.y,a.position.z-.20,mode==="sensor"?white:device);place(mode,m,[i]);return}
 if(!pending){pending=a;a.material=selectedMat;sync();return}const j=pending.metadata.anchor;if(j===i){clearPending();sync();return}if(Math.abs(i-j)!==1){sync("adjacent");return}
-if(!items.some(o=>o.name==="route"&&o.ids.includes(i)&&o.ids.includes(j))){const m=B.MeshBuilder.CreateTube("installed cable",{path:[pending.position.clone(),a.position.clone()],radius:site==="com" ? .043 : .025,tessellation:12},scene);m.material=cable;place("route",m,[i,j])}clearPending();sync()}
+if(!items.some(o=>["route","emt","tray"].includes(o.name)&&o.ids.includes(i)&&o.ids.includes(j))){
+const p=pending.position.clone(),q=a.position.clone();const length=B.Vector3.Distance(p,q);p.z-=.15;q.z-=.15;let m;
+if(mode==="tray"){m=box("installed tray",.30,length,.15,0,0,0,steel,false);m.position.copyFrom(p.add(q).scale(.5));m.rotation.z=Math.atan2(q.y-p.y,q.x-p.x)-Math.PI/2}
+else{m=B.MeshBuilder.CreateTube(mode==="emt"?"installed EMT":"installed cable",{path:[p,q],radius:mode==="emt"?.065:site==="com"?.043:.025,tessellation:16},scene);m.material=mode==="emt"?steel:cable}
+place(mode,m,[i,j],length)}clearPending();sync()}
 selectAnchor=choose;host.dataset.scene=site;}
 window.addEventListener("resize",()=>engine?.resize());window.addEventListener("pagehide",stop);picker.addEventListener("change",()=>sync());sync();
 })();
