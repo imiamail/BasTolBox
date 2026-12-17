@@ -215,6 +215,10 @@ jobs:
               assert.ok(Number(await lab.getAttribute('data-build-batches'))>0);
               const selectWorkspace=async key=>{const tab=lab.locator('[data-build-workspace='+key+']');if(await tab.getAttribute('aria-selected')!=='true')await tab.click();assert.equal(await tab.getAttribute('aria-selected'),'true')};
               assert.equal(await lab.locator('[role=tab]').count(),7);
+              assert.equal(await lab.locator('.build3d-control-group').count(),2);
+              assert.equal(await lab.locator('.build3d-control-group').first().locator('[data-build-view]').count(),3);
+              assert.equal(await lab.locator('.build3d-control-group').last().locator('[data-build-view]').count(),6);
+              assert.equal(await lab.locator('.build3d-control-group').last().locator('[data-build-workspace=tools]').count(),1);
               assert.equal(await lab.locator('[data-build-workspace-panel=model]').isVisible(),true);
               assert.equal(await lab.locator('[data-build-workspace-panel=reno]').isVisible(),false);
               assert.ok(await lab.locator('canvas').evaluate((c)=>c.compareDocumentPosition(document.querySelector('.build3d-designer'))&Node.DOCUMENT_POSITION_FOLLOWING));
@@ -1150,6 +1154,7 @@ jobs:
               const mainSimulator=p.locator('#mb-3d-entry');
               await mainSimulator.waitFor();
               assert.equal(await mainSimulator.getAttribute('data-path'),'simulator');
+              assert.match(await p.locator('#mb-paths [data-path=building] h2').textContent(),/BAS & Electrical training lab/);
               assert.match(await mainSimulator.getAttribute('href'),/installation-studio\.html\?view=3d&lang=en#build3d/);
               assert.ok(await mainSimulator.evaluate(a=>document.querySelector('.welcome-hero').nextElementSibling===a));
               assert.ok(await mainSimulator.evaluate(a=>a.compareDocumentPosition(document.querySelector('#mb-academy-entry'))&Node.DOCUMENT_POSITION_FOLLOWING));
