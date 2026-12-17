@@ -696,6 +696,36 @@ jobs:
               await importProject(legacyProject);
               await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
               assert.equal(await lab.getAttribute('data-build-passport-count'),'0');
+              // Official documentation search: only explicit manufacturer and model, no private passport data.
+              const intelControl=key=>lab.locator('[data-build-intel='+key+']');
+              assert.equal(await intelControl('use').isDisabled(),true);
+              assert.equal(await intelControl('data').getAttribute('href'),null);
+              await importProject(passportProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
+              await passControl('list').selectOption('0');
+              await intelControl('use').click();
+              assert.equal(await intelControl('make').inputValue(),'Example manufacturer');
+              assert.equal(await intelControl('model').inputValue(),'Demo model');
+              let documentQuery=new URL(await intelControl('wire').getAttribute('href')).searchParams.get('q');
+              assert.equal(documentQuery,'"Example manufacturer" "Demo model" wiring installation manual');
+              assert.ok(!documentQuery.includes('SN-001')&&!documentQuery.includes('FCU-205'));
+              await intelControl('make').fill('Distech  Controls');
+              await intelControl('model').fill('ECY-S1000');
+              assert.equal(await intelControl('portal').getAttribute('href'),'https://docs.distech-controls.com/');
+              documentQuery=new URL(await intelControl('data').getAttribute('href')).searchParams.get('q');
+              assert.ok(documentQuery.includes('site:distech-controls.com')&&documentQuery.includes('ECY-S1000'));
+              await intelControl('make').fill('Belimo');
+              assert.equal(await intelControl('portal').getAttribute('href'),'https://www.belimo.com/ca/en_US/downloadcenter');
+              await intelControl('model').fill('');
+              assert.equal(await intelControl('wire').getAttribute('href'),null);
+              await importProject(legacyProject);
+              await projectStatus.filter({hasText:'Building loaded.'}).waitFor();
+              assert.equal(await intelControl('make').inputValue(),'');
+              for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(lang);
+                assert.ok((await intelControl('wire').textContent()).trim());
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              }
               await layers.locator('[data-build-system=none]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
               await lab.locator('[data-build-floor=cutaway]').click();
