@@ -722,7 +722,7 @@ if(!cutaway&&!glassView&&!systems.size&&!verticalRoutes.length){block("tower roo
 function applyArchitecturalTextures(B){
  // Small generated textures; no external downloads, no copyrighted assets.
  const a=towerMat.slice(5+systemKeys.length);
- function texture(mat,name,paint){const t=new B.DynamicTexture("arch "+name,{width:128,height:128},scene,false);const ctx=t.getContext();paint(ctx);t.update();t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;mat.diffuseTexture=t;mat.specularColor=new B.Color3(.08,.08,.08)}
+ function texture(mat,name,paint){const t=new B.DynamicTexture("arch "+name,{width:128,height:128},scene,true,B.Texture.TRILINEAR_SAMPLINGMODE);const ctx=t.getContext();paint(ctx);t.update();t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;mat.diffuseTexture=t;mat.specularColor=new B.Color3(.08,.08,.08)}
  texture(a[6],"stone",ctx=>{ctx.fillStyle="#eeeeeb";ctx.fillRect(0,0,128,128);ctx.strokeStyle="#c8c9c5";ctx.lineWidth=1;for(let y=0;y<128;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(128,y);ctx.stroke();for(let x=(y/32%2)*32;x<128;x+=64){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+32);ctx.stroke()}}});
  texture(a[10],"oak",ctx=>{ctx.fillStyle="#ded0bb";ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=16){ctx.fillStyle=y%32===0?"#c9b79d":"#e4d7c4";ctx.fillRect(0,y,128,15);ctx.fillStyle="#b3a18a";ctx.fillRect(0,y,128,1);for(let j=0;j<5;j++){ctx.strokeStyle="rgba(105,75,40,.10)";ctx.beginPath();ctx.moveTo(0,y+2+j*2);ctx.bezierCurveTo(38,y+j*2+5,72,y+j*2,128,y+j*2+3);ctx.stroke()}}});
  texture(a[11],"fabric",ctx=>{ctx.fillStyle="#cbd2d1";ctx.fillRect(0,0,128,128);ctx.fillStyle="rgba(50,65,65,.11)";for(let i=0;i<128;i+=4){ctx.fillRect(i,0,1,128);ctx.fillRect(0,i,128,1)}});
