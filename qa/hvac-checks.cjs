@@ -7,3 +7,6 @@ let n=0;for(const t of d.topics){assert.equal(t.title.length,12,t.id);assert.ok(
 assert.equal(n,44);console.log('HVAC bank: 13 modules, 44 keyed questions and 12 navigation locales validated. Detailed lessons currently EN/RU.');
 
 vm.runInNewContext(fs.readFileSync('hvac-locales.js','utf8'),context);for(const [id,locales] of Object.entries(context.window.MB_HVAC_LOCALES)){const t=d.topics.find(x=>x.id===id);assert.ok(t);for(const lang of d.langs.filter(x=>!['en','ru'].includes(x))){const row=locales[lang];assert.equal(row.length,4+t.questions.length);assert.ok(row.slice(0,4).every(x=>typeof x==='string'&&x.trim()));for(const q of row.slice(4)){assert.equal(q.length,3);assert.equal(q[1].split('|').length,4);assert.ok(q.every(Boolean))}}}
+
+// Course covers must be unique by actual file, not just the alias.
+assert.equal(new Set(d.topics.map(t=>d.photos[t.photo][0])).size,d.topics.length,'Duplicate HVAC course cover');
