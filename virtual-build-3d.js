@@ -720,4 +720,5 @@ else{m=B.MeshBuilder.CreateTube(mode==="emt"?"installed EMT":"installed cable",{
 place(mode,m,[i,j],length)}clearPending();sync()}
 selectAnchor=choose;host.dataset.scene=site;}
 window.addEventListener("resize",()=>engine?.resize());if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(engine&&canvas.clientWidth&&canvas.clientHeight)engine.resize()}).observe(canvas);window.addEventListener("pagehide",stop);picker.addEventListener("change",()=>sync());sync();
+if(new URLSearchParams(location.search).get("view")==="3d")start(true);
 })();
