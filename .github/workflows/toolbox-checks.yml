@@ -552,6 +552,14 @@ jobs:
               const sampleCount=Number((await lab.getAttribute('data-build-hvac-trend-samples')).split(',')[0]);await hvac('step').click();assert.equal(Number((await lab.getAttribute('data-build-hvac-trend-samples')).split(',')[0]),sampleCount+1);
               assert.equal(await hvac('trends').locator('svg').count(),2);await hvac('fault').selectOption('normal');assert.equal(await lab.getAttribute('data-build-hvac-alarm-active'),'0');assert.ok(Number(await lab.getAttribute('data-build-hvac-alarm-history'))>0);
               await hvac('fault').selectOption('sensor');assert.equal(await lab.getAttribute('data-build-hvac-alarm-unacked'),'1');await hvac('fault').selectOption('normal');
+              await hvac('schedule').locator(':scope > summary').click();
+              await hvac('schedule-enable').check();assert.equal(await hvac('setpoint').isDisabled(),true);assert.equal(await hvac('setpoint').inputValue(),'22');
+              await hvac('schedule-time').fill('17:59');await hvac('schedule-time').dispatchEvent('change');assert.equal(await lab.getAttribute('data-build-hvac-schedule-occupied'),'true');
+              await hvac('step-all').click();assert.equal(await lab.getAttribute('data-build-hvac-schedule-clock'),'0:18:00');assert.equal(await hvac('setpoint').inputValue(),'18');
+              await hvac('schedule-time').fill('08:00');await hvac('schedule-time').dispatchEvent('change');assert.equal(await hvac('setpoint').inputValue(),'22');
+              await hvac('schedule-day').selectOption('5');assert.equal(await hvac('setpoint').inputValue(),'18');assert.equal(await lab.getAttribute('data-build-hvac-schedule-occupied'),'false');
+              await hvac('zone').selectOption('1');assert.equal(await hvac('setpoint').isDisabled(),false);await hvac('zone').selectOption('0');
+              await hvac('schedule-enable').uncheck();assert.equal(await hvac('setpoint').isDisabled(),false);
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'');
