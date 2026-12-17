@@ -39,3 +39,28 @@ for(const c of sys.cases){
 }
 assert.equal(sys.clean({diagnosed:true,repaired:true,checks:[0,100]}).checks.length,0);
 console.log('Building systems: 7 tickets, 12 locales, dependency registry, guarded progression and power/network interruptions OK');
+
+vm.runInContext(fs.readFileSync('virtual-building-electrical.js','utf8'),ctx);
+const electrical=ctx.window.MB_ELECTRICAL_LAB;
+assert.equal(electrical.cases.length,4);
+for(const [k,v] of Object.entries(electrical.L)){assert.equal(v.length,12,k);assert.ok(v.every(Boolean),k)}
+for(const c of electrical.cases){
+ let s=electrical.clean(null);
+ assert.equal(electrical.model(c.id).light,false);
+ assert.equal(electrical.model(c.id).current,0);
+ assert.equal(electrical.act(c.id,s,'diagnose',c.cause).diagnosed,false);
+ assert.equal(electrical.act(c.id,s,'verify').verified,false);
+ s=electrical.act(c.id,s,'inspect');
+ assert.equal(electrical.act(c.id,s,'diagnose','wrong').diagnosed,false);
+ s=electrical.act(c.id,s,'diagnose',c.cause);
+ assert.ok(s.diagnosed);
+ s=electrical.act(c.id,s,'verify');
+ assert.ok(s.verified);
+ assert.ok(electrical.clean(s).verified);
+ assert.equal(electrical.model(c.id,true).current,5);
+ assert.ok(electrical.model(c.id,true).light);
+}
+assert.equal(electrical.model('c').demandAmps,20);
+assert.equal(electrical.model('c').branch,'tripped');
+assert.equal(electrical.clean({verified:true}).verified,false);
+console.log('Electrical lab: 4 scenarios, 12 locales, load model and guarded progression OK');
