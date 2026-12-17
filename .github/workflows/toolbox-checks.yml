@@ -128,11 +128,11 @@ jobs:
             }
             assert.match(await p.locator('#is-learning').getAttribute('href'),/virtual-building/);
             const lab=p.locator('#build3d'), cdn='https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.0.0/babylon.min.js';
-            assert.equal(await lab.locator('canvas').isVisible(),false);
+            assert.equal(await lab.locator('.build3d-canvas').isVisible(),false);
             await p.route(cdn,r=>r.abort());
             await lab.locator('[data-build-action=start]').click();
             await lab.locator('[role=status]').filter({hasText:'3D unavailable'}).waitFor();
-            assert.equal(await lab.locator('canvas').isVisible(),false);
+            assert.equal(await lab.locator('.build3d-canvas').isVisible(),false);
             await p.unroute(cdn);
             if(process.env.TEST_BROWSER==='chromium'){
               const gl=await p.evaluate(()=>{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))});
@@ -140,7 +140,7 @@ jobs:
               await p.route(cdn,r=>r.fulfill({path:require.resolve('babylonjs/babylon.js'),contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}}));
               await lab.locator('[data-build-action=start]').click();
               await lab.locator('[role=status]').filter({hasText:'Practice items: 0'}).waitFor({timeout:30000});
-              assert.equal(await lab.locator('canvas').isVisible(),true);
+              assert.equal(await lab.locator('.build3d-canvas').isVisible(),true);
               await lab.locator('[data-point="0"]').click();await lab.locator('[data-point="1"]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 1');
               await lab.locator('[data-build-action=device]').click();await lab.locator('[data-point="5"]').click();
@@ -190,6 +190,42 @@ jobs:
               await floorInput.fill('6');
               await lab.locator('[data-build-floor=cutaway]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
+              // Local PNG import, scale calibration and floor-specific 3D wall reconstruction.
+              const planPng=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=600;c.height=400;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,600,400);g.fillStyle='#000';g.fillRect(150,180,300,5);return c.toDataURL().split(',')[1]});
+              await lab.locator('[data-plan-upload]').setInputFiles({name:'sample-plan.png',mimeType:'image/png',buffer:Buffer.from(planPng,'base64')});
+              const plan=lab.locator('[data-plan-canvas]');await plan.waitFor({state:'visible'});
+              await plan.scrollIntoViewIfNeeded();
+              const box=await plan.boundingBox();
+              const tapPlan=async(x,y)=>plan.click({position:{x:box.width*x,y:box.height*y}});
+              await tapPlan(.25,.45);await tapPlan(.75,.45);
+              await tapPlan(.25,.45);await tapPlan(.75,.45);
+              assert.equal(await lab.getAttribute('data-plan-wall-count'),'1');
+              await lab.locator('[data-build-floor=cutaway]').click();
+              assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'1');
+              await lab.locator('[data-plan-action=planUndo]').click();
+              assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'0');
+              await lab.locator('[data-plan-action=planClear]').click();
+              assert.equal(await plan.isVisible(),false);
+              const geometry={format:'mybas-building-geometry',version:1,units:'m',building:{floors:6,buildingWidth:16,buildingDepth:12,floorHeight:4},levels:[{floor:1,walls:[[[-3,0],[3,0]]]}]};
+              const geometryInput=lab.locator('[data-geometry-import]');
+              await geometryInput.setInputFiles({name:'geometry.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(geometry))});
+              await p.waitForFunction(()=>document.querySelector('#build3d').dataset.planRenderedWalls==='1');
+              assert.equal(await lab.getAttribute('data-plan-wall-count'),'1');
+              assert.equal(await lab.getAttribute('data-build-selected-floor'),'1');
+              const downloadGeometry=p.waitForEvent('download');
+              await lab.locator('[data-geometry-export]').click();
+              const geometryFile=await downloadGeometry;
+              const exported=JSON.parse(require('node:fs').readFileSync(await geometryFile.path(),'utf8'));
+              assert.deepEqual(exported,geometry);
+              const bad={...geometry,version:999};
+              await geometryInput.setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
+              await lab.getByText('Invalid geometry file or walls outside the building.').waitFor();
+              assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'1');
+              await lab.locator('[data-plan-action=planClear]').click();
+              assert.equal(await lab.getAttribute('data-plan-wall-count'),'0');
+
+              await lab.locator('[data-build-floor=cutaway]').click();
+
 
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               await p.locator('#language').selectOption('ru');
@@ -223,7 +259,7 @@ jobs:
               await lab.locator('[data-build-action=restore]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               await lab.locator('[data-build-action=start]').click();
-              assert.equal(await lab.locator('canvas').isVisible(),false);
+              assert.equal(await lab.locator('.build3d-canvas').isVisible(),false);
             }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           NODE
