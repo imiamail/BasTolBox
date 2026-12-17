@@ -406,6 +406,7 @@ jobs:
               await eqButton('place').click();
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               assert.match(await eqSlot(3).getAttribute('aria-label'),/Fan coil/);
+              assert.equal(await lab.getAttribute('data-build-mounted-count'),'1');
               await selectWorkspace('install');
               await eqButton('type').selectOption('erv');
               await selectWorkspace('install');
