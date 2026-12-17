@@ -454,10 +454,12 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'3');
               const hvac=key=>lab.locator('[data-build-hvac='+key+']');
               assert.equal(await hvac('mode').isVisible(),true);
+              assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:idle');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'off');
               await hvac('setpoint').fill('24');
               await hvac('setpoint').dispatchEvent('change');
               await hvac('mode').selectOption('heat');
+              assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:active');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'heat');
               assert.equal(await lab.getAttribute('data-build-hvac-fan'),'true');
               for(let i=0;i<10;i++)await hvac('step').click();
@@ -490,6 +492,7 @@ jobs:
               await hvac('step').click();
               assert.equal(await lab.getAttribute('data-build-hvac-temp'),'23.80');
               await hvac('fault').selectOption('sensor');
+              assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:fault');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'off');
               await hvac('step').click();
               assert.equal(await lab.getAttribute('data-build-hvac-temp'),'23.80');
@@ -498,11 +501,13 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-hvac-valve'),'100');
               assert.equal(await lab.getAttribute('data-build-hvac-fan-proof'),'true');
               await hvac('reset').click();
+              assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'3:idle');
               assert.equal(await lab.getAttribute('data-build-hvac-temp'),'22.00');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'off');
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inspected-slot'),'');
+              assert.equal(await lab.getAttribute('data-build-hvac-indicators'),'');
               await selectWorkspace('install');
               await eqButton('type').selectOption('erv');
               await selectWorkspace('install');
