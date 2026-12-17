@@ -229,6 +229,16 @@ jobs:
               const cell=i=>planner.locator('[data-build-plan-cell="'+i+'"]');
               await cell(0).click(); await cell(9).click();
               assert.equal(await lab.getAttribute('data-build-plan-zones'),'1');
+              const smart=lab.locator('details').filter({has:p.locator('[data-smart-route=clear]')});
+              await smart.locator('summary').click();
+              const sc=i=>smart.locator('[data-smart-cell="'+i+'"]');
+              assert.equal(await sc(0).isDisabled(),true,'Room cells must block routing');
+              await sc(2).click(); await sc(16).click();
+              assert.equal(await lab.getAttribute('data-smart-route-cells'),'5');
+              assert.ok(Number(await lab.getAttribute('data-smart-route-length'))>0);
+              await smart.locator('[data-smart-route=clear]').click();
+              assert.equal(await lab.getAttribute('data-smart-route-cells'),'0');
+              await smart.locator('summary').click();
               const customMeshCount=Number(await lab.getAttribute('data-build-mesh-count'));
               assert.ok(customMeshCount>0);
               await cell(2).click(); await cell(8).click();
