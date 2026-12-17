@@ -206,6 +206,24 @@ jobs:
               assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'0');
               await lab.locator('[data-plan-action=planClear]').click();
               assert.equal(await plan.isVisible(),false);
+              const geometry={format:'mybas-building-geometry',version:1,units:'m',building:{floors:6,buildingWidth:16,buildingDepth:12,floorHeight:4},levels:[{floor:1,walls:[[[-3,0],[3,0]]]}]};
+              const geometryInput=lab.locator('[data-geometry-import]');
+              await geometryInput.setInputFiles({name:'geometry.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(geometry))});
+              await p.waitForFunction(()=>document.querySelector('#build3d').dataset.planRenderedWalls==='1');
+              assert.equal(await lab.getAttribute('data-plan-wall-count'),'1');
+              assert.equal(await lab.getAttribute('data-build-selected-floor'),'1');
+              const downloadGeometry=p.waitForEvent('download');
+              await lab.locator('[data-geometry-export]').click();
+              const geometryFile=await downloadGeometry;
+              const exported=JSON.parse(require('node:fs').readFileSync(await geometryFile.path(),'utf8'));
+              assert.deepEqual(exported,geometry);
+              const bad={...geometry,version:999};
+              await geometryInput.setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
+              await lab.getByText('Invalid geometry file or walls outside the building.').waitFor();
+              assert.equal(await lab.getAttribute('data-plan-rendered-walls'),'1');
+              await lab.locator('[data-plan-action=planClear]').click();
+              assert.equal(await lab.getAttribute('data-plan-wall-count'),'0');
+
               await lab.locator('[data-build-floor=cutaway]').click();
 
 
