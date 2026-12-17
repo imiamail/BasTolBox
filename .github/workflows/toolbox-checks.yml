@@ -159,12 +159,12 @@ jobs:
               await p.locator('#mb-academy-entry').waitFor();
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
-              assert.equal(await p.locator('#mb-paths .mb-path-card').count(),5);
-              assert.deepEqual(await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path)),['hvac','study','field','calc','markup']);
+              assert.equal(await p.locator('#mb-paths .mb-path-card').count(),6);
+              assert.deepEqual(await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path)),['building','hvac','study','field','calc','markup']);
               assert.equal(await p.locator('#mb-paths > :last-child.mb-quick').count(),1);
               assert.equal(await p.locator('#mb-paths > :nth-last-child(2)').getAttribute('data-path'),'markup');
               assert.equal(await p.locator('#mb-paths .mb-quick-grid > *').count(),8);
-              assert.deepEqual((await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path))).sort(),['calc','field','hvac','markup','study']);
+              assert.deepEqual((await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path))).sort(),['building','calc','field','hvac','markup','study']);
               assert.match(await p.locator('#mb-paths [data-path="markup"]').getAttribute('href'),/field-markup\.html/);
               assert.equal(await p.locator('#home-pane .welcome-actions').isVisible(),false);
               assert.equal(await p.locator('#home-pane .mb-home-editorial').isVisible(),false);
