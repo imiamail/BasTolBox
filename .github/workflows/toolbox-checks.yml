@@ -959,7 +959,14 @@ jobs:
               await answer.selectOption(correctAnswer==='fuse'?'coil':'fuse');await diagnose.click();assert.equal(await lab.getAttribute('data-build-cabinet-diagnosis'),'retry');
               await answer.selectOption(correctAnswer);await diagnose.click();assert.equal(await lab.getAttribute('data-build-cabinet-diagnosis'),'pass');assert.equal(await diagnose.isDisabled(),true);
               await challenge.click();assert.equal(await lab.getAttribute('data-build-cabinet-challenge'),'false');assert.equal(await lab.getAttribute('data-build-cabinet-coil-voltage'),'0');
-              await power.click();await power.click();assert.equal(await lab.getAttribute('data-build-cabinet-coil-voltage'),'0');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'false');
+              assert.equal(await lab.getAttribute('data-build-cabinet-solved'),'1');assert.equal(await lab.getAttribute('data-build-cabinet-attempts'),'2');assert.equal(await lab.getAttribute('data-build-cabinet-first-pass'),'0');
+              const level=lab.locator('[data-build-interior-action=cabinet-level]');await level.selectOption('advanced');await challenge.click();
+              const sourceReading=await lab.getAttribute('data-build-cabinet-meter');await measure.click();
+              await redProbe.selectOption('coil');await measure.click();assert.equal(await diagnose.isDisabled(),true);
+              await redProbe.selectOption('bus');await measure.click();const busReading=await lab.getAttribute('data-build-cabinet-meter');
+              await answer.selectOption(sourceReading==='0.00'?'source':busReading==='0.00'?'fuse':'coil');await diagnose.click();assert.equal(await lab.getAttribute('data-build-cabinet-diagnosis'),'pass');
+              assert.equal(await lab.getAttribute('data-build-cabinet-solved'),'2');assert.equal(await lab.getAttribute('data-build-cabinet-attempts'),'3');assert.equal(await lab.getAttribute('data-build-cabinet-first-pass'),'1');
+              await challenge.click();await power.click();await power.click();assert.equal(await lab.getAttribute('data-build-cabinet-coil-voltage'),'0');assert.equal(await lab.getAttribute('data-build-cabinet-relay'),'false');
               await cabinetFocus.click();
               assert.equal(await lab.getAttribute('data-build-cabinet-focus'),'false');
               assert.equal(await lab.getAttribute('data-build-inside-position'),beforeCabinetFocus);
