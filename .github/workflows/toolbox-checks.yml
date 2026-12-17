@@ -1073,6 +1073,11 @@ jobs:
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               await lab.locator('[data-build-action=start]').click();
               assert.equal(await lab.locator('canvas').isVisible(),false);
+              await p.goto('http://localhost:8082/index.html?lang=ru');
+              await p.locator('#mb-3d-entry').click();
+              await p.waitForFunction(()=>document.querySelector('#build3d')?.dataset.buildOverview==='true',{},{timeout:30000});
+              assert.equal(await p.locator('#language').inputValue(),'ru');
+              assert.equal(await p.locator('#build3d canvas').isVisible(),true);
             }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           NODE
@@ -1142,6 +1147,12 @@ jobs:
               await p.locator('[data-dock="home"]').click();
               await p.locator('.welcome-hero').waitFor();
               await p.locator('#mb-academy-entry').waitFor();
+              const mainSimulator=p.locator('#mb-3d-entry');
+              await mainSimulator.waitFor();
+              assert.equal(await mainSimulator.getAttribute('data-path'),'simulator');
+              assert.match(await mainSimulator.getAttribute('href'),/installation-studio\.html\?view=3d&lang=en#build3d/);
+              assert.ok(await mainSimulator.evaluate(a=>document.querySelector('.welcome-hero').nextElementSibling===a));
+              assert.ok(await mainSimulator.evaluate(a=>a.compareDocumentPosition(document.querySelector('#mb-academy-entry'))&Node.DOCUMENT_POSITION_FOLLOWING));
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               assert.equal(await p.locator('#mb-paths .mb-path-card').count(),6);
