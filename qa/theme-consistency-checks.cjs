@@ -117,9 +117,21 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // EMT sequential mark animation uses calculator sheets, including middle-first saddle order.
  await p.setViewportSize({width:390,height:844});await p.emulateMedia({reducedMotion:'reduce'});
  await p.goto(base+'index.html?lang=ru&tool=0:1');
- await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();
+ const animationTab=p.locator('#mb-calc-toolbar button[data-mb-calc-view=animation]');
  const steps=p.locator('#mb-emt-steps');
- await steps.waitFor();
+ await animationTab.waitFor();assert.equal(await animationTab.innerText(),'Анимация');
+ await animationTab.click();await steps.waitFor();
+ assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ assert.equal(await p.locator('#form').isVisible(),false);
+ assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
+ assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).overflowY),'visible');
+ assert.equal(await p.locator('#mb-emt-animation-notice').isVisible(),false);
+ assert.equal(await p.locator('#out').evaluate(n=>[...n.children].filter(el=>!el.matches('.mb-emt-steps,.validation-report')&&getComputedStyle(el).display!=='none').length),0);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ assert.equal(await p.locator('#form').isVisible(),true);
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ 
  assert.equal(await steps.locator('select option').count(),2);
  // The calculator's corrected Klein sequence starts at the FAR mark, M2.
  const profile=steps.locator('canvas'),play=steps.locator('[data-emt-play]');
@@ -288,10 +300,28 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await steps.locator('[data-emt-camera=focus]').click();
  assert.equal(await profile.getAttribute('data-focus'),'false');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ // Direct lesson links, switching to another bend, and returning from invalid dimensions.
+ await p.goto(base+'index.html?lang=ru&tool=0:1&view=animation');await steps.waitFor();
+ assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#f1').fill('0');
+ await animationTab.click();
+ await p.locator('#mb-emt-animation-notice').waitFor();assert.equal(await steps.count(),0);
+ await p.locator('#mb-emt-animation-notice button').click();
+ await p.locator('#f1').fill('6');
+ await animationTab.click();await steps.waitFor();
+ await steps.locator('[data-emt-view="3d"]').click();
+ await p.locator('#mb-calc-tool').selectOption('0');await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.bends==='1');
+ assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ assert.equal(await profile.getAttribute('data-mode'),'technique');
+ await p.locator('#mb-calc-tool').selectOption('10');await p.waitForFunction(()=>document.querySelector('#mb-calc-toolbar button[data-mb-calc-view=animation]')?.hidden===true);
+ assert.notEqual(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  // All supported locales expose the cumulative animation and model-only reference level.
  await p.setViewportSize({width:320,height:844});
  for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
-  await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+  await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await animationTab.click();await steps.waitFor();
+  assert.ok((await animationTab.innerText()).trim());
+  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
   assert.ok((await steps.locator('.mb-emt-tech-instruction').innerText()).trim());
   assert.equal(await profile.getAttribute('data-mode'),'technique');
@@ -307,6 +337,11 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // The legacy global section grid used to split the trainer into two narrow desktop columns.
  await p.setViewportSize({width:1440,height:900});
  await steps.waitFor();
+ assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ assert.equal(await steps.evaluate(n=>getComputedStyle(n).display),'grid');
+ assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  const layout=await steps.evaluate(n=>{
   const box=n.getBoundingClientRect(),canvas=n.querySelector('canvas').getBoundingClientRect(),transport=n.querySelector('.mb-emt-transport').getBoundingClientRect();
   return {display:getComputedStyle(n).display,boxWidth:box.width,canvasWidth:canvas.width,canvasBottom:canvas.bottom,transportTop:transport.top,transportWidth:transport.width};
