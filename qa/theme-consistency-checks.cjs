@@ -71,6 +71,25 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.goto(base+'hvac-academy.html?lang=en');await expectTheme(false);
  await choose('system');await expectTheme(true);
  await p.emulateMedia({colorScheme:'light'});await expectTheme(false);
+ // Professional desk: compact information disclosure while keeping functional cards and inputs intact.
+ for(const width of [320,390,1440]){
+  await p.setViewportSize({width,height:844});
+  await p.goto(base+'professional.html?lang=ru#field');await expectTheme(false);
+  const context=p.locator('#pro-context'),summary=p.locator('#pro-context-label');
+  assert.equal(await summary.innerText(),'Только обучение · Безопасность');
+  assert.equal(await context.evaluate(n=>n.open),false);
+  assert.equal(await p.locator('#notice').isVisible(),false);
+  await summary.click();assert.equal(await p.locator('#notice').isVisible(),true);
+  assert.equal(await context.locator('footer a').isVisible(),true);
+  await summary.click();assert.equal(await context.evaluate(n=>n.open),false);
+  const pick=p.locator('#field .mb-workspace-switch select');
+  await pick.selectOption('1');await p.locator('#field-notes').fill('Desk regression note');
+  await pick.selectOption('0');await pick.selectOption('1');
+  assert.equal(await p.locator('#field-notes').inputValue(),'Desk regression note');
+  assert.equal(await p.locator('#field .grid > article:visible').count(),1);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  assert.ok(await p.locator('#field .grid').evaluate(n=>n.getBoundingClientRect().top<document.querySelector('#mb-bottom-dock').getBoundingClientRect().top),'active tool starts above dock at '+width);
+ }
  await ctx.close();
  console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

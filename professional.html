@@ -16,15 +16,46 @@ body.mb-secondary main>#notice{margin:8px 0;padding:8px 12px;font-size:12px;bord
 @media(min-width:1000px){
  body.mb-secondary>main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:8px 18px;align-items:start}
  .pro-hero,main>#notice,main>footer{grid-column:1/-1}
- #tabs.tabs{grid-column:1;grid-row:3;display:flex;flex-direction:column;position:sticky;top:8px;margin:0;background:#fff}
- main>.pane{grid-column:2;grid-row:3;margin:0;min-width:0}
+ #tabs.tabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;position:sticky;top:8px;margin:0;background:#fff}
+ main>.pane{grid-column:2;grid-row:2;margin:0;min-width:0}
  main>.pane>.grid,main>.pane>.card{max-height:max(360px,calc(100dvh - 230px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 }
 @media(max-width:999px){#tabs.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#tabs.tabs button{text-align:center;padding:6px 4px;font-size:12px}.pane{margin-bottom:12px}}
 @media print{body.mb-secondary>main{display:block}main>.pane>.grid,main>.pane>.card{max-height:none;overflow:visible}}
+
+/* Compact workstation: persistent controls, information disclosure, no second landing page. */
+html body.mb-dock-active main>.pro-hero{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;margin:0 0 4px;border-inline-start:0}
+html body.mb-dock-active main>.pro-hero h1{flex:1 1 210px;margin:0;font-size:clamp(20px,2.3vw,26px);line-height:1.2}
+html body.mb-dock-active #pro-context{flex:0 1 auto;min-width:0;max-width:100%;font-size:13px}
+html body.mb-dock-active #pro-context[open]{flex:1 0 100%}
+html body.mb-dock-active #pro-context summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--app-hero-ink);font-weight:650;list-style:none;overflow-wrap:anywhere}
+html body.mb-dock-active #pro-context summary::-webkit-details-marker{display:none}
+html body.mb-dock-active #pro-context summary::before{content:"";flex:none;width:8px;height:8px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(-45deg);margin-inline:4px}
+html body.mb-dock-active #pro-context[open] summary::before{transform:rotate(45deg)}
+html body.mb-dock-active #pro-context summary:focus-visible{outline:2px solid var(--app-hero-ink)!important;outline-offset:1px}
+html body.mb-dock-active #pro-context #notice{margin:6px 0!important;font-size:13px;padding:8px 10px}
+html body.mb-dock-active #pro-context footer{border-color:var(--app-hero-muted);padding:7px 0 0;margin:7px 0 0;color:var(--app-hero-muted)!important;font-size:12px}
+html body.mb-dock-active #pro-context footer a{color:var(--app-hero-ink)!important}
+html body.mb-dock-active main>.pane>h2[data-heading]{position:absolute;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html body.mb-dock-active main>.pane{min-width:0;margin:0}
+html body.mb-dock-active main>.pane>.grid,html body.mb-dock-active main>.pane>.card{margin:0;min-width:0}
+html body.mb-dock-active main>.pane .mb-workspace-switch{margin:0 0 8px}
+html body.mb-dock-active #tabs.tabs{margin:5px 0 8px}
+@media(min-width:1000px){
+ html body.mb-dock-active main>#tabs.tabs{grid-row:2;align-self:start;margin:0}
+ html body.mb-dock-active main>.pane{grid-row:2}
+}
+@media(max-width:580px){
+ html body.mb-dock-active main>.pro-hero{gap:0;padding:8px 11px}
+ html body.mb-dock-active #pro-context{flex-basis:100%}
+ html body.mb-dock-active #pro-context summary{font-size:12px}
+}
+@media print{
+ html body.mb-dock-active main>.pane>h2[data-heading]{position:static;width:auto;height:auto;margin:8px 0!important;clip-path:none;white-space:normal}
+}
 </style></head><body class="mb-secondary"><header><div><a href="index.html">← MyBAS Tools</a><label><span class="muted">Language </span><select id="language" aria-label="Language"><option value="en">🇨🇦 English</option><option value="ru">🇷🇺 Русский</option><option value="uk">🇺🇦 Українська</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option><option value="pa">🇮🇳 ਪੰਜਾਬੀ</option><option value="ur">🇵🇰 اردو</option><option value="tl">🇵🇭 Filipino</option><option value="zh-CN">🇨🇳 简体中文</option><option value="zh-TW">🇹🇼 繁體中文</option></select></label></div></header><main>
-<div class="pro-hero"><div class="eyebrow">MyBAS Tools / Professional Edition</div><h1 id="hero-title">Professional workspace</h1><p id="hero-desc">Practice signal behavior, recognize equipment, learn field terminology and prepare for supervised work.</p></div>
-<div class="links" style="margin:16px 0" hidden><a class="action" id="ls-pro-link" href="learning-studio.html#lab">Virtual laboratories</a></div><div class="notice" id="notice">Training simulations only. Not a wiring specification, code approval or authorization to work. Confirm the approved drawings, manufacturer documentation and applicable safety procedures.</div>
+<div class="pro-hero"><h1 id="hero-title">Professional workspace</h1><details id="pro-context"><summary id="pro-context-label">Training only · Scope &amp; safety</summary><p id="hero-desc">Practice signal behavior, recognize equipment, learn field terminology and prepare for supervised work.</p><div class="notice" id="notice">Training simulations only. Not a wiring specification, code approval or authorization to work. Confirm the approved drawings, manufacturer documentation and applicable safety procedures.</div><footer>MyBAS Tools · Independent educational workspace · <a href="about-project.html#sources">Technical sources and project information</a></footer></details></div>
+<div class="links" style="margin:16px 0" hidden><a class="action" id="ls-pro-link" href="learning-studio.html#lab">Virtual laboratories</a></div>
 <nav class="tabs" aria-label="Workspace" id="tabs"><button type="button" data-tab="lab">Interactive Lab</button><button type="button" data-tab="atlas">Technical Atlas</button><button type="button" data-tab="trouble">Troubleshooting</button><button type="button" data-tab="academy">MyBAS Academy</button><button type="button" data-tab="english">Technical English</button><button type="button" data-tab="field">Field Mode</button></nav>
 <section class="pane" id="lab"><h2 data-heading>Interactive Lab</h2><div class="grid">
 <article class="card"><h3>Analog signal simulator</h3><p>Ideal linear mapping of a normalized command to an analog signal. This is not a device-specific wiring diagram.</p><label class="field">Signal type<select id="signal-type"><option value="v">0–10 V</option><option value="ma">4–20 mA</option><option value="v2">2–10 V</option></select></label><label class="field">Command: <output id="command-out">50%</output><input id="command" type="range" min="0" max="100" step="1" value="50"></label><div id="signal-out" class="value" aria-live="polite">5.00 V</div>
@@ -42,5 +73,5 @@ body.mb-secondary main>#notice{margin:8px 0;padding:8px 12px;font-size:12px;bord
 <section class="pane" id="academy" hidden><h2 data-heading>MyBAS Academy</h2><div class="grid"><article class="card"><h3>Study path</h3><ol><li>Safety, authorization and job hazard assessment.</li><li>Drawings, tags, cable types and circuit identification.</li><li>EMT geometry and material planning.</li><li>Analog and binary BAS points.</li><li>Networks, fiber and commissioning records.</li></ol><div class="links"><a class="action" href="apprenticeship.html">Apprenticeship</a><a class="action" href="field-guides.html#exam-pro">Existing exam practice</a><a class="action" href="field-guides.html#tools">Field tools</a></div></article><article class="card"><h3>Knowledge check</h3><p id="quiz-progress" class="muted"></p><p id="quiz-question"></p><div id="quiz-options" class="quiz-options"></div><p id="quiz-feedback" class="answer" aria-live="polite"></p><button id="quiz-next" class="action primary" disabled>Next</button><button id="quiz-reset" class="action">Reset</button></article></div></section>
 <section class="pane" id="english" hidden><h2 data-heading>Technical English</h2><div class="card"><p>Jobsite vocabulary. Choose a language above to see the translation. Use Show / Next to practice.</p><div class="word" id="word"></div><p id="word-example"></p><p id="word-translation" class="answer" hidden></p><div class="links"><button class="action primary" id="word-show">Show translation</button><button class="action" id="word-next">Next term</button><button class="action" id="word-speak">Listen (if supported)</button></div><p class="muted" id="word-count"></p><p id="speech-status" class="status" aria-live="polite"></p></div></section>
 <section class="pane" id="field" hidden><h2 data-heading>Field Mode</h2><div class="grid"><article class="card"><h3>Pre-task personal checklist</h3><p>Personal reminder only; not a formal inspection, hazard assessment, permit or certification.</p><div id="checks"></div><p id="check-progress" aria-live="polite"></p><button id="check-reset" class="action">Clear checklist</button></article><article class="card"><h3>Local notes</h3><p>Stored only in this browser if storage is available. Avoid client names, addresses, passwords and other confidential details.</p><label class="field">Notes<textarea id="field-notes" maxlength="4000" placeholder="Measurements, tags, questions…"></textarea></label><p class="status" id="save-status" aria-live="polite"></p><button class="action" id="note-copy">Copy notes</button><button class="action" id="note-clear">Clear notes</button></article></div></section>
-<footer>MyBAS Tools · Independent educational workspace · <a href="about-project.html#sources">Technical sources and project information</a></footer>
-</main><script src="professional-locales.js?v=20261215-pro-2" defer></script><script src="professional-workspace.js?v=20261217-pro-desk-3" defer></script><script>document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("ls-pro-link"),p=document.getElementById("language");const sync=()=>{a.href="learning-studio.html?lang="+encodeURIComponent(p.value)+"#lab";a.textContent=({en:"Virtual laboratories",ru:"Виртуальные лаборатории",uk:"Віртуальні лабораторії",fr:"Laboratoires virtuels",es:"Laboratorios virtuales",ar:"مختبرات افتراضية",hi:"वर्चुअल लैब",pa:"ਵਰਚੁਅਲ ਲੈਬ",ur:"ورچوئل لیب",tl:"Virtual labs","zh-CN":"虚拟实验室","zh-TW":"虛擬實驗室"}[p.value]||"Virtual laboratories")+" · Learning Studio →"};p.addEventListener("change",sync);sync()});</script><script src="subject-library.js?v=20261215-dock5-1" defer></script></body></html>
+
+</main><script src="professional-locales.js?v=20261215-pro-2" defer></script><script src="professional-workspace.js?v=20261218-pro-desk-4" defer></script><script>document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("ls-pro-link"),p=document.getElementById("language");const sync=()=>{a.href="learning-studio.html?lang="+encodeURIComponent(p.value)+"#lab";a.textContent=({en:"Virtual laboratories",ru:"Виртуальные лаборатории",uk:"Віртуальні лабораторії",fr:"Laboratoires virtuels",es:"Laboratorios virtuales",ar:"مختبرات افتراضية",hi:"वर्चुअल लैब",pa:"ਵਰਚੁਅਲ ਲੈਬ",ur:"ورچوئل لیب",tl:"Virtual labs","zh-CN":"虚拟实验室","zh-TW":"虛擬實驗室"}[p.value]||"Virtual laboratories")+" · Learning Studio →"};p.addEventListener("change",sync);sync()});</script><script src="subject-library.js?v=20261215-dock5-1" defer></script></body></html>
