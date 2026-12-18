@@ -5,3 +5,23 @@
 .hv-diagram{margin:1rem 0;padding:1rem;border:1px solid #4b8396;border-radius:16px;background:#142d40;color:#eaf6ff}.hv-diagram figcaption{font-size:.78rem;font-weight:700;letter-spacing:.03em;margin-bottom:.75rem;color:#bde5f5}.hv-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;justify-content:center}.hv-node{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.5rem .65rem;border:1px solid #67c5d0;border-radius:8px;background:#20475b;color:#fff;font-size:.75rem;font-weight:800;text-align:center;overflow-wrap:anywhere}.hv-arrow{color:#7fdae2;font-weight:800}.hv-exam-modes{display:flex;flex-wrap:wrap;gap:.75rem}.hv-exam-modes button{flex:1 1 120px;min-height:48px}.hv-course .hv-photo img{object-fit:contain;background:#e6ebee}.hv-quiz .hv-photo img{object-fit:contain;max-height:230px;background:#e6ebee}
 
 .hv-flow+.hv-flow{margin-top:.65rem}.hv-photo-fallback{padding:.7rem;color:inherit;text-align:center;font-size:.85rem}.hv-exam-modes [role=status]{flex-basis:100%;margin:0}.hv-exam-modes [role=status]:empty{display:none}
+
+/* Study desk: use the same view controls and two-pane layout as the calculation desk. */
+.ls-study-desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+.ls-study-head,.ls-study-switch{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-width:0}
+.ls-study-head h2{margin:0;font-size:clamp(19px,3vw,27px);line-height:1.2;overflow-wrap:anywhere}
+.ls-study-head button{flex-shrink:0}
+.ls-study-switch{flex-wrap:wrap;background:#e9eef3;border:1px solid #d4dfe7;padding:5px;border-radius:10px}
+.ls-study-switch button{flex:1 1 100px;min-width:0;min-height:42px;padding:7px 9px;border:1px solid transparent;background:transparent;border-radius:7px;font-size:13px}
+.ls-study-switch button[aria-pressed=true]{background:white;border-color:#c7d7e2;color:#17647b;box-shadow:0 2px 8px #152d4210}
+.ls-study-desk .ls-card{min-width:0;margin:0;overflow-anchor:none}
+.ls-study-desk [hidden]{display:none!important}
+@media(min-width:721px) and (min-height:640px){.ls-study-reading,.ls-study-quiz{max-height:calc(100dvh - 205px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:720px){
+ .ls-study-desk{grid-template-columns:minmax(0,1fr)}
+ .ls-study-switch{gap:4px}
+ .ls-study-switch button{flex:1 1 26%;font-size:12px;min-height:42px;padding:6px}
+ .ls-study-desk:not([data-ls-view=quiz]) .ls-study-quiz,.ls-study-desk[data-ls-view=quiz] .ls-study-reading{display:none}
+ .ls-study-reading,.ls-study-quiz{max-height:max(300px,calc(100dvh - 250px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+@media print{.ls-study-desk{display:block}.ls-study-switch{display:none}.ls-study-desk .ls-card{display:block!important;overflow:visible;max-height:none}.ls-study-reading .ls-block[hidden]{display:block!important}}

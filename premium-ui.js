@@ -71,3 +71,41 @@ refresh();
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
 (()=>{if(!document.getElementById("home-pane"))return;const c=document.createElement("link");c.rel="stylesheet";c.href="home-paths.css?v=20261217-clear-workspaces-1";document.head.append(c);const j=document.createElement("script");j.src="home-paths.js?v=20261217-clear-workspaces-1";document.body.append(j)})();
+/* Compact calculator desk: existing calculation engine, fields and results remain untouched. */
+(()=>{
+"use strict";
+const body=document.body,tabs=document.getElementById("tool-tabs"),guide=document.getElementById("field-guide"),form=document.getElementById("form"),out=document.getElementById("out");
+if(!tabs||!guide||!form||!out)return;
+const media=matchMedia("(max-width:720px)");
+const copy={en:["Tool","Calculation","Inputs","Results","Instructions"],ru:["Инструмент","Расчёт","Ввод","Результат","Инструкция"],uk:["Інструмент","Розрахунок","Ввід","Результат","Інструкція"],fr:["Outil","Calcul","Saisie","Résultats","Instructions"],es:["Herramienta","Cálculo","Datos","Resultados","Instrucciones"],ar:["الأداة","الحساب","الإدخال","النتائج","التعليمات"],hi:["उपकरण","गणना","इनपुट","परिणाम","निर्देश"],pa:["ਟੂਲ","ਗਣਨਾ","ਇਨਪੁੱਟ","ਨਤੀਜੇ","ਹਦਾਇਤਾਂ"],ur:["ٹول","حساب","ان پٹ","نتائج","ہدایات"],tl:["Tool","Kalkulasyon","Input","Resulta","Gabay"],"zh-CN":["工具","计算","输入","结果","说明"],"zh-TW":["工具","計算","輸入","結果","說明"]};
+const bar=document.createElement("div");bar.id="mb-calc-toolbar";bar.hidden=true;guide.before(bar);
+const label=document.createElement("label"),select=document.createElement("select"),labelText=document.createElement("span");select.id="mb-calc-tool";label.htmlFor=select.id;label.append(labelText,select);
+const views=document.createElement("div");views.className="mb-calc-views";views.setAttribute("role","group");
+const buttons={};let mode="",current="",lastOptions="";
+function setMode(next){mode=next;body.dataset.mbCalcView=next;for(const [key,b] of Object.entries(buttons))b.setAttribute("aria-pressed",String(key===next));}
+for(const [k,idx] of [["work",1],["inputs",2],["results",3],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>setMode(k));buttons[k]=b;views.append(b)}
+bar.append(label,views);
+select.addEventListener("change",()=>tabs.querySelectorAll("button")[Number(select.value)]?.click());
+function sync(){
+ const items=[...tabs.querySelectorAll("button")],active=!body.classList.contains("home-active")&&!body.classList.contains("safety-active")&&!tabs.hidden&&items.length>0;
+ bar.hidden=!active;body.classList.toggle("mb-calc-active",active);
+ if(!active){current="";delete body.dataset.mbCalcView;return}
+ const words=copy[document.documentElement.lang]||copy.en;
+ labelText.textContent=words[0];views.setAttribute("aria-label",words[0]);
+ for(const b of Object.values(buttons))b.textContent=words[Number(b.dataset.copy)];
+ const labels=items.map(b=>b.textContent.trim()),signature=JSON.stringify(labels);
+ if(signature!==lastOptions){select.replaceChildren(...labels.map((text,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=text;return o}));lastOptions=signature}
+ const selected=Math.max(0,items.findIndex(b=>b.classList.contains("on")));select.value=String(selected);
+ const id=typeof c!=="undefined"&&typeof j!=="undefined"?c+":"+j:items[selected]?.getAttribute("onclick");
+ if(id!==current||!mode){current=id;setMode(id==="5:4"?"guide":media.matches?(document.getElementById("fields")?.childElementCount?"inputs":"results"):"work")}
+ else if(media.matches&&mode==="work")setMode("inputs");
+ else if(!media.matches&&(mode==="inputs"||mode==="results"))setMode("work");
+ else setMode(mode);
+}
+out.addEventListener("click",e=>{if(e.target.closest?.(".validation-report button"))setMode(media.matches?"inputs":"work")},true);
+let queued=false;function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync()})}
+new MutationObserver(schedule).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
+new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:["class"]});
+new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+media.addEventListener?.("change",sync);sync();
+})();

@@ -501,7 +501,9 @@ jobs:
               await hvac('setpoint').dispatchEvent('change');
               await hvac('mode').selectOption('cool');
               assert.equal(await lab.getAttribute('data-build-hvac-demand'),'cool');
+              const minuteBeforeCooling=Number(await lab.getAttribute('data-build-hvac-minutes'));
               await hvac('step').click();
+              assert.equal(Number(await lab.getAttribute('data-build-hvac-minutes')),minuteBeforeCooling+1,'Cooling control must advance exactly one minute');
               assert.equal(await lab.getAttribute('data-build-hvac-temp'),'23.80');
               await hvac('fault').selectOption('valve');
               assert.equal(await lab.getAttribute('data-build-hvac-meter'),'10.00');
@@ -1428,8 +1430,16 @@ jobs:
               assert.equal(await p.evaluate(()=>c+':'+j),'0:1');
               assert.equal(await p.locator('#base-tool-actions button').count(),1);
               assert.match(await p.locator('#base-tool-actions button').textContent(),/Copy tool link/);
+              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=guide]').click();
               await p.locator('#field-guide > .field-depth').waitFor();
               assert.match(await p.locator('#field-guide > .field-depth').textContent(),/Offset/);
+              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+              assert.equal(await p.locator('#form').isVisible(),true);
+              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();
+              assert.equal(await p.locator('#form').isVisible(),false);
+              assert.equal(await p.locator('#out').isVisible(),true);
+              await p.locator('#mb-calc-tool').selectOption('0');
+              assert.equal(await p.evaluate(()=>c+':'+j),'0:0');
               const checked=await p.evaluate(()=>{let n=0;for(let k=0;k<names.length;k++)for(let i=0;i<names[k].length;i++){selectCat(k,i);if(!document.getElementById('titleTool').textContent.trim())throw Error('Empty title '+k+':'+i);n++}return n});
               assert.ok(checked>=67);
               await p.goto('http://localhost:8080/index.html');
@@ -1773,6 +1783,9 @@ jobs:
               assert.equal(await p.locator('.ls-course').count(),4);
               assert.equal(await p.locator('#language option').count(),12);
               await p.locator('.ls-course button').first().click();
+              await p.locator('[data-ls-view=field]').click();
+              assert.equal(await p.locator('.ls-study-reading .ls-block:visible').count(),1);
+              await p.locator('button[data-ls-view=quiz]').click();
               await p.locator('.ls-options button').first().click();
               assert.match(await p.locator('.ls-result').textContent(),/Правильно/);
               for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
