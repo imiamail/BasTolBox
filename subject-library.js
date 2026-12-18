@@ -163,9 +163,9 @@ function navigator(groups,root,initial,keepPosition=false){
  groups.forEach((g,i)=>{const o=document.createElement("option");o.value=i;select.append(o);for(const n of g.nodes)n.classList.add("mb-workspace-content")});
  function show(i){if(!Number.isInteger(i)||!groups[i])return;active=i;for(const [j,g] of groups.entries())for(const n of g.nodes)n.classList.toggle("mb-workspace-inactive",j!==i);select.value=String(i);labels();requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))}
  select.addEventListener("change",()=>show(Number(select.value)));
- function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);requestAnimationFrame(()=>target.scrollIntoView({block:"start"}))}}
+ function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}))}}
  window.addEventListener("hashchange",reveal);
- document.addEventListener("click",e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;let target;try{target=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0)show(i)});
+ document.addEventListener("click",e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;let target;try{target=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true}});
  new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  show(active);if(location.hash)reveal();
 }
@@ -177,8 +177,11 @@ if(file==="virtual-building.html"){
  const groups=[group([entry],()=>tr(2)),group([work],()=>tr(7)),...panels.map(n=>group([n],()=>heading(n)))].filter(g=>g.nodes.length);
  navigator(groups,entry||work,location.hash?0:0);
 }else if(file==="installation-studio.html"){
- const model=main.querySelector("#build3d"),refs=main.querySelector(".is-grid"),practice=main.querySelector("#is-worksite"),learning=main.querySelector("#is-learning");
- navigator([group([model],()=>tr(2)),group([refs],()=>tr(3)),group([practice],()=>tr(4)),group([learning],()=>tr(5))].filter(g=>g.nodes.length),model,0);
+ const model=main.querySelector("#build3d"),refs=main.querySelector(".is-grid"),practice=main.querySelector("#is-worksite-archive")||main.querySelector("#is-worksite"),learning=main.querySelector("#is-learning");
+ navigator([group([model],()=>tr(2)),group([refs],()=>tr(3)),group([learning,practice],()=>tr(5))].filter(g=>g.nodes.length),model,0);
+}else if(file==="field-guides.html"){
+ const sections=[...main.querySelectorAll(":scope > section[id]")].filter(n=>n.id!=="guide-sources");
+ if(sections.length>1)navigator(sections.map(n=>group([n],()=>heading(n))),sections[0],0);
 }else if(file==="professional.html"){
  for(const pane of main.querySelectorAll(".pane")){const grid=pane.querySelector(":scope > .grid");if(!grid)continue;const cards=[...grid.querySelectorAll(":scope > article.card")];if(cards.length>1)navigator(cards.map(n=>group([n],()=>heading(n))),grid,0)}
 }
