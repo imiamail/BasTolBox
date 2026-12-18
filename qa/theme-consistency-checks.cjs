@@ -184,6 +184,38 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
  assert.equal(await profile.getAttribute('data-roll-progress'),'100');
  assert.equal(await profile.getAttribute('data-completed'),'2');
+ // Manual timeline, explicit stage jumps and pause/resume at any speed.
+ const scrub=steps.locator('[data-emt-scrub]'),speed=steps.locator('[data-emt-speed]');
+ const phase=name=>steps.locator('[data-emt-phase='+name+']');
+ assert.equal(await play.getAttribute('data-state'),'complete');
+ await phase('roll').click();assert.equal(await profile.getAttribute('data-time'),'0');
+ await phase('align').click();assert.equal(await profile.getAttribute('data-phase'),'align');assert.equal(await profile.getAttribute('data-time'),'700');
+ await phase('bend').click();assert.equal(await profile.getAttribute('data-phase'),'bend');assert.equal(await profile.getAttribute('data-time'),'1500');
+ await scrub.evaluate(el=>{el.value='760';el.dispatchEvent(new Event('input',{bubbles:true}))});
+ assert.equal(await profile.getAttribute('data-time'),'2204');
+ assert.equal(await profile.getAttribute('data-completed'),'1');
+ const seekAngle=await steps.locator('output').innerText();
+ await steps.locator('[data-emt-view="2d"]').click();
+ assert.equal(await profile.getAttribute('data-time'),'704');assert.equal(await steps.locator('output').innerText(),seekAngle);
+ await steps.locator('[data-emt-view="3d"]').click();
+ assert.equal(await profile.getAttribute('data-time'),'2204');assert.equal(await steps.locator('output').innerText(),seekAngle);
+ // Appearance redraw retains the selected frame and camera; then test a real play/pause cycle.
+ await choose('dark');await expectTheme(true);
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.time==='2204');
+ await choose('light');await expectTheme(false);
+ await phase('roll').click();
+ await speed.click();assert.equal(await profile.getAttribute('data-playback-rate'),'1.5');
+ await speed.click();assert.equal(await profile.getAttribute('data-playback-rate'),'0.5');
+ await play.click();await p.waitForFunction(()=>Number(document.querySelector('#mb-emt-steps canvas')?.dataset.time)>=100,{},{timeout:10000});
+ await play.click();assert.equal(await play.getAttribute('data-state'),'paused');
+ const paused=await profile.getAttribute('data-time');assert.ok(Number(paused)>0&&Number(paused)<2900);
+ await p.waitForTimeout(180);assert.equal(await profile.getAttribute('data-time'),paused);
+ await play.click();await p.waitForFunction(t=>Number(document.querySelector('#mb-emt-steps canvas')?.dataset.time)>Number(t),paused,{timeout:10000});
+ await speed.click();assert.equal(await profile.getAttribute('data-playback-rate'),'1');
+ assert.ok(Number(await profile.getAttribute('data-time'))>=Number(paused));
+ await scrub.press('End');assert.equal(await profile.getAttribute('data-time'),'2900');assert.equal(await play.getAttribute('data-state'),'complete');
+ await scrub.press('Home');assert.equal(await profile.getAttribute('data-time'),'0');assert.equal(await profile.getAttribute('data-completed'),'1');
+ await phase('complete').click();assert.equal(await profile.getAttribute('data-completed'),'2');
  await p.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await steps.locator('output').innerText(),'30° / 30°');
  assert.equal(await steps.locator('.mb-emt-level-value').innerText(),'0°');
@@ -241,6 +273,9 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.ok((await steps.locator('.mb-emt-model-hint').innerText()).trim());
  assert.equal(await steps.locator('.mb-emt-phase').count(),3);
  assert.ok((await steps.locator('.mb-emt-phases').innerText()).trim());
+  assert.ok((await steps.locator('[data-emt-scrub]').getAttribute('aria-label')).trim());
+  assert.ok((await steps.locator('[data-emt-speed]').getAttribute('aria-label')).trim());
+  assert.ok(await steps.locator('[data-emt-play]').evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.equal(await profile.getAttribute('data-bends'),'2');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }

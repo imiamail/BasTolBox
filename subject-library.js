@@ -536,8 +536,24 @@ if(file==="virtual-building.html"){
  hi:["घुमाएँ","मिलाएँ","मोड़ें","जाँचें","निशान मिलाएँ"],pa:["ਘੁਮਾਓ","ਮਿਲਾਓ","ਮੋੜੋ","ਜਾਂਚੋ","ਨਿਸ਼ਾਨ ਮਿਲਾਓ"],ur:["گھمائیں","ملائیں","موڑیں","جانچیں","نشان ملائیں"],
  tl:["Ikutin","Ihanay","Baluktutin","Suriin","Ihanay ang marka"],"zh-CN":["旋转","对齐","弯曲","检查","对齐标记"],"zh-TW":["旋轉","對齊","彎曲","檢查","對齊標記"]
  };
+ const playbackCopy={
+ en:["Progress","Speed","Pause","Resume","Replay","Animation stages"],ru:["Прогресс","Скорость","Пауза","Продолжить","Повторить","Этапы анимации"],uk:["Прогрес","Швидкість","Пауза","Продовжити","Повторити","Етапи анімації"],
+ fr:["Progression","Vitesse","Pause","Reprendre","Rejouer","Étapes de l’animation"],es:["Progreso","Velocidad","Pausa","Continuar","Repetir","Etapas de animación"],ar:["التقدم","السرعة","إيقاف مؤقت","متابعة","إعادة","مراحل الرسوم المتحركة"],
+ hi:["प्रगति","गति","रोकें","जारी रखें","फिर चलाएँ","एनीमेशन चरण"],pa:["ਤਰੱਕੀ","ਗਤੀ","ਰੋਕੋ","ਜਾਰੀ ਰੱਖੋ","ਮੁੜ ਚਲਾਓ","ਐਨੀਮੇਸ਼ਨ ਪੜਾਅ"],ur:["پیش رفت","رفتار","وقفہ","جاری رکھیں","دوبارہ چلائیں","اینیمیشن کے مراحل"],
+ tl:["Progreso","Bilis","I-pause","Ituloy","Ulitin","Mga yugto ng animasyon"],"zh-CN":["进度","速度","暂停","继续","重播","动画阶段"],"zh-TW":["進度","速度","暫停","繼續","重播","動畫階段"]
+ };
+ // Timeline time is independent of rendering, playback speed and zoom.
+ function emtTimeline(hasRoll,mode){
+  const rotate=mode==="3d"&&hasRoll?700:0,align=mode==="3d"?800:0,bend=1400,pre=rotate+align,duration=pre+bend;
+  const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/align):1}};
+  const starts=[0,rotate,pre,duration];
+  // When changing projection, keep bend progress; setup phases do not exist in the 2D view.
+  const from=(t,other)=>{const old=other.sample(t);return old.t===0?0:old.t<other.pre?0:pre+Math.min(bend,old.t-other.pre)};
+  return {rotate,align,bend,pre,duration,starts,sample,from};
+ }
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastP=0,lastRoll=1,lastAlignment=0;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastTime=0,playbackRate=1;
  const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false,manual:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
@@ -545,13 +561,13 @@ if(file==="virtual-building.html"){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
-  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
   const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
   const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
   if(panel?.isConnected&&panel.dataset.signature===full)return;
-  const resume=key===sig?{p:lastP,roll:lastRoll,alignment:lastAlignment}:null;
-  if(!resume&&!camera.manual){camera.focus=j===11&&steps.length>20;camera.zoom=1}
+  const resume=key===sig?lastTime:0,unchanged=key===sig;
+  if(!unchanged&&!camera.manual){camera.focus=j===11&&steps.length>20;camera.zoom=1}
   stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
@@ -559,9 +575,17 @@ if(file==="virtual-building.html"){
   vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
   select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=684;canvas.setAttribute("role","img");canvas.tabIndex=0;
   const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]),phases=E("div","mb-emt-phases");
-  phases.setAttribute("role","list");let phaseNodes=[];
+  phases.setAttribute("role","group");phases.setAttribute("aria-label",playbackLabels[5]);let phaseNodes=[];
+  const transport=E("div","mb-emt-transport"),timelineRow=E("div","mb-emt-timeline"),timelineField=E("div","mb-emt-timeline-field"),timelineHead=E("div","mb-emt-timeline-head"),timelineText=E("span","",playbackLabels[0]),timeText=E("span","mb-emt-time","0%"),scrub=E("input","mb-emt-scrub");
+  scrub.type="range";scrub.min="0";scrub.max="1000";scrub.step="10";scrub.value="0";scrub.setAttribute("aria-label",playbackLabels[0]);scrub.dataset.emtScrub="";
+  timelineHead.append(timelineText,timeText);timelineField.append(timelineHead,scrub);timelineRow.append(timelineField);
+  transport.append(timelineRow,buttons);
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
-  const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],animate),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
+  const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],togglePlayback),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
+  const speed=btn("",cycleSpeed),speedLabel=E("span","mb-emt-speed-label",playbackLabels[1]),speedValue=E("strong","mb-emt-speed-value");speed.dataset.emtSpeed="";speed.append(speedLabel,speedValue);timelineRow.append(speed);
+  scrub.oninput=()=>seek(Number(scrub.value)/1000*timeline.duration);
+  // Start moving the slider by stopping playback; native touch/keyboard controls remain available.
+  scrub.addEventListener("pointerdown",()=>{if(frame){stop();syncTransport()}});
   const three=btn("3D",()=>setView("3d")),two=btn("2D",()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.manual=true;camera.zoom=1;syncView();redraw()});
   three.dataset.emtView="3d";two.dataset.emtView="2d";focus.dataset.emtCamera="focus";modes.append(three,two,focus);
   const cameraButton=(symbol,name,key,fn)=>{const b=btn(symbol,fn);b.setAttribute("aria-label",name);b.title=name;b.dataset.emtCamera=key;return b};
@@ -573,20 +597,33 @@ if(file==="virtual-building.html"){
    modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active;phases.hidden=!active;focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
    canvas.setAttribute("aria-label",labels[0]+" · "+profileLabels[0]+(active?" · "+spatialLabels[8]:""));
   }
-  function setView(mode){if(viewMode===mode)return;stop();viewMode=mode;syncView();redraw()}
+  function setView(mode){if(viewMode===mode)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,canvas,cameraBar,modelHint,level,facts,buttons,warning);out.prepend(panel);syncView();
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,canvas,transport,cameraBar,modelHint,level,facts,warning);out.prepend(panel);syncView();
   const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
-  let profile=null,spatialFrame=null,currentP=0,currentRoll=1,currentAlignment=0;
-  const redraw=()=>{if(profile)paint(currentP,currentRoll,currentAlignment)};
+  let profile=null,spatialFrame=null,timeline=null,currentTime=0;
+  const redraw=()=>{if(profile)renderAt(currentTime)};
+  function syncTransport(){
+   if(!timeline)return;
+   const fraction=currentTime/timeline.duration,progress=Math.round(fraction*100);
+   const value=String(progress*10);if(scrub.value!==value)scrub.value=value;if(timeText.textContent!==progress+"%")timeText.firstChild.nodeValue=progress+"%";
+   const state=frame?"playing":currentTime===timeline.duration?"complete":currentTime>0?"paused":"ready";
+   const playText=state==="playing"?playbackLabels[2]:state==="complete"?playbackLabels[4]:state==="paused"?playbackLabels[3]:labels[1];if(play.dataset.state!==state){play.dataset.state=state;play.textContent=playText}
+   const rateText=playbackRate+"×";if(speedValue.textContent!==rateText){speedValue.textContent=rateText;speed.setAttribute("aria-label",playbackLabels[1]+" · "+rateText);speed.title=playbackLabels[1]}
+   canvas.dataset.time=String(Math.round(currentTime));canvas.dataset.duration=String(timeline.duration);canvas.dataset.playbackRate=String(playbackRate);
+  }
+  function renderAt(ms){const state=timeline.sample(ms);currentTime=state.t;lastTime=state.t;paint(state.p,state.rp,state.alignment);syncTransport()}
+  function seek(ms){stop();renderAt(ms)}
+  function cycleSpeed(){
+   const wasPlaying=Boolean(frame);stop();const rates=[.5,1,1.5];playbackRate=rates[(rates.indexOf(playbackRate)+1)%rates.length];syncTransport();if(wasPlaying)startPlayback()
+  }
   function phasePath(a){
-   const ids=a.roll?[0,1,2,3]:[1,2,3];phaseNodes=ids.map(id=>{const n=E("span","mb-emt-phase",phaseLabels[id]);n.setAttribute("role","listitem");return {id,n}});phases.replaceChildren(...phaseNodes.map(o=>o.n));
+   const ids=a.roll?[0,1,2,3]:[1,2,3];phaseNodes=ids.map(id=>{const n=btn(phaseLabels[id],()=>seek(timeline.starts[id]));n.className="mb-emt-phase";n.dataset.emtPhase=["roll","align","bend","complete"][id];return {id,n}});phases.replaceChildren(...phaseNodes.map(o=>o.n));
   }
   function phaseState(id){
    for(const o of phaseNodes){const state=o.id<id?"done":o.id===id?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
   }
   function paint(p,rp=1,alignment=1){
-   currentP=p;currentRoll=rp;currentAlignment=alignment;lastP=p;lastRoll=rp;lastAlignment=alignment;
    const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",height=in3d?342:252;
    if(canvas.height!==height*2)canvas.height=height*2;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
@@ -637,7 +674,7 @@ if(file==="virtual-building.html"){
    const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
    status.value=phase===0?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":phase===1?phaseLabels[4]+" M"+a.mark+" · "+a.symbol:Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
   }
-  function show(i,resumeState=null){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);phasePath(a);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+  function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
@@ -646,19 +683,26 @@ if(file==="virtual-building.html"){
    if(a.hook)add(terms[6],a.hook<0?"←":"→");
    if(a.roll)add(terms[7],a.roll+"°");
    if(j===6)add(terms[7],Number((roll*180/Math.PI).toFixed(1))+"° · ↗");
-   paint(resumeState?.p??0,resumeState?.roll??(a.roll?0:1),resumeState?.alignment??0);
+   renderAt(resumeTime);
   }
-  function animate(){
-   stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1,1,1);return}
-   const rollMs=viewMode==="3d"&&steps[selected].roll?700:0,alignMs=viewMode==="3d"?800:0,bendMs=1400,duration=rollMs+alignMs+bendMs,start=performance.now(),ease=v=>v*v*(3-2*v);let last=-Infinity;
+  function togglePlayback(){
+   if(frame){stop();syncTransport();return}
+   if(matchMedia("(prefers-reduced-motion: reduce)").matches){seek(timeline.duration);return}
+   if(currentTime===timeline.duration)renderAt(0);
+   startPlayback();
+  }
+  function startPlayback(){
+   if(currentTime===timeline.duration)return;
+   const start=performance.now(),base=currentTime,rate=playbackRate;let last=-Infinity;
    function loop(now){
     if(!canvas.isConnected){frame=0;return}
-    const t=Math.max(0,Math.min(duration,now-start));
+    const t=Math.min(timeline.duration,base+Math.max(0,now-start)*rate);
+    if(t===timeline.duration){frame=0;renderAt(t);return}
     // Bound expensive software mesh rendering to ~35 fps on mobile; final frame is never skipped.
-    if(now-last>=28||t===duration){last=now;paint(ease(Math.max(0,(t-rollMs-alignMs)/bendMs)),rollMs?ease(Math.min(1,t/rollMs)):1,alignMs?ease(Math.max(0,Math.min(1,(t-rollMs)/alignMs))):1)}
-    frame=t<duration?requestAnimationFrame(loop):0;
+    if(now-last>=28){last=now;renderAt(t)}
+    frame=requestAnimationFrame(loop);
    }
-   paint(0,rollMs?0:1,alignMs?0:1);frame=requestAnimationFrame(loop);
+   frame=requestAnimationFrame(loop);syncTransport();
   }
   // Local pointer capture isolates model gestures from the page. Pinch baseline resets when fingers change.
   const pointers=new Map();let gesture=null;

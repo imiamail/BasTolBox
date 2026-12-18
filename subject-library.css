@@ -498,3 +498,21 @@ html body.mb-dock-active .mb-emt-phases[hidden]{display:none!important}
 html body.mb-dock-active .mb-emt-phase{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:6px 3px;min-height:29px;border:1px solid var(--app-line);border-radius:6px;color:var(--app-muted);font-size:11px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
 html body.mb-dock-active .mb-emt-phase[data-state=done]{background:var(--app-raised);color:var(--app-ink);border-color:var(--app-selected-line)}
 html body.mb-dock-active .mb-emt-phase[data-state=active]{background:var(--app-selected);color:var(--app-selected-ink);border-color:var(--app-selected-line);font-weight:750}
+
+/* Playback timeline: one compact group directly under the model, independent of camera controls. */
+html body.mb-dock-active .mb-emt-transport{padding:9px;margin:0 0 8px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-raised)}
+html body.mb-dock-active .mb-emt-timeline{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,86px);align-items:center;gap:8px;min-width:0}
+html body.mb-dock-active .mb-emt-timeline-field{min-width:0}
+html body.mb-dock-active .mb-emt-timeline-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;font-weight:650;color:var(--app-muted)}
+html body.mb-dock-active .mb-emt-time{font-variant-numeric:tabular-nums;color:var(--app-ink);white-space:nowrap}
+html body.mb-dock-active .mb-emt-scrub{display:block;box-sizing:border-box;width:100%;min-width:0;height:44px;margin:0;padding:0!important;accent-color:var(--app-accent);background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
+html body.mb-dock-active .mb-emt-transport button[data-emt-speed]{min-width:0;min-height:44px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;padding:5px}
+html body.mb-dock-active .mb-emt-transport .mb-emt-step-buttons{margin-top:4px;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
+html body.mb-dock-active .mb-emt-phases button.mb-emt-phase{min-height:44px;padding:5px 2px;background:var(--app-surface)!important;color:var(--app-muted)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active .mb-emt-phases button.mb-emt-phase[data-state=done]{background:var(--app-raised)!important;color:var(--app-ink)!important;border-color:var(--app-selected-line)!important}
+html body.mb-dock-active .mb-emt-phases button.mb-emt-phase[data-state=active]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
+html body.mb-dock-active .mb-emt-phases button:focus-visible,html body.mb-dock-active .mb-emt-transport :is(button,input):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+
+html body.mb-dock-active .mb-emt-transport button[data-emt-speed]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+html body.mb-dock-active .mb-emt-speed-label{font-size:10px;font-weight:550;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-speed-value{font-size:15px;font-variant-numeric:tabular-nums}
