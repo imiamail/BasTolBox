@@ -806,6 +806,7 @@ if(file==="virtual-building.html"){
   stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
+  const overviewCanvas=E("canvas","mb-emt-overview");overviewCanvas.width=720;overviewCanvas.height=248;overviewCanvas.hidden=true;overviewCanvas.setAttribute("role","img");
   const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
   vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
   select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=684;canvas.setAttribute("role","img");canvas.tabIndex=0;
@@ -834,12 +835,14 @@ if(file==="virtual-building.html"){
    modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active&&!teaching&&!unsupported;phases.hidden=!active&&!teaching;instruction.hidden=!teaching;level.hidden=teaching;
    modelHint.textContent=teaching?techniqueLabels[9]+(!a.hook?" "+techniqueLabels[10]:""):active?spatialLabels[8]:unsupported?techniqueLabels[17]:"";
    focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
-   canvas.setAttribute("aria-label",labels[0]+" · "+(teaching?techniqueLabels[16]:profileLabels[0])+(teaching&&overviewFrame?" · "+overviewLabels.join(" / "):"")+(active?" · "+spatialLabels[8]:""));
+   overviewCanvas.hidden=!(teaching&&overviewFrame&&overviewCtx);
+   canvas.setAttribute("aria-label",labels[0]+" · "+(teaching?techniqueLabels[16]:profileLabels[0])+(teaching&&overviewFrame&&!overviewCtx?" · "+overviewLabels.join(" / "):"")+(active?" · "+spatialLabels[8]:""));
   }
   function setView(mode){if(viewMode===mode||mode==="technique"&&steps[selected].angle>90)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);phasePath(steps[selected]);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,instruction,canvas,transport,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
-  let ctx=null;try{ctx=canvas.getContext("2d")}catch{}
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,instruction,canvas,transport,overviewCanvas,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
+  let ctx=null,overviewCtx=null;try{ctx=canvas.getContext("2d")}catch{}
+  try{overviewCtx=overviewCanvas.getContext("2d")}catch{}
   if(!ctx){
    const fallback={en:"Animation is unavailable in this browser. Open Results for the diagram and marks.",ru:"Анимация недоступна в этом браузере. Откройте «Результат» для схемы и меток.",uk:"Анімація недоступна в цьому браузері. Відкрийте результати для схеми та міток.",fr:"Animation indisponible dans ce navigateur. Consultez les résultats pour le schéma et les repères.",es:"Animación no disponible en este navegador. Consulta los resultados para el dibujo y las marcas.",ar:"الحركة غير متاحة في هذا المتصفح. افتح النتائج لعرض الرسم والعلامات.",hi:"इस ब्राउज़र में एनीमेशन उपलब्ध नहीं है। चित्र और निशान के लिए परिणाम खोलें।",pa:"ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਨੀਮੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ। ਚਿੱਤਰ ਅਤੇ ਨਿਸ਼ਾਨ ਲਈ ਨਤੀਜੇ ਖੋਲ੍ਹੋ।",ur:"اس براؤزر میں اینیمیشن دستیاب نہیں۔ خاکہ اور نشان دیکھنے کے لیے نتائج کھولیں۔",tl:"Hindi available ang animasyon sa browser na ito. Buksan ang resulta para sa guhit at marka.","zh-CN":"此浏览器不支持动画。请打开结果查看图示和标记。","zh-TW":"此瀏覽器不支援動畫。請開啟結果查看圖示及標記。"};
    panel.replaceChildren(head,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
@@ -869,7 +872,7 @@ if(file==="virtual-building.html"){
    for(const [i,o] of phaseNodes.entries()){const state=i<current?"done":i===current?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
   }
   function paint(p,rp=1,alignment=1,stance=1,phase="complete",release=1){
-   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",teaching=viewMode==="technique",overview=teaching&&Boolean(overviewFrame),extra=overview?emtOverview.extra:0,height=teaching?376+extra:in3d?342:252;
+   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",teaching=viewMode==="technique",overview=teaching&&Boolean(overviewFrame),extra=overview&&!overviewCtx?emtOverview.extra:0,height=teaching?376+extra:in3d?342:252;
    if(canvas.height!==height*2)canvas.height=height*2;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
    const css=getComputedStyle(panel),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e",line=css.getPropertyValue("--app-line").trim()||"#d0dce1";
@@ -888,8 +891,18 @@ if(file==="virtual-building.html"){
    if(teaching){
     if(overview){
      const whole=emtOverview.scene(profile,selected,p,rp),legend=j===9?[String(a.si?"B":"A")+" · "+overviewLabels[0],overviewLabels[1]]:overviewLabels;
-     emtOverview.render(ctx,overviewFrame,whole,{bg,ink,accent,line},legend);
-     canvas.dataset.overviewMark="M"+a.mark;canvas.dataset.overviewDone=String(whole?.marks.filter(m=>m.done).length??0);canvas.dataset.overviewRoll=String(Math.round(rp*100));
+     // Keep the floor view at full size; the synchronized overview is a separate
+     // responsive surface. Inline drawing is a defensive fallback on canvas failure.
+     const oc=overviewCtx||ctx;
+     if(overviewCtx){oc.setTransform(2,0,0,2,0,0);oc.clearRect(0,0,360,124);oc.fillStyle=bg;oc.fillRect(0,0,360,124);oc.translate(0,3-emtOverview.rect.y)}
+     emtOverview.render(oc,overviewFrame,whole,{bg,ink,accent,line},legend);
+     const mark="M"+a.mark,done=String(whole?.marks.filter(m=>m.done).length??0),rollState=String(Math.round(rp*100));
+     canvas.dataset.overviewMark=mark;canvas.dataset.overviewDone=done;canvas.dataset.overviewRoll=rollState;
+     if(overviewCtx){
+      overviewCanvas.dataset.mark=mark;overviewCanvas.dataset.completed=done;overviewCanvas.dataset.roll=rollState;
+      const name=legend.join(" / ")+" · "+mark+" · "+profileLabels[1]+" "+done+" / "+profile.group.length;
+      if(overviewCanvas.getAttribute("aria-label")!==name)overviewCanvas.setAttribute("aria-label",name);
+     }
     }
     ctx.save();ctx.translate(0,extra);
     label(180,106,techniqueLabels[16]);
@@ -929,7 +942,7 @@ if(file==="virtual-building.html"){
    }
    }
    canvas.dataset.overview=String(overview);
-   if(!overview){delete canvas.dataset.overviewMark;delete canvas.dataset.overviewDone;delete canvas.dataset.overviewRoll;}
+   if(!overview){delete canvas.dataset.overviewMark;delete canvas.dataset.overviewDone;delete canvas.dataset.overviewRoll;delete overviewCanvas.dataset.mark;delete overviewCanvas.dataset.completed;delete overviewCanvas.dataset.roll;}
    const finished=marks.filter(m=>m.amount===1).length;
    label(180,height-6,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
    canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=phase;phaseState(phase==="release"?"complete":phase);

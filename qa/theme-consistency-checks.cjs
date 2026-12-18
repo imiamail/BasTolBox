@@ -140,18 +140,21 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  
  assert.equal(await steps.locator('select option').count(),2);
  // The calculator's corrected Klein sequence starts at the FAR mark, M2.
- const profile=steps.locator('canvas'),play=steps.locator('[data-emt-play]');
+ const profile=steps.locator('.mb-emt-canvas'),overview=steps.locator('.mb-emt-overview'),play=steps.locator('[data-emt-play]');
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M2/);
  assert.equal(await profile.getAttribute('data-completed'),'0');
  assert.equal(await profile.getAttribute('data-phase'),'align');
  assert.equal(await profile.getAttribute('data-alignment-progress'),'0');
  assert.equal(await steps.locator('.mb-emt-phase[aria-current=step]').count(),1);
  assert.equal(await profile.getAttribute('data-mode'),'technique');
- assert.equal(await profile.getAttribute('height'),'1000');
+ assert.equal(await profile.getAttribute('height'),'752');
+ assert.equal(await overview.getAttribute('height'),'248');
+ assert.equal(await overview.isVisible(),true);
+ assert.match(await overview.getAttribute('aria-label'),/M2/);
  assert.equal(await profile.getAttribute('data-overview'),'true');
  assert.equal(await profile.getAttribute('data-overview-mark'),'M2');
  assert.equal(await profile.getAttribute('data-overview-done'),'0');
- const overviewPixels=()=>profile.evaluate(n=>{const d=n.getContext('2d').getImageData(16,184,688,236).data;let h=2166136261;for(const v of d)h=Math.imul(h^v,16777619);return h>>>0;});
+ const overviewPixels=()=>overview.evaluate(n=>{const d=n.getContext('2d').getImageData(0,0,n.width,n.height).data;let h=2166136261;for(const v of d)h=Math.imul(h^v,16777619);return h>>>0;});
  const overviewStraight=await overviewPixels();
  assert.equal(await profile.getAttribute('data-technique-direction'),'right');
  assert.equal(await steps.locator('.mb-emt-phase').count(),4);
@@ -174,12 +177,14 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
  assert.equal(await profile.getAttribute('data-phase'),'complete');
  assert.equal(await profile.getAttribute('data-overview-done'),'1');
+ assert.equal(await overview.getAttribute('data-completed'),'1');
  assert.notEqual(await overviewPixels(),overviewStraight);
  // 3D remains an optional view; orbit, focus, zoom and 2D profile are preserved.
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  assert.equal(await profile.getAttribute('height'),'684');
  assert.equal(await profile.getAttribute('data-overview'),'false');
+ assert.equal(await overview.isVisible(),false);
  assert.equal(await profile.evaluate(n=>getComputedStyle(n).touchAction),'none');
  const firstView=await profile.evaluate(n=>n.toDataURL()),yaw=await profile.getAttribute('data-yaw');
  await steps.locator('[data-emt-camera=right]').click();
@@ -219,32 +224,35 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-roll-progress'),'0');
  await p.emulateMedia({reducedMotion:'no-preference'});
  await play.click();
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='roll');
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='align',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='roll');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='align',{},{timeout:10000});
  assert.equal(await steps.locator('.mb-emt-phase[aria-current=step]').count(),1);
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='bend',{},{timeout:10000});
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='complete',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='bend',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='complete',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
  assert.equal(await profile.getAttribute('data-roll-progress'),'100');
  assert.equal(await profile.getAttribute('data-completed'),'2');
  await steps.locator('[data-emt-view=technique]').click();
  await steps.locator('[data-emt-phase=roll]').click();
  assert.equal(await profile.getAttribute('data-overview-mark'),'M1');
+ assert.equal(await overview.getAttribute('data-mark'),'M1');
+ assert.equal(await overview.isVisible(),true);
  assert.equal(await profile.getAttribute('data-overview-done'),'1');
  assert.equal(await profile.getAttribute('data-overview-roll'),'0');
  const overviewUnrolled=await overviewPixels();
  await play.click();
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='stance',{},{timeout:10000});
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='bend',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='stance',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='bend',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-stance-progress'),'100');
  assert.equal(await profile.getAttribute('data-overview-roll'),'100');
+ assert.equal(await overview.getAttribute('data-roll'),'100');
  assert.notEqual(await overviewPixels(),overviewUnrolled);
  assert.equal(await profile.getAttribute('data-overview-done'),'1');
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='release',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='release',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-foot-contact'),'false');
  assert.equal(await profile.getAttribute('data-completed'),'2');
  assert.equal(await steps.locator('[data-emt-phase=complete]').getAttribute('aria-current'),'step');
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='complete',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='complete',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-release-progress'),'100');
  assert.equal(await profile.getAttribute('data-overview-done'),'2');
  await steps.locator('[data-emt-view="3d"]').click();
@@ -265,16 +273,16 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-time'),'2204');assert.equal(await steps.locator('output').innerText(),seekAngle);
  // Appearance redraw retains the selected frame and camera; then test a real play/pause cycle.
  await choose('dark');await expectTheme(true);
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.time==='2204');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.time==='2204');
  await choose('light');await expectTheme(false);
  await phase('roll').click();
  await speed.click();assert.equal(await profile.getAttribute('data-playback-rate'),'1.5');
  await speed.click();assert.equal(await profile.getAttribute('data-playback-rate'),'0.5');
- await play.click();await p.waitForFunction(()=>Number(document.querySelector('#mb-emt-steps canvas')?.dataset.time)>=100,{},{timeout:10000});
+ await play.click();await p.waitForFunction(()=>Number(document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.time)>=100,{},{timeout:10000});
  await play.click();assert.equal(await play.getAttribute('data-state'),'paused');
  const paused=await profile.getAttribute('data-time');assert.ok(Number(paused)>0&&Number(paused)<2900);
  await p.waitForTimeout(180);assert.equal(await profile.getAttribute('data-time'),paused);
- await play.click();await p.waitForFunction(t=>Number(document.querySelector('#mb-emt-steps canvas')?.dataset.time)>Number(t),paused,{timeout:10000});
+ await play.click();await p.waitForFunction(t=>Number(document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.time)>Number(t),paused,{timeout:10000});
  await speed.click();assert.equal(await profile.getAttribute('data-playback-rate'),'1');
  assert.ok(Number(await profile.getAttribute('data-time'))>=Number(paused));
  await scrub.press('End');assert.equal(await profile.getAttribute('data-time'),'2900');assert.equal(await play.getAttribute('data-state'),'complete');
@@ -284,7 +292,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await steps.locator('output').innerText(),'30° / 30°');
  assert.equal(await steps.locator('.mb-emt-level-value').innerText(),'0°');
  await choose('dark');await expectTheme(true);
- await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.completed==='2');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.completed==='2');
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  await choose('light');await expectTheme(false);
  // Replay starts from the accumulated previous stage, not a new straight tube.
@@ -343,10 +351,11 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.locator('#f1').fill('6');
  await animationTab.click();await steps.waitFor();
  await steps.locator('[data-emt-view="3d"]').click();
- await p.locator('#mb-calc-tool').selectOption('0');await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.bends==='1');
+ await p.locator('#mb-calc-tool').selectOption('0');await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.bends==='1');
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  assert.equal(await profile.getAttribute('data-mode'),'technique');
  assert.equal(await profile.getAttribute('data-overview'),'false');
+ assert.equal(await overview.isVisible(),false);
  assert.equal(await profile.getAttribute('height'),'752');
  await p.locator('#mb-calc-tool').selectOption('10');await p.waitForFunction(()=>document.querySelector('#mb-calc-toolbar button[data-mb-calc-view=animation]')?.hidden===true);
  assert.notEqual(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
@@ -367,19 +376,41 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.ok(await steps.locator('[data-emt-play]').evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.equal(await profile.getAttribute('data-bends'),'2');
   assert.equal(await profile.getAttribute('data-overview'),'true');
+  assert.equal(await overview.isVisible(),true);
+  assert.equal(await profile.getAttribute('height'),'752');
+  assert.ok((await overview.getAttribute('aria-label')).trim());
+  const mobileDesk=await steps.evaluate(n=>{
+   const main=n.querySelector('.mb-emt-canvas').getBoundingClientRect(),summary=n.querySelector('.mb-emt-overview').getBoundingClientRect(),controls=n.querySelector('.mb-emt-transport').getBoundingClientRect();
+   return {mainBottom:main.bottom,controlTop:controls.top,controlBottom:controls.bottom,summaryTop:summary.top,mainWidth:main.width,summaryWidth:summary.width};
+  });
+  assert.ok(mobileDesk.controlTop>=mobileDesk.mainBottom-1&&mobileDesk.summaryTop>=mobileDesk.controlBottom-1,JSON.stringify(mobileDesk));
+  assert.ok(mobileDesk.mainWidth>=240&&mobileDesk.summaryWidth>=240,JSON.stringify(mobileDesk));
   assert.ok((await profile.getAttribute('aria-label')).trim());
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }
  // The legacy global section grid used to split the trainer into two narrow desktop columns.
  await p.setViewportSize({width:1440,height:900});
- await steps.waitFor();
+ await p.goto(base+'index.html?lang=ru&tool=0:1&view=animation');await steps.waitFor();
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  assert.equal(await steps.evaluate(n=>getComputedStyle(n).display),'grid');
+ const desktopDesk=await steps.evaluate(n=>{
+  const box=n.getBoundingClientRect(),main=n.querySelector('.mb-emt-canvas').getBoundingClientRect(),whole=n.querySelector('.mb-emt-overview').getBoundingClientRect(),controls=n.querySelector('.mb-emt-transport').getBoundingClientRect();
+  return {boxWidth:box.width,mainLeft:main.left,mainRight:main.right,mainHeight:main.height,mainWidth:main.width,mainTop:main.top,mainBottom:main.bottom,wholeLeft:whole.left,wholeTop:whole.top,wholeBottom:whole.bottom,controlsLeft:controls.left,controlTop:controls.top,controlBottom:controls.bottom};
+ });
+ // Side by side: the full-pipe overview must not extend or overlap the local floor picture.
+ assert.ok(desktopDesk.mainRight<=desktopDesk.wholeLeft+1,JSON.stringify(desktopDesk));
+ assert.ok(desktopDesk.mainRight<=desktopDesk.controlsLeft+1,JSON.stringify(desktopDesk));
+ assert.ok(desktopDesk.mainWidth>=350&&desktopDesk.mainHeight<=desktopDesk.mainWidth*376/360+2,JSON.stringify(desktopDesk));
+ assert.ok(desktopDesk.wholeTop>=desktopDesk.mainTop-1&&desktopDesk.wholeBottom<=desktopDesk.controlTop+1,JSON.stringify(desktopDesk));
+ assert.ok(desktopDesk.controlBottom<=desktopDesk.mainBottom+65,JSON.stringify(desktopDesk));
+ const toolbarButtons=await p.locator('#mb-calc-toolbar .mb-calc-views button:visible').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,text:n.textContent,wrap:getComputedStyle(n).overflowWrap})));
+ assert.equal(toolbarButtons.length,3,JSON.stringify(toolbarButtons));
+ assert.ok(toolbarButtons.every(b=>b.width>=100&&b.wrap==='normal'),JSON.stringify(toolbarButtons));
  assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  const layout=await steps.evaluate(n=>{
-  const box=n.getBoundingClientRect(),canvas=n.querySelector('canvas').getBoundingClientRect(),transport=n.querySelector('.mb-emt-transport').getBoundingClientRect();
+  const box=n.getBoundingClientRect(),canvas=n.querySelector('.mb-emt-canvas').getBoundingClientRect(),transport=n.querySelector('.mb-emt-transport').getBoundingClientRect();
   return {display:getComputedStyle(n).display,boxWidth:box.width,canvasWidth:canvas.width,canvasBottom:canvas.bottom,transportTop:transport.top,transportWidth:transport.width};
  });
  assert.equal(layout.display,'flex');
