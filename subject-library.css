@@ -277,3 +277,156 @@ body.mb-dock-active #build3d .build3d-status:empty{display:none}
  body.mb-dock-active .vb-work[data-vb-work-view]{grid-template-columns:minmax(0,1fr)}
 }
 @media print{body.mb-dock-active .vb-work-switch{display:none!important}body.mb-dock-active .vb-work>[data-vb-work-panel]{display:block!important}}
+
+/* MyBAS visual system — common palette for every workspace.
+   Technical illustrations, canvas pixels, wiring colors and status semantics are independent. */
+:root{
+ color-scheme:light dark!important;
+ --app-bg:#eef2f4;--app-surface:#ffffff;--app-raised:#f5f8f9;
+ --app-ink:#172d37;--app-muted:#536974;--app-line:#d0dce1;
+ --app-accent:#12675e;--app-action:#12675e;--app-on-action:#ffffff;
+ --app-selected:#dcefe9;--app-selected-ink:#14544c;--app-selected-line:#a7d0c4;
+ --app-hero:#233c47;--app-hero-ink:#f6fafb;--app-hero-muted:#d6e6e9;
+ --app-warn:#fff4df;--app-warn-ink:#70430c;--app-warn-line:#c58b3b;
+ --app-good:#e4f4ec;--app-good-ink:#205b42;--app-good-line:#68a58a;
+ --app-bad:#fcece9;--app-bad-ink:#8e3429;--app-bad-line:#cf8279;
+ --app-radius:12px;--app-shadow:0 2px 8px #162c3610;
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  --app-bg:#101c23;--app-surface:#1a2b34;--app-raised:#243943;
+  --app-ink:#eaf3f4;--app-muted:#b6c9ce;--app-line:#425b64;
+  --app-accent:#8ed9c9;--app-action:#247a6e;--app-on-action:#ffffff;
+  --app-selected:#254e49;--app-selected-ink:#c1f3e5;--app-selected-line:#538f82;
+  --app-hero:#233c47;--app-hero-ink:#f6fafb;--app-hero-muted:#d6e6e9;
+  --app-warn:#49361f;--app-warn-ink:#ffe0a6;--app-warn-line:#c7954b;
+  --app-good:#214537;--app-good-ink:#b7ead2;--app-good-line:#619b80;
+  --app-bad:#4f2e2a;--app-bad-ink:#ffd0c7;--app-bad-line:#bc766d;
+  --app-shadow:0 2px 10px #0003;
+ }
+}
+/* Bridge the legacy page tokens without touching calculation or rendering logic. */
+html body.mb-dock-active{
+ --mb-ink:var(--app-ink)!important;--mb-muted:var(--app-muted)!important;--mb-paper:var(--app-surface)!important;
+ --mb-bg:var(--app-bg)!important;--mb-line:var(--app-line)!important;--mb-accent:var(--app-accent)!important;--mb-deep:var(--app-hero)!important;--mb-radius:var(--app-radius)!important;--mb-shadow:var(--app-shadow)!important;
+ --mb-work-surface:var(--app-surface)!important;--mb-work-ink:var(--app-ink)!important;--mb-work-line:var(--app-line)!important;--mb-work-accent:var(--app-accent)!important;
+ --bas-ink:var(--app-ink);--bas-muted:var(--app-muted);--bas-accent:var(--app-accent);--bas-line:var(--app-line);--bas-bg:var(--app-bg);--bas-paper:var(--app-surface);
+ --bg:var(--app-bg);--paper:var(--app-surface);--ink:var(--app-ink);--muted:var(--app-muted);--line:var(--app-line);--accent:var(--app-accent);--soft:var(--app-raised);
+ --ls-ink:var(--app-ink);--ls-muted:var(--app-muted);--ls-bg:var(--app-bg);--ls-ac:var(--app-accent);
+ --vb-bg:var(--app-bg);--vb-paper:var(--app-surface);--vb-ink:var(--app-ink);--vb-muted:var(--app-muted);--vb-border:var(--app-line);--vb-accent:var(--app-accent);--vb-active:var(--app-selected);
+ --mk-ink:var(--app-ink);--mk-muted:var(--app-muted);--mk-accent:var(--app-accent);--mk-border:var(--app-line);--mk-soft:var(--app-raised);--mk-shadow:var(--app-shadow);
+ background:var(--app-bg)!important;color:var(--app-ink)!important;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+/* Chrome: all headers, including the Academy and engineering pages. */
+html body.mb-dock-active>header{background:var(--app-surface)!important;color:var(--app-ink)!important;border-top:0!important;border-bottom:1px solid var(--app-line)!important;box-shadow:none!important}
+html body.mb-dock-active>header :is(a,b,strong){color:var(--app-ink)!important}
+html body.mb-dock-active>header :is(label,small){color:var(--app-muted)!important}
+html body.mb-dock-active>header .home-logo{background:#fff!important;border-color:transparent!important;border-radius:8px}
+html body.mb-dock-active>header a:has(img){background:#fff;border-radius:6px}
+/* Same title treatment across all pages; dark technical artwork remains readable. */
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero,.welcome-copy,.mb-library-head,.academy-overview),
+html body.mb-dock-active #home-pane :is(#mb-3d-entry,#mb-academy-entry){
+ background:var(--app-hero)!important;color:var(--app-hero-ink)!important;border-color:var(--app-hero)!important;box-shadow:none!important
+}
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero,.welcome-copy,.mb-library-head,.academy-overview) :is(h1,h2,h3),
+html body.mb-dock-active #home-pane :is(#mb-3d-entry,#mb-academy-entry) h2{color:var(--app-hero-ink)!important}
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero,.welcome-copy,.mb-library-head,.academy-overview) :is(p,small,.eyebrow),
+html body.mb-dock-active #home-pane :is(#mb-3d-entry,#mb-academy-entry) :is(p,small){color:var(--app-hero-muted)!important}
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero) h1{font-weight:750;letter-spacing:-.025em}
+html body.mb-dock-active main .welcome-visual{background:var(--app-raised)!important}
+/* Surface hierarchy; never apply this rule to canvas/SVG or the document viewport. */
+html body.mb-dock-active main :is(.card,.ls-card,.vb-card,.is-card,.panel,.saved,.sharedCard,.v11-section,.v11-article,.v11-ref,.v11-lesson-card,.welcome-bottom,.mb-path-card,.mb-quick,.mb-workspace-switch,.mb-subject-library,.mb-home-story,.lesson,.directory>a,.period,.contact,.projectControls,.profileCard,.discussionMessage,.backupBox,.notesCard,.discussionPanel),
+html body.mb-dock-active main :is(article:not(.blue),#mb-subject-library,#academy-start,#entrance-academy,#cec-academy),
+html body.mb-dock-active main#top>section:not(.hero),
+html body.mb-dock-active main#app>section:not(.hero){
+ background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important;box-shadow:none
+}
+html body.mb-dock-active main :is(.card,.ls-card,.vb-card,.is-card,.panel,.saved,.sharedCard,.v11-section,.v11-article,.v11-ref,.welcome-bottom,.directory>a){border-radius:var(--app-radius)!important}
+html body.mb-dock-active #home-pane #mb-paths>.mb-path-card{background:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active main :is(.muted,.ls-muted,.vb-note,.is-note,.mb-library-note,.mb-home-intro,.v11-source,.mb-path-copy p,.welcome-bottom p,.photo-note,#intro,#photo-note,figcaption,footer){color:var(--app-muted)!important}
+html body.mb-dock-active main :is(.value,.val,.ls-stat,.result,.period strong,.takeoff strong,.contact .phone){color:var(--app-accent)!important}
+html body.mb-dock-active main :is(.mb-lesson-card h3,.section-head h2,.v11-section h2,.v11-article h2,.ls-card h2,.ls-card h3,.vb-card h2,.vb-card h3,.card h3,.mb-path-card h2,#grid article h2){color:var(--app-ink)!important}
+html body.mb-dock-active main a:not(.primary):not(.ls-btn):not(.action):not(.mb-path-card):not(.is-card):not(.directory>a):not(#vb-open-3d):not(.hero a):not(.vb-hero a){color:var(--app-accent)}
+html body.mb-dock-active main :is(.mb-lesson-side,.mb-keywords span,.ls-block:not(.warn):not(.good),.interactive,.flow span,.answer,.vb-value,.step,.takeoff>div,.settings,.modeBar,.toolbar,.projectWorkspace,.notesCard,.discussionPanel,.backupBox,.build3d-viewport,.build3d-designer,.build3d-control-group,.build3d-tool-menu,.build3d-workspace-nav,.hv-question-reference){
+ background-color:var(--app-raised)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important
+}
+/* Inputs and navigation. Native drawing swatches and status buttons keep their own colors. */
+html body.mb-dock-active :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea){
+ background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important
+}
+html body.mb-dock-active :is(input[type=range],input[type=checkbox],input[type=radio]){accent-color:var(--app-action)!important}
+html body.mb-dock-active :is(#nav,#tabs,.ls-tabs,.ls-study-switch,#mb-home-switch,.mb-calc-views,.markupJump,.vb-work-switch,.build3d-handheld-nav,.build3d-workspace-tabs,.mb-topic-grid,#groups){background:var(--app-raised)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active :is(#nav,#tabs,.ls-tabs,.ls-study-switch,#mb-home-switch,.mb-calc-views,.markupJump,.vb-work-switch,.build3d-handheld-nav,.build3d-workspace-tabs,.mb-topic-grid,#groups,.mb-quick-grid) button{
+ background:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important;box-shadow:none
+}
+html body.mb-dock-active :is(#nav,#tabs,.ls-tabs,.ls-study-switch,#mb-home-switch,.mb-calc-views,.markupJump,.vb-work-switch,.build3d-handheld-nav,.build3d-workspace-tabs,.mb-topic-grid,#groups,.mb-quick-grid) button:is(.on,[aria-pressed=true],[aria-selected=true],[aria-current=page]){
+ background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important;box-shadow:none!important
+}
+html body.mb-dock-active #nav button small{color:var(--app-muted)!important}
+html body.mb-dock-active main :is(button.action,.ls-btn,.ls-options button:not(.right):not(.wrong),.build3d-control-buttons button,.build3d-tool-menu button,.build3d-launchbar button,.is-tabs button,.vb-main button,.mb-quick-grid a,.directory a):not(.primary):not(.ls-primary):not([aria-pressed=true]){
+ background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important
+}
+html body.mb-dock-active main :is(button.primary,a.primary,.ls-primary,#menu,.catalog-entry,#vb-open-3d,.hero-actions a.primary,.v11-btnlink.primary){
+ background:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important
+}
+html body.mb-dock-active main :is(.build3d-control-buttons,.build3d-tool-menu,.is-tabs,.vb-main) button[aria-pressed=true]{
+ background-color:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important
+}
+html body.mb-dock-active main :is(.notice,.ls-notice,.note,.ls-block.warn){background:var(--app-warn)!important;color:var(--app-warn-ink)!important;border-color:var(--app-warn-line)!important}
+html body.mb-dock-active main :is(.ls-block.good,.ls-options .right){background:var(--app-good)!important;color:var(--app-good-ink)!important;border-color:var(--app-good-line)!important}
+html body.mb-dock-active main .ls-options .wrong{background:var(--app-bad)!important;color:var(--app-bad-ink)!important;border-color:var(--app-bad-line)!important}
+html body.mb-dock-active main :is(th){background-color:var(--app-hero)!important;color:var(--app-hero-ink)!important}
+html body.mb-dock-active main :is(td,th,.check,.source-group){border-color:var(--app-line)!important}
+/* The same glass dock and modal sheets on every page. */
+html body.mb-dock-active #mb-bottom-dock{
+ background:color-mix(in srgb,var(--app-surface) 88%,transparent)!important;border-color:var(--app-line)!important;box-shadow:0 7px 24px #101d2530
+}
+html body.mb-dock-active #mb-bottom-dock button{background:var(--app-raised)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important;box-shadow:none!important}
+html body.mb-dock-active #mb-bottom-dock button[data-dock=sections]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet,dialog){background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) :is(h2,h3,button,small){color:var(--app-ink)!important}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) button{background:var(--app-raised)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) button[aria-current=true],
+html body.mb-dock-active #mb-section-sheet button[aria-current=page]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
+html body.mb-dock-active :is(button,a,input,select,textarea,summary):focus-visible{outline-color:var(--app-accent)!important}
+@media print{
+ :root{color-scheme:light!important;--app-bg:#fff;--app-surface:#fff;--app-raised:#f5f7f8;--app-ink:#172d37;--app-muted:#536974;--app-line:#d0dce1;--app-accent:#12675e;--app-selected:#dcefe9;--app-selected-ink:#14544c}
+}
+
+/* Legacy references, Academy and calculator controls use the same surfaces. */
+html body.mb-dock-active main :is(.ent-head,.cec-head){background:var(--app-hero)!important;color:var(--app-hero-ink)!important;border-color:var(--app-hero)!important}
+html body.mb-dock-active main :is(.ent-head,.cec-head) :is(h2,h3,p,small){color:var(--app-hero-ink)!important}
+html body.mb-dock-active main :is(.ent-panel,.cec-panel,.ent-passage,.cec-body,.ent-body,.catalog-header,.catalog-grid button:not(.on),#emt-size-panel,.emt-size-buttons button:not([aria-pressed=true]),.fg-card,.fg-bottom,.wire-tag,.method,.source-group,.academy-courses a){background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active main :is(.emt-size-title,.catalog-empty,.ent-note,.cec-note,.saved small,.sharedContent small){color:var(--app-muted)!important}
+html body.mb-dock-active main button:not(:is(.primary,.ls-primary,.cec-primary,.ent-primary,.gold,.on,.right,.wrong,.danger,.delete,.remove,.success,.warn,.swatches button,[data-color],[data-swatch],[aria-pressed=true],[aria-selected=true],[aria-current=page])){
+ background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important
+}
+html body.mb-dock-active main :is(button.cec-primary,button.ent-primary,button.gold,.catalog-grid button.on){
+ background-color:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important
+}
+html body.mb-dock-active main :is(#entrance-academy,#cec-academy) button[aria-pressed=true]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
+html body.mb-dock-active main :is(.hero,.v11-hero,.vb-hero,.ls-hero) a:not(.primary){color:var(--app-hero-ink)}
+html body.mb-dock-active main :is(.bend-figure,.stub-walk,.dim-card,.cable-art figure,.fitting-elevation,.apt-plan,.guide-photo) figcaption{color:#334a56!important}
+html body.mb-dock-active main :is(.bend-figure,.stub-walk,.dim-card,.cable-art figure,.fitting-elevation,.apt-plan){color:#172d37}
+html body.mb-dock-active #home-pane :is(#mb-3d-entry,#mb-academy-entry) :is(.mb-path-action,.academy-cta){background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border:1px solid var(--app-selected-line)!important}
+html body.mb-dock-active #home-pane #mb-paths .mb-path-action{color:var(--app-accent)!important}
+html body.mb-dock-active .about-header>div{max-width:1120px;display:flex;align-items:center;min-height:54px;padding:8px 16px;margin:auto}
+html body.mb-dock-active .about-header a{font-weight:750;text-decoration:none}
+/* Mobile inspector replaces the redundant tab grid: override the old desktop-only hide rule. */
+@media(max-width:899px){
+ html body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-inspector-head :is(label,select){display:block!important}
+}
+
+/* Highest-specificity home legacy rules and hero descriptions. */
+html body.mb-dock-active main #home-pane :is(.welcome-hero,.welcome-copy){background:var(--app-hero)!important;color:var(--app-hero-ink)!important}
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero,.welcome-copy,.mb-library-head,.academy-overview) :is(p,small,.eyebrow,#intro,#desc){color:var(--app-hero-muted)!important}
+
+html body.mb-dock-active main :is(a.action,.links a,nav>a,.v11-btnlink):not(.primary):not(.hero-actions a){
+ background-color:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important
+}
+html body.mb-dock-active main :is(.v11-lesson-grid,.v11-links,.catalog-grid,.ls-grid){color:var(--app-ink)}
+html body.mb-dock-active main :is(.ls-tag,.vb-tag,.path,.profileCard small,.viewTag,.sharedContent small){color:var(--app-muted)!important}
+html body.mb-dock-active main :is(.ls-tag,.path,.viewTag){background-color:var(--app-raised)!important;border-color:var(--app-line)!important}
+html body.mb-dock-active main :is(.calc-equation,.example-value,.flow b,.mb-lesson-link){color:var(--app-accent)!important}
+html body.mb-dock-active main :is(.hero-actions,.welcome-actions) a{background-color:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important}

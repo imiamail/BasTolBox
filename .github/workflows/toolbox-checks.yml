@@ -111,6 +111,13 @@ jobs:
           trap 'kill $SERVER 2>/dev/null || true' EXIT
           sleep 1
           node qa/storage-failure-checks.cjs
+      - name: Verify shared light and dark design on 11 pages
+        run: |
+          python3 -m http.server 8084 > /tmp/theme-qa-server.log 2>&1 &
+          SERVER=$!
+          trap 'kill $SERVER 2>/dev/null || true' EXIT
+          sleep 1
+          node qa/theme-consistency-checks.cjs
       - name: Verify independent worksite explorer
         run: |
           python3 -m http.server 8082 > /tmp/worksite-server.log 2>&1 &

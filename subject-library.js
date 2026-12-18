@@ -124,7 +124,11 @@ function showLanguageSheet(){
 languageSheet.addEventListener("click",e=>{if(e.target!==languageSheet)return;const r=languageSheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)languageSheet.close()});
 function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["language",languageLabel(),showLanguageSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"instant"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
-document.body.classList.add("mb-dock-active");document.body.append(dock,dialog,languageSheet);initialLocale();renderDock();
+document.body.classList.add("mb-dock-active");document.body.append(dock,dialog,languageSheet);
+const systemTheme=matchMedia("(prefers-color-scheme: dark)");
+function syncThemeColor(){let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.append(meta)}meta.content=systemTheme.matches?"#101c23":"#eef2f4"}
+systemTheme.addEventListener?.("change",syncThemeColor);syncThemeColor();
+initialLocale();renderDock();
 function topicDefault(id,sub){const map={auto:{bas:0,hvac:2,installation:3,software:4,systems:5,service:5},electric:{install:2,power:0,lighting:6,reference:3},network:{copper:0,testing:5,bacnet:4},fiber:{fiber:0}};return map[id]?.[sub]??0}
 function mountLibrary(){if(!mainApp)return;const id=activeNav(),sub=activeSub(),hero=q("#home-pane .v11-hero");const old=q("#mb-subject-library",pane);if(!data[id]||pane.hidden||inLesson()||!hero){old?.remove();return}const sig=id+":"+sub+":"+lng();if(old?.dataset.sig===sig)return;old?.remove();const rows=data[id],t=words(),section=el("section");section.id="mb-subject-library";section.dataset.sig=sig;
  const head=el("div","mb-library-head"),label=el("div");label.append(el("small","",t[5]),el("h2","",tr(names[id],true)));head.append(label,svg(id,160));section.append(head);

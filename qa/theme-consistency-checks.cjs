@@ -1,0 +1,51 @@
+// Cross-page visual tokens in both system themes; all requests stay on the test server.
+const assert=require('node:assert/strict');
+const engine=require('playwright')[process.env.TEST_BROWSER||'chromium'];
+const base='http://localhost:8084/';
+const pages=[
+ ['index.html','#mb-paths [data-path=calc]','.welcome-hero'],
+ ['field-guides.html','main#top>section:not(.hero)','.hero'],
+ ['fittings.html','#grid article',null],
+ ['apprenticeship.html','#academy-start','.hero'],
+ ['about-project.html','main article',null],
+ ['professional.html','#trouble .card','.pro-hero'],
+ ['learning-studio.html','.ls-card','.ls-hero'],
+ ['hvac-academy.html','.hv-course','.hv-hero'],
+ ['field-markup.html','.panel.project','.hero'],
+ ['virtual-building.html','.vb-3d-entry','.vb-hero'],
+ ['installation-studio.html','#build3d','.is-hero']
+];
+const rgb=s=>s.match(/\d+(?:\.\d+)?/g).map(Number).slice(0,3);
+function luminance(s){const [r,g,b]=rgb(s).map(v=>{const n=v/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
+function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+(async()=>{const browser=await engine.launch();try{
+ for(const scheme of ['light','dark']){
+  const ctx=await browser.newContext({colorScheme:scheme,viewport:{width:390,height:844},serviceWorkers:'block'});
+  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  const p=await ctx.newPage();
+  const expected=scheme==='light'?{bg:'rgb(238, 242, 244)',surface:'rgb(255, 255, 255)',raised:'rgb(245, 248, 249)',ink:'rgb(23, 45, 55)',meta:'#eef2f4'}:{bg:'rgb(16, 28, 35)',surface:'rgb(26, 43, 52)',raised:'rgb(36, 57, 67)',ink:'rgb(234, 243, 244)',meta:'#101c23'};
+  for(const [path,card,hero] of pages){
+   await p.goto(base+path+'?lang=en',{waitUntil:'domcontentloaded'});
+   await p.waitForFunction(bg=>document.body.classList.contains('mb-dock-active')&&getComputedStyle(document.body).backgroundColor===bg,expected.bg);
+   await p.locator(card).first().waitFor({state:'attached'});
+   const stats=await p.evaluate(({card,hero})=>{
+    const style=n=>{const c=getComputedStyle(n);return {bg:c.backgroundColor,ink:c.color}};
+    const h=document.querySelector(hero||'not-present');
+    return {body:style(document.body),header:style(document.querySelector('body>header')),card:style(document.querySelector(card)),hero:h?style(h):null,dock:style(document.querySelector('#mb-bottom-dock button')),meta:document.querySelector('meta[name=theme-color]').content,overflow:document.documentElement.scrollWidth>innerWidth+1};
+   },{card,hero});
+   assert.equal(stats.body.bg,expected.bg,path+' body '+scheme);
+   assert.equal(stats.body.ink,expected.ink,path+' text '+scheme);
+   assert.equal(stats.header.bg,expected.surface,path+' header '+scheme);
+   assert.equal(stats.header.ink,expected.ink,path+' header text '+scheme);
+   assert.equal(stats.card.bg,expected.surface,path+' card '+scheme);
+   assert.equal(stats.dock.bg,expected.raised,path+' dock '+scheme);
+   assert.equal(stats.meta,expected.meta,path+' theme metadata');
+   if(stats.hero){assert.equal(stats.hero.bg,'rgb(35, 60, 71)',path+' hero '+scheme);assert.ok(contrast(stats.hero.ink,stats.hero.bg)>=4.5,path+' hero contrast')}
+   assert.ok(contrast(stats.body.ink,stats.body.bg)>=4.5,path+' text contrast');
+   assert.ok(contrast(stats.header.ink,stats.header.bg)>=4.5,path+' header contrast');
+   assert.equal(stats.overflow,false,path+' horizontal overflow');
+  }
+  await ctx.close();
+ }
+ console.log('All 11 pages share the same light and dark chrome and surface colors.');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
