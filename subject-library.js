@@ -340,7 +340,7 @@ if(file==="virtual-building.html"){
    const tangent=t=>unit(add(mul(towards,Math.sin(t)),mul(u,Math.cos(t))));
    return {u,w,theta,towards,center,start,end:theta<EPS?v:arc(theta),radius,arc,tangent};
   }
-  function geometry(shape,active,progress,rollProgress,rollDegrees){
+  function geometry(shape,active,progress,rollProgress,rollDegrees,alignment=1){
    const p=shape.world,plane=shape.plane,marks=shape.marks,idx=marks.findIndex(m=>m.step.sequence===active);
    if(idx<0||p.length<3)return null;
    const vertex=p[idx+1],axis=unit(sub(vertex,p[idx]));
@@ -365,7 +365,10 @@ if(file==="virtual-building.html"){
    const handleAngle=.35+c.theta*.72,handleDir=unit(add(mul(side,Math.cos(handleAngle)),mul(t,-Math.sin(handleAngle))));
    const handleBase=shoe[7],handleEnd=add(handleBase,mul(handleDir,.87)),gripStart=mix(handleBase,handleEnd,.66);
    const pedalA=shoe[1],pedalB=add(pedalA,mul(t,-.24));
-   return {pipePoints,markPoints,plane:pipePlane,shoe,shoeCenter:center,shoeRadius:r,shoeSide:side,shoeTangent:t,handleBase,handleEnd,gripStart,pedalA,pedalB,toolPlane:plane,vertex,angle:c.theta,rotation};
+   // Keep the shoe away from the conduit during the axial roll. Move to the active index only afterwards.
+   // This is illustrative free-space motion, not a manufacturer-specific loading procedure.
+   const offset=mul(add(add(mul(t,-.30),mul(plane,.36)),[0,.24,0]),1-alignment),place=v=>add(v,offset);
+   return {pipePoints,markPoints,plane:pipePlane,shoe:shoe.map(place),shoeCenter:place(center),shoeRadius:r,shoeSide:side,shoeTangent:t,handleBase:place(handleBase),handleEnd:place(handleEnd),gripStart:place(gripStart),pedalA:place(pedalA),pedalB:place(pedalB),toolPlane:plane,vertex,indexPoint:place(c.start),angle:c.theta,rotation,alignment};
   }
   function ring(p,t,r,sides,ref){
    let n=ref?cross(t,ref):cross(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0]);
@@ -409,9 +412,10 @@ if(file==="virtual-building.html"){
   function frameFor(profile,active,rollDegrees){
    const [lo,hi]=profile.worldBounds,points=[];
    for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]])points.push([x,y,z]);
-   const collect=(p,rp)=>{const g=geometry(profile.shape(active,p),active,p,rp,rollDegrees);if(g)points.push(...g.pipePoints,...g.shoe,g.handleBase,g.handleEnd,g.pedalA,g.pedalB)};
+   const collect=(p,rp,alignment=1)=>{const g=geometry(profile.shape(active,p),active,p,rp,rollDegrees,alignment);if(g)points.push(...g.pipePoints,...g.shoe,g.handleBase,g.handleEnd,g.pedalA,g.pedalB,g.indexPoint)};
    for(const p of [0,.25,.5,.75,1])collect(p,1);
-   if(rollDegrees)for(const rp of [0,.25,.5,.75])collect(0,rp);
+   for(const alignment of [0,.5])collect(0,1,alignment);
+   if(rollDegrees)for(const rp of [0,.25,.5,.75])collect(0,rp,0);
    return points;
   }
   function makeCamera(yaw,pitch,scale,center,origin){
@@ -420,8 +424,8 @@ if(file==="virtual-building.html"){
    function project(v){const [x,y,z]=view(v);return [origin[0]+x*scale,origin[1]-y*scale,z]}
    return {view,project};
   }
-  function render(ctx,shape,profile,active,p,rp,rollDegrees,camera,colors,framePoints){
-   const g=geometry(shape,active,p,rp,rollDegrees);if(!g)return;
+  function render(ctx,shape,profile,active,p,rp,rollDegrees,camera,colors,framePoints,alignment=1){
+   const g=geometry(shape,active,p,rp,rollDegrees,alignment);if(!g)return;
    const {bg,ink,accent,line}=colors,box=profile.worldBounds;
    const fullCenter=box[0].map((v,i)=>(v+box[1][i])/2),extent=Math.max(.75,norm(sub(box[1],box[0]))/2);
    const center=camera.focus?g.vertex:fullCenter;
@@ -457,6 +461,11 @@ if(file==="virtual-building.html"){
    draw.sort((a,b)=>b.z-a.z);
    ctx.lineJoin='round';ctx.lineWidth=.55;
    for(const f of draw){ctx.beginPath();for(let i=0;i<f.q.length;i++)i?ctx.lineTo(f.q[i][0],f.q[i][1]):ctx.moveTo(f.q[i][0],f.q[i][1]);ctx.closePath();ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.fill();ctx.stroke()}
+   if(alignment<1&&p<1e-6&&rp>=1){
+    const activeMark=g.markPoints.find(m=>m.active),a=project(g.indexPoint),b=project(activeMark.point);
+    ctx.beginPath();ctx.setLineDash([4,3]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=accent;ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=bg;ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(a[0],a[1],3.5,0,2*PI);ctx.fill();ctx.stroke();
+   }
    // Pencil-mark positions are highlighted on the metal; labels stay in screen space and legible.
    for(const m of g.markPoints){if(!m.active&&g.markPoints.length>5)continue;const [x,y]=project(m.point);if(x<20||x>340||y<115||y>306)continue;
     ctx.fillStyle=m.active?'#fbc13e':bg;ctx.strokeStyle=m.active?'#6f4a04':ink;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,m.active?4.6:3.4,0,2*PI);ctx.fill();ctx.stroke();
@@ -521,8 +530,14 @@ if(file==="virtual-building.html"){
  "zh-CN":["聚焦弯曲","整根导管","向左旋转视图","向右旋转视图","缩小","放大","重置视图","旋转导管","3D 教学模型 · 通用弯管器，非校准工具。拖动旋转，双指缩放。"],
  "zh-TW":["聚焦彎曲","整根導管","向左旋轉視圖","向右旋轉視圖","縮小","放大","重設視圖","旋轉導管","3D 教學模型 · 通用彎管器，非校準工具。拖曳旋轉，雙指縮放。"]
  };
+ const phaseCopy={
+ en:["Rotate","Align","Bend","Check","Align mark"],ru:["Поворот","Совмещение","Гибка","Контроль","Совмести метку"],uk:["Поворот","Суміщення","Згинання","Контроль","Сумісти мітку"],
+ fr:["Rotation","Aligner","Cintrer","Vérifier","Aligner le repère"],es:["Girar","Alinear","Doblar","Comprobar","Alinear marca"],ar:["تدوير","محاذاة","ثني","تحقق","حاذِ العلامة"],
+ hi:["घुमाएँ","मिलाएँ","मोड़ें","जाँचें","निशान मिलाएँ"],pa:["ਘੁਮਾਓ","ਮਿਲਾਓ","ਮੋੜੋ","ਜਾਂਚੋ","ਨਿਸ਼ਾਨ ਮਿਲਾਓ"],ur:["گھمائیں","ملائیں","موڑیں","جانچیں","نشان ملائیں"],
+ tl:["Ikutin","Ihanay","Baluktutin","Suriin","Ihanay ang marka"],"zh-CN":["旋转","对齐","弯曲","检查","对齐标记"],"zh-TW":["旋轉","對齊","彎曲","檢查","對齊標記"]
+ };
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastP=0,lastRoll=1;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastP=0,lastRoll=1,lastAlignment=0;
  const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false,manual:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
@@ -530,12 +545,12 @@ if(file==="virtual-building.html"){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
-  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
   const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
   const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
   if(panel?.isConnected&&panel.dataset.signature===full)return;
-  const resume=key===sig?{p:lastP,roll:lastRoll}:null;
+  const resume=key===sig?{p:lastP,roll:lastRoll,alignment:lastAlignment}:null;
   if(!resume&&!camera.manual){camera.focus=j===11&&steps.length>20;camera.zoom=1}
   stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
@@ -543,7 +558,8 @@ if(file==="virtual-building.html"){
   const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
   vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
   select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=684;canvas.setAttribute("role","img");canvas.tabIndex=0;
-  const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]);
+  const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]),phases=E("div","mb-emt-phases");
+  phases.setAttribute("role","list");let phaseNodes=[];
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],animate),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
   const three=btn("3D",()=>setView("3d")),two=btn("2D",()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.manual=true;camera.zoom=1;syncView();redraw()});
@@ -554,17 +570,23 @@ if(file==="virtual-building.html"){
   cameraBar.append(cameraButton("←",spatialLabels[2],"left",()=>adjust(-.28)),cameraButton("→",spatialLabels[3],"right",()=>adjust(.28)),cameraButton("−",spatialLabels[4],"out",()=>adjust(0,0,1/1.2)),cameraButton("+",spatialLabels[5],"in",()=>adjust(0,0,1.2)),cameraButton("↺",spatialLabels[6],"reset",reset));
   function syncView(){
    const active=viewMode==="3d";three.setAttribute("aria-pressed",String(active));two.setAttribute("aria-pressed",String(!active));
-   modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active;focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
+   modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active;phases.hidden=!active;focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
    canvas.setAttribute("aria-label",labels[0]+" · "+profileLabels[0]+(active?" · "+spatialLabels[8]:""));
   }
   function setView(mode){if(viewMode===mode)return;stop();viewMode=mode;syncView();redraw()}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,canvas,cameraBar,modelHint,level,facts,buttons,warning);out.prepend(panel);syncView();
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,canvas,cameraBar,modelHint,level,facts,buttons,warning);out.prepend(panel);syncView();
   const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
-  let profile=null,spatialFrame=null,currentP=0,currentRoll=1;
-  const redraw=()=>{if(profile)paint(currentP,currentRoll)};
-  function paint(p,rp=1){
-   currentP=p;currentRoll=rp;lastP=p;lastRoll=rp;
+  let profile=null,spatialFrame=null,currentP=0,currentRoll=1,currentAlignment=0;
+  const redraw=()=>{if(profile)paint(currentP,currentRoll,currentAlignment)};
+  function phasePath(a){
+   const ids=a.roll?[0,1,2,3]:[1,2,3];phaseNodes=ids.map(id=>{const n=E("span","mb-emt-phase",phaseLabels[id]);n.setAttribute("role","listitem");return {id,n}});phases.replaceChildren(...phaseNodes.map(o=>o.n));
+  }
+  function phaseState(id){
+   for(const o of phaseNodes){const state=o.id<id?"done":o.id===id?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
+  }
+  function paint(p,rp=1,alignment=1){
+   currentP=p;currentRoll=rp;currentAlignment=alignment;lastP=p;lastRoll=rp;lastAlignment=alignment;
    const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",height=in3d?342:252;
    if(canvas.height!==height*2)canvas.height=height*2;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
@@ -582,7 +604,7 @@ if(file==="virtual-building.html"){
    let elevation=shape.elevation;
    if(in3d){
     label(180,106,profileLabels[0]+" · 3D");
-    const g=emtSpatial.render(ctx,shape,profile,selected,p,rp,a.roll,camera,{bg,ink,accent,line},spatialFrame);
+    const g=emtSpatial.render(ctx,shape,profile,selected,p,rp,a.roll,camera,{bg,ink,accent,line},spatialFrame,alignment);
     if(g&&g.pipePoints.length>1){const v=g.pipePoints.at(-1).map((x,i)=>x-g.pipePoints.at(-2)[i]),len=Math.hypot(...v);if(len>1e-8)elevation=Math.asin(Math.max(-1,Math.min(1,v[1]/len)))*180/Math.PI}
     canvas.dataset.yaw=camera.yaw.toFixed(3);canvas.dataset.pitch=camera.pitch.toFixed(3);canvas.dataset.zoom=camera.zoom.toFixed(2);canvas.dataset.focus=String(camera.focus);
    }else{
@@ -609,12 +631,13 @@ if(file==="virtual-building.html"){
    }
    const finished=marks.filter(m=>m.amount===1).length;
    label(180,height-11,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
-   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.phase=in3d&&a.roll&&rp<1?"roll":p<1?"bend":"complete";
+   const phase=in3d&&a.roll&&rp<1?0:in3d&&alignment<1?1:p<1?2:3;
+   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=["roll","align","bend","complete"][phase];phaseState(phase);
    canvas.dataset.completed=String(finished);canvas.dataset.bends=String(marks.length);
    const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
-   status.value=in3d&&a.roll&&rp<1?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
+   status.value=phase===0?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":phase===1?phaseLabels[4]+" M"+a.mark+" · "+a.symbol:Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
   }
-  function show(i,resumeState=null){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+  function show(i,resumeState=null){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);phasePath(a);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
@@ -623,19 +646,19 @@ if(file==="virtual-building.html"){
    if(a.hook)add(terms[6],a.hook<0?"←":"→");
    if(a.roll)add(terms[7],a.roll+"°");
    if(j===6)add(terms[7],Number((roll*180/Math.PI).toFixed(1))+"° · ↗");
-   paint(resumeState?.p??0,resumeState?.roll??(a.roll?0:1));
+   paint(resumeState?.p??0,resumeState?.roll??(a.roll?0:1),resumeState?.alignment??0);
   }
   function animate(){
-   stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1,1);return}
-   const rollMs=viewMode==="3d"&&steps[selected].roll?700:0,bendMs=1200,duration=rollMs+bendMs,start=performance.now(),ease=v=>v*v*(3-2*v);let last=-Infinity;
+   stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1,1,1);return}
+   const rollMs=viewMode==="3d"&&steps[selected].roll?700:0,alignMs=viewMode==="3d"?800:0,bendMs=1400,duration=rollMs+alignMs+bendMs,start=performance.now(),ease=v=>v*v*(3-2*v);let last=-Infinity;
    function loop(now){
     if(!canvas.isConnected){frame=0;return}
     const t=Math.max(0,Math.min(duration,now-start));
     // Bound expensive software mesh rendering to ~35 fps on mobile; final frame is never skipped.
-    if(now-last>=28||t===duration){last=now;paint(ease(Math.max(0,(t-rollMs)/bendMs)),rollMs?ease(Math.min(1,t/rollMs)):1)}
+    if(now-last>=28||t===duration){last=now;paint(ease(Math.max(0,(t-rollMs-alignMs)/bendMs)),rollMs?ease(Math.min(1,t/rollMs)):1,alignMs?ease(Math.max(0,Math.min(1,(t-rollMs)/alignMs))):1)}
     frame=t<duration?requestAnimationFrame(loop):0;
    }
-   paint(0,rollMs?0:1);frame=requestAnimationFrame(loop);
+   paint(0,rollMs?0:1,alignMs?0:1);frame=requestAnimationFrame(loop);
   }
   // Local pointer capture isolates model gestures from the page. Pinch baseline resets when fingers change.
   const pointers=new Map();let gesture=null;

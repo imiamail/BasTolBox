@@ -126,3 +126,13 @@ assert.notEqual(JSON.stringify(camA.project([1,0,0])),JSON.stringify(camB.projec
 const hits=f(Array.from({length:60},(_,i)=>i+1),[2],[...Array(60).keys()]),longModel=makeProfile(hits,59,11,0),longMesh=spatial.geometry(longModel.shape(59,1),59,1,1,0);
 assert.equal(longMesh.markPoints.length,60);assert.ok(longMesh.pipePoints.length<=210);assert.ok(longMesh.pipePoints.every(p=>p.every(Number.isFinite)));
 console.log('Spatial EMT: circular fillets, rigid roll, attached moving handle, real third-axis meshes, camera orbit and 60-hit limits passed.');
+
+// Loading is a separate transform of the tool, never a deformation of the conduit.
+const unseated=spatial.geometry(start,1,0,1,180,0),halfSeated=spatial.geometry(start,1,0,1,180,.5),seated=spatial.geometry(start,1,0,1,180,1);
+assert.equal(JSON.stringify(unseated.pipePoints),JSON.stringify(seated.pipePoints));
+assert.equal(JSON.stringify(halfSeated.markPoints),JSON.stringify(seated.markPoints));
+assert.ok(length(unseated.indexPoint,seated.indexPoint)>.3);
+approx(length(halfSeated.indexPoint,seated.indexPoint),length(unseated.indexPoint,seated.indexPoint)/2);
+approx(length(seated.indexPoint,seated.markPoints.find(m=>m.active).point),0);
+for(const g of [unseated,halfSeated,seated])approx(length(g.handleBase,g.shoe[7]),0);
+console.log('Spatial EMT: separate alignment, convergent index and attached tool passed.');

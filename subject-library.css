@@ -491,3 +491,10 @@ html body.mb-dock-active .mb-emt-angle{max-width:105px;white-space:normal;overfl
 @media(max-width:380px){html body.mb-dock-active .mb-emt-modes button,html body.mb-dock-active .mb-emt-camera button{min-height:44px}}
 
 html body.mb-dock-active .mb-emt-modes[data-mode="2d"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Meaningful operation phases: the tool is disengaged while rotating, then aligned before bending. */
+html body.mb-dock-active .mb-emt-phases{display:flex;gap:4px;margin-top:7px;min-width:0}
+html body.mb-dock-active .mb-emt-phases[hidden]{display:none!important}
+html body.mb-dock-active .mb-emt-phase{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:6px 3px;min-height:29px;border:1px solid var(--app-line);border-radius:6px;color:var(--app-muted);font-size:11px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-phase[data-state=done]{background:var(--app-raised);color:var(--app-ink);border-color:var(--app-selected-line)}
+html body.mb-dock-active .mb-emt-phase[data-state=active]{background:var(--app-selected);color:var(--app-selected-ink);border-color:var(--app-selected-line);font-weight:750}
