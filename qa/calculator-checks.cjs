@@ -95,4 +95,13 @@ invalid('bas',6,{0:1,1:0,2:-274,3:3950,4:10000});
 invalid('bas',6,{0:1,1:1,2:0,3:3950,4:10000});
 value('payroll',1,{0:'10 10 10 10 10 6 0',1:'10 10 10 10 10 0 0',2:25},'Gross',2925);
 
+// Independent acceptance vectors from docs/qa-calculator-vectors.md.
+value('measure',2,{0:25.4,1:0},'Length','1″ · 1″');
+value('measure',2,{0:304.8,1:0},'Length','12″ · 12″');
+value('measure',2,{0:2,1:4},'Length','24″ · 24″');
+value('measure',0,{0:'12 3/8',1:'1/2'},'Length','12 7/8″ · 12.875″');
+value('measure',0,{0:0.99,1:0},'Feet & inches','0′ 1″');
+value('measure',0,{0:-0.01,1:0},'Feet & inches','0′ 0″');
+value('measure',0,{0:11.99,1:0},'Feet & inches','1′ 0″');
+value('measure',5,{0:3,1:4},'Length','5″ · 5″');
 console.log(checks+' numeric and invalid-input checks passed across 43 non-EMT calculators.');

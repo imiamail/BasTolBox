@@ -48,4 +48,13 @@ verify(13,'Excess',90,{0:'90 90 90 90 90'});
 for(const [j,fields] of [[0,{1:4}],[1,{1:0}],[1,{2:1}],[7,{}],[11,{2:0}],[13,{0:'91'}]]) {
   assert.throws(()=>run(j,fields));checks++;
 }
+// Ideal geometry acceptance vectors (method = Geometry, not the Klein chart).
+verify(1,'Between bends',12,{1:6,3:2,4:1});
+verify(1,'Between bends',6/Math.sin(Math.PI/4),{1:6,3:3,4:1});
+verify(1,'Total shrink',6*Math.tan(Math.PI/12),{1:6,3:2,4:1});
+verify(6,'True offset',5,{1:3,3:2,4:4,5:1});
+verify(6,'Between bends',10,{1:3,3:2,4:4,5:1});
+verify(10,'Arc 1',6*Math.PI,{0:12,1:90});
+assert.equal(run(1,{1:6,3:3,4:1}).rows['Between bends'].split(' · ')[0],'8 1/2″');checks++;
+assert.equal(run(1,{1:6,3:2,4:1}).rows['Total shrink'].split(' · ')[0],'1 5/8″');checks++;
 console.log(checks+' checks passed across all 14 EMT calculators.');

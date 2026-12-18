@@ -23,6 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify local assets and translation structure
+        run: |
+          python3 tools/check_site_assets.py
+          python3 tools/check_locales.py
       - name: Guard against committed credentials
         run: node qa/credential-guard.cjs
       - name: Validate scripts and internal guide anchors
@@ -1428,6 +1432,9 @@ jobs:
               await p.goto('http://localhost:8080/index.html?tool=0:1');
               await p.waitForFunction(()=>typeof selectCat==='function' && typeof names!=='undefined');
               assert.equal(await p.evaluate(()=>c+':'+j),'0:1');
+              assert.equal(await p.locator('#prec').evaluate(n=>n.labels.length),1);
+              assert.equal(await p.locator('label[for=prec]').count(),1);
+              assert.match(await p.locator('label[for=prec]').textContent(),/Precision/);
               assert.equal(await p.locator('#base-tool-actions button').count(),1);
               assert.match(await p.locator('#base-tool-actions button').textContent(),/Copy tool link/);
               await p.locator('#mb-calc-toolbar button[data-mb-calc-view=guide]').click();
