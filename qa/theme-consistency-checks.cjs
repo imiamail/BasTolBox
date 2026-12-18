@@ -90,6 +90,30 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.ok(await p.locator('#field .grid').evaluate(n=>n.getBoundingClientRect().top<document.querySelector('#mb-bottom-dock').getBoundingClientRect().top),'active tool starts above dock at '+width);
  }
+ // The two academies share the compact chrome and keep the safety/source details reachable.
+ for(const width of [320,390,1440]){
+  await p.setViewportSize({width,height:844});
+  for(const [file,grid,notice] of [['learning-studio.html','#ls-content .ls-catalog-grid','#ls-safety'],['hvac-academy.html','#hv-content>.ls-grid','#hv-notice']]){
+   await p.goto(base+file+'?lang=ru#courses');await expectTheme(false);
+   const details=p.locator('.mb-study-context'),summary=details.locator('summary');
+   assert.equal(await summary.innerText(),'Только обучение · Безопасность');
+   assert.equal(await details.evaluate(n=>n.open),false);
+   await summary.click();assert.equal(await p.locator(notice).isVisible(),true);
+   assert.equal(await details.locator('footer a').first().isVisible(),true);
+   await summary.click();
+   assert.ok(await p.locator(grid).evaluate(n=>n.getBoundingClientRect().top<document.querySelector('#mb-bottom-dock').getBoundingClientRect().top));
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   if(file==='learning-studio.html'){
+    await p.locator('.ls-course button').first().click();
+    await p.locator('.ls-study-desk').waitFor();
+    assert.equal(await p.evaluate(()=>scrollY),0);
+    await p.locator('[data-ls-view=field]').click();
+    assert.equal(await p.locator('.ls-study-reading .ls-block:visible').count(),1);
+    await p.locator('.ls-study-head button').first().click();
+    await p.locator(grid).waitFor();
+   }
+  }
+ }
  await ctx.close();
  console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

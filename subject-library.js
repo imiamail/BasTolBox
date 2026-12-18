@@ -281,3 +281,6 @@ if(file==="virtual-building.html"){
  window.addEventListener("resize",schedule,{passive:true});window.visualViewport?.addEventListener("resize",schedule,{passive:true});
  schedule();
 })();
+
+// Shared localized label for the compact study information disclosure.
+(()=>{const nodes=[...document.querySelectorAll("[data-mb-context-label]")];if(!nodes.length)return;const labels={"en":"Training only · Scope & safety","ru":"Только обучение · Безопасность","uk":"Лише навчання · Безпека","fr":"Formation uniquement · Sécurité","es":"Solo formación · Seguridad","ar":"للتدريب فقط · السلامة","hi":"केवल प्रशिक्षण · सुरक्षा","pa":"ਸਿਰਫ਼ ਸਿਖਲਾਈ · ਸੁਰੱਖਿਆ","ur":"صرف تربیت · حفاظت","tl":"Pagsasanay lamang · Kaligtasan","zh-CN":"仅供培训 · 安全说明","zh-TW":"僅供訓練 · 安全說明"};function sync(){const text=labels[document.documentElement.lang]||labels.en;for(const n of nodes)n.textContent=text}sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})();
