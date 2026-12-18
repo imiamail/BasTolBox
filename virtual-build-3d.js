@@ -966,7 +966,26 @@ function serviceCore(cx,width,depth,y,wallHeight){
  detail("stair landing",fx,y+.22+steps*rise-.055,run/2+landing/2-.025,flightWidth,.11,landing,stone);
  plumbingTube("illustrative stair handrail",[[fx-flightWidth/2+.045,y+.22+rise+.76,-run/2+run/steps/2],[fx-flightWidth/2+.045,y+.22+steps*rise+.76,run/2-run/steps/2]],.027,metal);
  const shaftX=cx-width/2+(flightWidth+side)/2;
- block("elevator shaft enclosure",shaftX,y+.22+wallHeight/2,0,flightWidth+side,wallHeight,depth*.82,towerMat[0]);
+ // Open educational section of the lift shaft, visible only in cutaway mode.
+ const sw=flightWidth+side,sd=depth*.82,base=y+.22,carH=Math.min(2.05,wallHeight*.68),carW=sw*.65,carD=sd*.63;
+ block("elevator shaft rear wall",shaftX+sw*.46,base+wallHeight/2,0,sw*.08,wallHeight,sd,towerMat[2]);
+ for(const sign of [-1,1]){
+  block("elevator shaft side wall",shaftX,base+wallHeight/2,sign*sd*.46,sw,wallHeight,sd*.08,towerMat[2]);
+  detail("elevator guide rail",shaftX,base+wallHeight/2,sign*sd*.36,.065,wallHeight,.045,metal);
+  for(const fraction of [.20,.55,.85])detail("elevator rail bracket",shaftX,base+wallHeight*fraction,sign*sd*.40,.14,.055,.12,frame);
+  detail("elevator cabin side",shaftX,base+.13+carH/2,sign*carD*.48,carW,carH,.035,metal);
+ }
+ detail("elevator cabin floor",shaftX,base+.10,0,carW,.10,carD,stone);
+ detail("elevator cabin roof",shaftX,base+.15+carH,0,carW,.07,carD,metal);
+ detail("elevator cabin rear panel",shaftX+carW*.48,base+.13+carH/2,0,.035,carH,carD,metal);
+ detail("elevator cabin ceiling light",shaftX,base+.10+carH,0,carW*.45,.035,carD*.55,fixtureGlow);
+ const top=base+wallHeight-.09,carTop=base+.19+carH;
+ if(top>carTop+.05){
+  for(const z of [-carD*.15,carD*.15])plumbingTube("illustrative elevator suspension rope",[[shaftX,carTop,z],[shaftX,top,z]],.012,frame);
+  detail("elevator overhead support",shaftX,top,0,sw*.83,.08,.19,metal);
+ }
+ detail("elevator counterweight illustration",shaftX+sw*.36,base+wallHeight*.46,0,.12,wallHeight*.32,sd*.30,frame);
+
  stairCount++;
 }
 function mechanicalBay(cx,cz,y,k){
@@ -1090,6 +1109,14 @@ if(cutaway&&chosen&&blueprintFor(selectedFloor).enabled){const wallHeight=roomWa
  for(const sign of [-1,1])detail("elevator door panel",liftX,y+.22+liftH/2,sign*liftWidth*.25,.055,liftH,liftWidth*.48,metal);
  detail("elevator centre seam",liftX-.031,y+.22+liftH/2,0,.014,liftH,.018,frame);
  detail("elevator call plate",liftX-.032,y+.88,liftWidth*.66,.035,.17,.10,screen);fixtureCount++;
+ if(interiorMode){
+  for(const sign of [-1,1])detail("elevator landing jamb",liftX-.04,y+.22+liftH/2,sign*(liftWidth/2+.035),.07,liftH,.065,frame);
+  detail("elevator landing header",liftX-.04,y+.22+liftH+.035,0,.07,.07,liftWidth+.14,metal);
+  detail("elevator sill",liftX-.055,y+.25,0,.13,.035,liftWidth,metal);
+  detail("elevator landing display housing",liftX-.047,y+.22+liftH+.14,0,.055,.12,.33,frame);
+  detail("elevator landing display glass",liftX-.079,y+.22+liftH+.14,0,.012,.075,.25,screen);
+  for(const dy of [-.04,.04]){const button=roundDetail("elevator call button",liftX-.055,y+.88+dy,liftWidth*.66,.038,.015,metal,12);button.rotation.z=Math.PI/2}
+ }
  block("corridor", (left+right)/2,y+.235,0,right-left,.025,corr*2,towerMat[4]);
  if(kind==="four"||kind==="six"){const n=kind==="four"?2:3,span=(right-left)/n;for(const sign of [-1,1]){
   for(let j=0;j<n;j++){const a=left+j*span,b=a+span,center=(a+b)/2,gap=Math.min(.95,span*.42),seg=(span-gap)/2,z=sign*corr;
