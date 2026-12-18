@@ -1,6 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const sw=fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8'),loader=fs.readFileSync(require('node:path').join(__dirname,'../premium-ui.js'),'utf8');
 const rev=sw.match(/const SUBJECT_REVISION='([^']+)'/)[1];
+assert.ok(fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8').includes('premium-ui.js?v='+rev));
 assert.ok(loader.includes('subject-library.js?v='+rev));assert.ok(loader.includes('subject-library.css?v='+rev));
 const entries=new Map(),handlers={},scope='https://mybastools.com/';let online=true;
 const getKey=r=>typeof r==='string'?r:r.url;
@@ -10,7 +11,7 @@ const world={URL,Request,Response,self,caches:{async open(){return cache},async 
 vm.runInNewContext(sw,world);
 (async()=>{
  let p;handlers.install[0]({waitUntil(v){p=v}});await p;
- for(const f of ['subject-library.js','subject-library.css']){
+ for(const f of ['premium-ui.js','subject-library.js','subject-library.css']){
   const key=scope+f+'?v='+rev;
   assert.ok(entries.has(key),'versioned offline asset missing');
   assert.equal(await entries.get(key).clone().text(),'new:'+key,'precache must load the exact revision from the network');
