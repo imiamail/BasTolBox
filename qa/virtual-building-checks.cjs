@@ -76,3 +76,21 @@ const motorTrip=ip.model({motorBreaker:false});assert.ok(motorTrip.coil&&motorTr
 const sensor=ip.model({proof:false});assert.ok(sensor.running&&!sensor.feedback&&sensor.alarm);
 assert.ok(!ip.model({demand:false}).alarm);assert.ok(!ip.model({source:false}).alarm);
 console.log('Integrated power and control: independent AC/DC, all eleven interruptions, proof mismatch and 12 locales OK');
+
+// Exercise the actual riser update with mock render meshes, including remote floor demand.
+{
+ const source=fs.readFileSync('virtual-build-3d.js','utf8');
+ const update=source.match(/^function animateTowerFlow\(now\)\{[^\n]+/m);assert.ok(update);
+ const make=(mode,floor,from,to,offset=0)=>({mode,floor,from,to,offset,mesh:{enabled:false,position:{y:from},isEnabled(){return this.enabled},setEnabled(on){this.enabled=on}}});
+ const flow=[make('heat',1,0,3),make('heat',2,6,3),make('heat',3,6,9),make('cool',1,0,3)];
+ const state={hvacTowerFlow:flow,hvacCentralPlant:true,hvacFloorSnapshots:new Map([[2,{plantPresent:true,relayPermissive:true,zones:[{demand:'heat',fault:'normal'}]}]]),host:{dataset:{}},pump:false,sourceFault:true};
+ state.activePumpFault=()=>state.pump;state.activeSourceFault=()=>state.sourceFault;
+ vm.createContext(state);vm.runInContext(update[0],state);state.animateTowerFlow(1000);
+ assert.equal(state.host.dataset.buildHvacTowerFlow,'2');assert.ok(flow[0].mesh.position.y>0&&flow[1].mesh.position.y<6);assert.ok(!flow[2].mesh.isEnabled()&&!flow[3].mesh.isEnabled());
+ const first=flow[0].mesh.position.y;state.animateTowerFlow(1500);assert.notEqual(flow[0].mesh.position.y,first);
+ state.pump=true;state.animateTowerFlow(1600);assert.equal(state.host.dataset.buildHvacTowerFlow,'0');
+ state.pump=false;state.hvacFloorSnapshots.get(2).zones[0].fault='valve';state.animateTowerFlow(1700);assert.equal(state.host.dataset.buildHvacTowerFlow,'0');
+ state.hvacFloorSnapshots.get(2).zones[0].fault='normal';state.hvacCentralPlant=false;state.animateTowerFlow(1800);assert.equal(state.host.dataset.buildHvacTowerFlow,'0');
+ assert.match(source,/!hvacTowerFlow\.some\(p=>p\.mesh===m\)/,'Moving risers must never freeze their world matrices');
+ console.log('Central risers: directional movement, pump interruption, source-fault circulation, zone faults and matrix protection OK');
+}
