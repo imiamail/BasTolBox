@@ -129,3 +129,57 @@ if(mainApp){new MutationObserver(schedule).observe(pane,{childList:true,subtree:
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-mb-locale"]});
 const picker=languagePicker();picker?.addEventListener("change",()=>{const saved=readingState();afterLanguage(saved)},{capture:true});picker?.addEventListener("change",()=>{delete document.documentElement.dataset.mbLocale;q("#mb-partial-language")?.remove();setPreferred(picker.value);schedule()});sync();
 })();
+
+
+/* Shared workspace navigation: preserve live DOM, handlers and input state. */
+(()=>{
+const main=document.querySelector("main");if(!main)return;
+const file=location.pathname.split("/").pop();
+const lang=()=>document.documentElement.lang||"en";
+const words={
+en:["Workspace","Choose a tool","3D model","Reference","Practice","Learning","Overview","Zones & equipment"],
+ru:["Рабочая область","Выберите инструмент","3D-модель","Справочник","Практика","Обучение","Обзор","Зоны и оборудование"],
+uk:["Робоча область","Оберіть інструмент","3D-модель","Довідник","Практика","Навчання","Огляд","Зони й обладнання"],
+fr:["Espace de travail","Choisir un outil","Modèle 3D","Référence","Pratique","Formation","Aperçu","Zones et équipements"],
+es:["Área de trabajo","Elegir herramienta","Modelo 3D","Referencia","Práctica","Formación","Vista general","Zonas y equipos"],
+ar:["مساحة العمل","اختر أداة","نموذج ثلاثي الأبعاد","مرجع","تدريب","تعلم","نظرة عامة","المناطق والمعدات"],
+hi:["कार्यस्थल","उपकरण चुनें","3D मॉडल","संदर्भ","अभ्यास","शिक्षण","अवलोकन","क्षेत्र और उपकरण"],
+pa:["ਕਾਰਜ ਖੇਤਰ","ਟੂਲ ਚੁਣੋ","3D ਮਾਡਲ","ਹਵਾਲਾ","ਅਭਿਆਸ","ਸਿੱਖਿਆ","ਸੰਖੇਪ","ਖੇਤਰ ਅਤੇ ਉਪਕਰਣ"],
+ur:["کام کی جگہ","آلہ منتخب کریں","3D ماڈل","حوالہ","مشق","تعلیم","جائزہ","علاقے اور آلات"],
+tl:["Workspace","Pumili ng tool","3D model","Sanggunian","Pagsasanay","Pag-aaral","Pangkalahatan","Mga zone at kagamitan"],
+"zh-CN":["工作区","选择工具","3D 模型","参考","练习","学习","概览","区域与设备"],
+"zh-TW":["工作區","選擇工具","3D 模型","參考","練習","學習","概覽","區域與設備"]};
+const tr=i=>(words[lang()]||words.en)[i];
+const heading=n=>n.querySelector("h2,h3,[data-heading]")?.textContent?.trim()||n.getAttribute("aria-label")||n.id;
+function navigator(groups,root,initial,keepPosition=false){
+ if(groups.length<2)return;
+ const nav=document.createElement("div");nav.className="mb-workspace-switch";
+ const label=document.createElement("label"),select=document.createElement("select"),count=document.createElement("span");
+ select.id="mb-workspace-"+(++serial);label.htmlFor=select.id;nav.append(label,select,count);
+ root.before(nav);
+ let active=Math.max(0,initial||0);
+ const contains=(g,target)=>g.nodes.some(n=>n===target||n.contains(target));
+ function labels(){label.textContent=tr(1);for(let i=0;i<groups.length;i++)select.options[i].textContent=groups[i].label();count.textContent=(active+1)+" / "+groups.length}
+ groups.forEach((g,i)=>{const o=document.createElement("option");o.value=i;select.append(o);for(const n of g.nodes)n.classList.add("mb-workspace-content")});
+ function show(i){if(!Number.isInteger(i)||!groups[i])return;active=i;for(const [j,g] of groups.entries())for(const n of g.nodes)n.classList.toggle("mb-workspace-inactive",j!==i);select.value=String(i);labels();requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))}
+ select.addEventListener("change",()=>show(Number(select.value)));
+ function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);requestAnimationFrame(()=>target.scrollIntoView({block:"start"}))}}
+ window.addEventListener("hashchange",reveal);
+ document.addEventListener("click",e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;let target;try{target=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0)show(i)});
+ new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ show(active);if(location.hash)reveal();
+}
+let serial=0;
+const group=(nodes,label)=>({nodes:nodes.filter(Boolean),label});
+if(file==="virtual-building.html"){
+ const work=main.querySelector(".vb-work");const entry=main.querySelector(".vb-3d-entry");
+ const panels=[...main.querySelectorAll(":scope > section.vb-live,:scope > #vb-ddc")];
+ const groups=[group([entry],()=>tr(2)),group([work],()=>tr(7)),...panels.map(n=>group([n],()=>heading(n)))].filter(g=>g.nodes.length);
+ navigator(groups,entry||work,location.hash?0:0);
+}else if(file==="installation-studio.html"){
+ const model=main.querySelector("#build3d"),refs=main.querySelector(".is-grid"),practice=main.querySelector("#is-worksite"),learning=main.querySelector("#is-learning");
+ navigator([group([model],()=>tr(2)),group([refs],()=>tr(3)),group([practice],()=>tr(4)),group([learning],()=>tr(5))].filter(g=>g.nodes.length),model,0);
+}else if(file==="professional.html"){
+ for(const pane of main.querySelectorAll(".pane")){const grid=pane.querySelector(":scope > .grid");if(!grid)continue;const cards=[...grid.querySelectorAll(":scope > article.card")];if(cards.length>1)navigator(cards.map(n=>group([n],()=>heading(n))),grid,0)}
+}
+})();
