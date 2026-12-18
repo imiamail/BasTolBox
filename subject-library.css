@@ -292,8 +292,20 @@ body.mb-dock-active #build3d .build3d-status:empty{display:none}
  --app-bad:#fcece9;--app-bad-ink:#8e3429;--app-bad-line:#cf8279;
  --app-radius:12px;--app-shadow:0 2px 8px #162c3610;
 }
+:root[data-mb-theme="light"]{color-scheme:light!important}
+:root[data-mb-theme="dark"]{color-scheme:dark!important;
+  --app-bg:#101c23;--app-surface:#1a2b34;--app-raised:#243943;
+  --app-ink:#eaf3f4;--app-muted:#b6c9ce;--app-line:#425b64;
+  --app-accent:#8ed9c9;--app-action:#247a6e;--app-on-action:#ffffff;
+  --app-selected:#254e49;--app-selected-ink:#c1f3e5;--app-selected-line:#538f82;
+  --app-hero:#233c47;--app-hero-ink:#f6fafb;--app-hero-muted:#d6e6e9;
+  --app-warn:#49361f;--app-warn-ink:#ffe0a6;--app-warn-line:#c7954b;
+  --app-good:#214537;--app-good-ink:#b7ead2;--app-good-line:#619b80;
+  --app-bad:#4f2e2a;--app-bad-ink:#ffd0c7;--app-bad-line:#bc766d;
+  --app-shadow:0 2px 10px #0003;
+}
 @media(prefers-color-scheme:dark){
- :root{
+ :root:not([data-mb-theme]){
   --app-bg:#101c23;--app-surface:#1a2b34;--app-raised:#243943;
   --app-ink:#eaf3f4;--app-muted:#b6c9ce;--app-line:#425b64;
   --app-accent:#8ed9c9;--app-action:#247a6e;--app-on-action:#ffffff;
@@ -391,7 +403,7 @@ html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) button[aria-c
 html body.mb-dock-active #mb-section-sheet button[aria-current=page]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
 html body.mb-dock-active :is(button,a,input,select,textarea,summary):focus-visible{outline-color:var(--app-accent)!important}
 @media print{
- :root{color-scheme:light!important;--app-bg:#fff;--app-surface:#fff;--app-raised:#f5f7f8;--app-ink:#172d37;--app-muted:#536974;--app-line:#d0dce1;--app-accent:#12675e;--app-selected:#dcefe9;--app-selected-ink:#14544c}
+ :root,:root[data-mb-theme]{color-scheme:light!important;--app-bg:#fff;--app-surface:#fff;--app-raised:#f5f7f8;--app-ink:#172d37;--app-muted:#536974;--app-line:#d0dce1;--app-accent:#12675e;--app-selected:#dcefe9;--app-selected-ink:#14544c}
 }
 
 /* Legacy references, Academy and calculator controls use the same surfaces. */
@@ -430,3 +442,11 @@ html body.mb-dock-active main :is(.ls-tag,.vb-tag,.path,.profileCard small,.view
 html body.mb-dock-active main :is(.ls-tag,.path,.viewTag){background-color:var(--app-raised)!important;border-color:var(--app-line)!important}
 html body.mb-dock-active main :is(.calc-equation,.example-value,.flow b,.mb-lesson-link){color:var(--app-accent)!important}
 html body.mb-dock-active main :is(.hero-actions,.welcome-actions) a{background-color:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important}
+
+/* Compact, shared appearance selector; the five-button dock stays unchanged. */
+html body.mb-dock-active #mb-section-sheet .mb-theme-settings{margin:0 0 14px;padding:10px;border:1px solid var(--app-line);border-radius:var(--app-radius);background:var(--app-raised)}
+html body.mb-dock-active #mb-section-sheet .mb-theme-settings h3{margin:0 0 8px;font-size:14px}
+html body.mb-dock-active #mb-section-sheet .mb-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html body.mb-dock-active #mb-section-sheet .mb-theme-options button{text-align:center;min-height:44px;padding:6px;background:var(--app-surface)!important}
+html body.mb-dock-active #mb-section-sheet .mb-theme-options button[aria-pressed=true]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
+html body.mb-dock-active #mb-section-sheet .mb-theme-status:not(:empty){display:block;margin-top:8px;color:var(--app-muted)!important;font-size:12px}

@@ -47,5 +47,30 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   }
   await ctx.close();
  }
- console.log('All 11 pages share the same light and dark chrome and surface colors.');
+ const ctx=await browser.newContext({colorScheme:'light',viewport:{width:390,height:844},serviceWorkers:'block'});
+ await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const p=await ctx.newPage();
+ const choose=async choice=>{
+  await p.locator('#mb-bottom-dock [data-dock=sections]').click();
+  const b=p.locator('[data-mb-theme-choice='+choice+']');await b.click();
+  assert.equal(await b.getAttribute('aria-pressed'),'true');
+  await p.locator('#mb-section-sheet .mb-sheet-head button').click();
+ };
+ const expectTheme=async(dark)=>{
+  await p.waitForFunction(d=>document.documentElement.dataset.mbTheme===(d?'dark':'light')&&getComputedStyle(document.body).backgroundColor===(d?'rgb(16, 28, 35)':'rgb(238, 242, 244)'),dark);
+  assert.equal(await p.locator('meta[name=theme-color]').getAttribute('content'),dark?'#101c23':'#eef2f4');
+ };
+ await p.goto(base+'index.html?lang=en');await expectTheme(false);
+ await choose('dark');await expectTheme(true);
+ await p.goto(base+'professional.html?lang=ru');await expectTheme(true);
+ await p.locator('#mb-bottom-dock [data-dock=sections]').click();
+ assert.equal(await p.locator('#mb-theme-label').innerText(),'Оформление');
+ assert.equal(await p.locator('[data-mb-theme-choice=dark]').getAttribute('aria-pressed'),'true');
+ await p.locator('#mb-section-sheet .mb-sheet-head button').click();
+ await p.emulateMedia({colorScheme:'dark'});await choose('light');await expectTheme(false);
+ await p.goto(base+'hvac-academy.html?lang=en');await expectTheme(false);
+ await choose('system');await expectTheme(true);
+ await p.emulateMedia({colorScheme:'light'});await expectTheme(false);
+ await ctx.close();
+ console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

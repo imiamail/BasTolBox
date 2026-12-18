@@ -32,7 +32,7 @@ function goBack(){if(!mainApp){try{if(document.referrer&&new URL(document.referr
 const dock=el("nav");dock.id="mb-bottom-dock";dock.setAttribute("aria-label","Site navigation");const dockRow=el("div");dock.append(dockRow);
 const dialog=el("dialog");dialog.id="mb-section-sheet";dialog.setAttribute("aria-labelledby","mb-sheet-title");
 function close(){if(dialog.open)dialog.close()}
-function showSheet(){const t=words();dialog.replaceChildren();const head=el("div","mb-sheet-head"),title=el("h2","",""+t[11]);title.id="mb-sheet-title";const x=el("button","",t[4]);x.type="button";x.onclick=close;head.append(title,x);dialog.append(head);
+function showSheet(){const t=words();dialog.replaceChildren();const head=el("div","mb-sheet-head"),title=el("h2","",""+t[11]);title.id="mb-sheet-title";const x=el("button","",t[4]);x.type="button";x.onclick=close;head.append(title,x);dialog.append(head,themeSettings());
  const grid=el("div","mb-sheet-grid");const add=(text,act,current=false,id="")=>{const b=el("button","",text);b.type="button";if(id)b.dataset.sheetSection=id;if(current)b.setAttribute("aria-current","page");b.onclick=()=>{close();act()};grid.append(b)};
  if(mainApp){for(const b of qa("#nav button")){const id=b.dataset.v11Nav;add(b.textContent.trim(),()=>b.click(),b.classList.contains("on"),id||"apprenticeship")}}
  else{for(const id of Object.keys(names))add(tr(names[id],true),()=>goSubject(id));add("EMT",()=>goSubject("emt"));add("Calculators",()=>goSubject("calc"));add("Field Guides",()=>location.href=localRoute("field-guides.html"));add("Apprenticeship",()=>location.href=localRoute("apprenticeship.html"))}
@@ -126,8 +126,44 @@ function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.d
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 document.body.classList.add("mb-dock-active");document.body.append(dock,dialog,languageSheet);
 const systemTheme=matchMedia("(prefers-color-scheme: dark)");
-function syncThemeColor(){let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.append(meta)}meta.content=systemTheme.matches?"#101c23":"#eef2f4"}
-systemTheme.addEventListener?.("change",syncThemeColor);syncThemeColor();
+const themeKey="mybas.theme.v1",themeChoices=["system","light","dark"];
+const themeCopy={
+ en:["Appearance","System","Light","Dark","Theme changed for this page; saving is unavailable."],
+ ru:["Оформление","Системное","Светлое","Тёмное","Тема изменена на этой странице; сохранение недоступно."],
+ uk:["Оформлення","Системне","Світле","Темне","Тему змінено на цій сторінці; збереження недоступне."],
+ fr:["Apparence","Système","Clair","Sombre","Thème modifié sur cette page ; enregistrement indisponible."],
+ es:["Apariencia","Sistema","Claro","Oscuro","Tema cambiado en esta página; no se puede guardar."],
+ ar:["المظهر","النظام","فاتح","داكن","تم تغيير المظهر لهذه الصفحة؛ الحفظ غير متاح."],
+ hi:["दिखावट","सिस्टम","हल्का","गहरा","इस पृष्ठ की थीम बदल गई है; सहेजना उपलब्ध नहीं है।"],
+ pa:["ਦਿੱਖ","ਸਿਸਟਮ","ਹਲਕਾ","ਗੂੜ੍ਹਾ","ਇਸ ਪੰਨੇ ਦੀ ਥੀਮ ਬਦਲੀ ਹੈ; ਸੰਭਾਲਣਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।"],
+ ur:["ظاہری شکل","سسٹم","روشن","تاریک","اس صفحے کی تھیم بدل گئی ہے؛ محفوظ کرنا دستیاب نہیں۔"],
+ tl:["Hitsura","System","Maliwanag","Madilim","Nabago ang tema sa pahinang ito; hindi ma-save."],
+ "zh-CN":["外观","跟随系统","浅色","深色","本页主题已更改；无法保存。"],
+ "zh-TW":["外觀","跟隨系統","淺色","深色","本頁主題已變更；無法儲存。"]
+};
+const validTheme=value=>themeChoices.includes(value)?value:"system";
+let themePreference="system";
+try{themePreference=validTheme(localStorage.getItem(themeKey))}catch{}
+function syncThemeColor(){
+ const dark=themePreference==="dark"||(themePreference==="system"&&systemTheme.matches);
+ document.documentElement.dataset.mbTheme=dark?"dark":"light";
+ let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.append(meta)}
+ meta.content=dark?"#101c23":"#eef2f4";
+ for(const b of qa("[data-mb-theme-choice]",dialog))b.setAttribute("aria-pressed",String(b.dataset.mbThemeChoice===themePreference));
+}
+function themeSettings(){
+ const labels=themeCopy[lng()]||themeCopy.en;
+ const region=el("div","mb-theme-settings"),label=el("h3","",labels[0]),options=el("div","mb-theme-options"),status=el("small","mb-theme-status");
+ label.id="mb-theme-label";options.setAttribute("role","group");options.setAttribute("aria-labelledby",label.id);status.setAttribute("role","status");
+ for(const [i,id] of themeChoices.entries()){
+  const b=el("button","",labels[i+1]);b.type="button";b.dataset.mbThemeChoice=id;b.setAttribute("aria-pressed",String(themePreference===id));
+  b.onclick=()=>{themePreference=id;try{localStorage.setItem(themeKey,id);status.textContent=""}catch{status.textContent=labels[4]}syncThemeColor()};options.append(b);
+ }
+ region.append(label,options,status);return region;
+}
+if(systemTheme.addEventListener)systemTheme.addEventListener("change",syncThemeColor);else systemTheme.addListener?.(syncThemeColor);
+window.addEventListener("storage",event=>{if(event.key===themeKey||event.key===null){themePreference=validTheme(event.newValue);syncThemeColor()}});
+syncThemeColor();
 initialLocale();renderDock();
 function topicDefault(id,sub){const map={auto:{bas:0,hvac:2,installation:3,software:4,systems:5,service:5},electric:{install:2,power:0,lighting:6,reference:3},network:{copper:0,testing:5,bacnet:4},fiber:{fiber:0}};return map[id]?.[sub]??0}
 function mountLibrary(){if(!mainApp)return;const id=activeNav(),sub=activeSub(),hero=q("#home-pane .v11-hero");const old=q("#mb-subject-library",pane);if(!data[id]||pane.hidden||inLesson()||!hero){old?.remove();return}const sig=id+":"+sub+":"+lng();if(old?.dataset.sig===sig)return;old?.remove();const rows=data[id],t=words(),section=el("section");section.id="mb-subject-library";section.dataset.sig=sig;
