@@ -114,6 +114,23 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
    }
   }
  }
+ // EMT sequential mark animation uses calculator sheets, including middle-first saddle order.
+ await p.setViewportSize({width:390,height:844});await p.emulateMedia({reducedMotion:'reduce'});
+ await p.goto(base+'index.html?lang=ru&tool=0:1');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();
+ const steps=p.locator('#mb-emt-steps');
+ await steps.waitFor();
+ assert.equal(await steps.locator('select option').count(),2);
+ assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M1/);
+ await steps.locator('select').selectOption('1');
+ assert.match(await steps.locator('.mb-emt-facts').innerText(),/M1 → M2/);
+ assert.match(await steps.locator('.mb-emt-facts').innerText(),/180°/);
+ await steps.locator('[data-emt-play]').click();
+ assert.equal(await steps.locator('output').innerText(),'30° / 30°');
+ await p.goto(base+'index.html?lang=ru&tool=0:4');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ assert.equal(await steps.locator('select option').count(),3);
+ assert.match(await steps.locator('select option').first().innerText(),/M2/);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await ctx.close();
  console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

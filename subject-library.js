@@ -284,3 +284,80 @@ if(file==="virtual-building.html"){
 
 // Shared localized label for the compact study information disclosure.
 (()=>{const nodes=[...document.querySelectorAll("[data-mb-context-label]")];if(!nodes.length)return;const labels={"en":"Training only · Scope & safety","ru":"Только обучение · Безопасность","uk":"Лише навчання · Безпека","fr":"Formation uniquement · Sécurité","es":"Solo formación · Seguridad","ar":"للتدريب فقط · السلامة","hi":"केवल प्रशिक्षण · सुरक्षा","pa":"ਸਿਰਫ਼ ਸਿਖਲਾਈ · ਸੁਰੱਖਿਆ","ur":"صرف تربیت · حفاظت","tl":"Pagsasanay lamang · Kaligtasan","zh-CN":"仅供培训 · 安全说明","zh-TW":"僅供訓練 · 安全說明"};function sync(){const text=labels[document.documentElement.lang]||labels.en;for(const n of nodes)n.textContent=text}sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})();
+
+/* EMT: animated individual bend instructions derived from the existing marking sheets.
+   Geometry is illustrative; calibrated lengths, index, roll and sequence come from the calculator. */
+(()=>{
+ const out=document.getElementById("out");if(!out||typeof sheets==="undefined")return;
+ const copy={
+ en:["Bend by bend","Play bend","Previous","Next","Mark","Angle","Level reference","Illustrative single bend, not a full-size template. Confirm the actual shoe index, orientation, level and springback."],
+ ru:["Гибка по шагам","Показать изгиб","Назад","Далее","Метка","Угол","Контроль уровнем","Условная схема одного изгиба, не шаблон 1:1. Проверь риску, направление, уровень и пружинение на реальном трубогибе."],
+ uk:["Згинання по кроках","Показати згин","Назад","Далі","Мітка","Кут","Контроль рівнем","Умовна схема одного згину, не шаблон 1:1. Перевір позначку, напрямок, рівень і пружинення на реальному трубогибі."],
+ fr:["Cintrage étape par étape","Animer","Précédent","Suivant","Repère","Angle","Référence de niveau","Schéma d’un pli, pas un gabarit grandeur réelle. Vérifier le repère, le sens, le niveau et le retour élastique sur l’outil réel."],
+ es:["Curva paso a paso","Animar curva","Anterior","Siguiente","Marca","Ángulo","Referencia de nivel","Esquema de una curva, no una plantilla real. Compruebe la marca, el sentido, el nivel y la recuperación elástica en la herramienta."],
+ ar:["الثني خطوة بخطوة","عرض الثنية","السابق","التالي","علامة","زاوية","مرجع المستوى","رسم توضيحي لثنية واحدة وليس قالبًا بالحجم الحقيقي. تحقق من علامة الأداة والاتجاه والمستوى والارتداد."],
+ hi:["चरण-दर-चरण मोड़","मोड़ दिखाएँ","पिछला","अगला","निशान","कोण","लेवल संदर्भ","एक मोड़ का सांकेतिक चित्र, वास्तविक आकार का टेम्पलेट नहीं। वास्तविक औज़ार पर निशान, दिशा, लेवल और स्प्रिंगबैक जाँचें।"],
+ pa:["ਕਦਮ-ਦਰ-ਕਦਮ ਮੋੜ","ਮੋੜ ਦਿਖਾਓ","ਪਿਛਲਾ","ਅਗਲਾ","ਨਿਸ਼ਾਨ","ਕੋਣ","ਲੈਵਲ ਹਵਾਲਾ","ਇੱਕ ਮੋੜ ਦਾ ਸੰਕੇਤਕ ਚਿੱਤਰ, ਅਸਲ ਆਕਾਰ ਦਾ ਟੈਂਪਲੇਟ ਨਹੀਂ। ਅਸਲ ਔਜ਼ਾਰ ਤੇ ਨਿਸ਼ਾਨ, ਦਿਸ਼ਾ, ਲੈਵਲ ਅਤੇ ਸਪ੍ਰਿੰਗਬੈਕ ਜਾਂਚੋ।"],
+ ur:["مرحلہ وار موڑ","موڑ دکھائیں","پچھلا","اگلا","نشان","زاویہ","لیول کا حوالہ","ایک موڑ کا خاکہ، اصل سائز کا سانچہ نہیں۔ اصل آلے پر نشان، سمت، لیول اور اسپرنگ بیک چیک کریں۔"],
+ tl:["Pagbaluktot bawat hakbang","Ipakita ang liko","Bumalik","Susunod","Marka","Anggulo","Gabay na level","Isang liko lamang ang diagram, hindi aktuwal na template. Suriin ang marka, direksiyon, level at springback sa tunay na bender."],
+ "zh-CN":["逐步弯管","播放弯曲","上一步","下一步","标记","角度","水平基准","单次弯曲示意，并非实际尺寸模板。请核对真实弯管器的标记、方向、水平及回弹。"],
+ "zh-TW":["逐步彎管","播放彎曲","上一步","下一步","標記","角度","水平基準","單次彎曲示意，並非實際尺寸模板。請核對真實彎管器的標記、方向、水平及回彈。"]
+ };
+ const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
+ let panel=null,frame=0,key="",selected=0,queued=false;
+ function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
+ function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
+ function mount(){
+  queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
+  const steps=available?stepsFor(sheets):[];
+  if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,terms=dimensionWords[locale]||dimensionWords.en,sig=JSON.stringify([j,sheets]),full=sig+locale;
+  if(panel?.isConnected&&panel.dataset.signature===full)return;
+  stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
+  panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
+  const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",labels[7]),buttons=E("div","mb-emt-step-buttons");
+  select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=504;canvas.setAttribute("role","img");canvas.setAttribute("aria-label",labels[0]+" · "+labels[6]);
+  const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
+  const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],animate),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
+  steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,canvas,facts,buttons,warning);out.prepend(panel);
+  const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
+  function paint(p){
+   const a=steps[selected],s=a.sheet,angle=a.angle*p,theta=angle*Math.PI/180;
+   ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,252);
+   const css=getComputedStyle(panel),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e",line=css.getPropertyValue("--app-line").trim()||"#d0dce1";
+   ctx.fillStyle=bg;ctx.fillRect(0,0,360,252);ctx.lineCap="round";ctx.lineJoin="round";
+   const path=(points,color,width,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])};
+   const label=(x,y,v,color=ink)=>{ctx.fillStyle=color;ctx.font="600 11px system-ui";ctx.textAlign="center";ctx.fillText(v,x,y)};
+   const tube=points=>{path(points.map(([x,y])=>[x+2,y+4]),"#26374745",15);path(points,"#667983",13);path(points,"#aebdc3",9);path(points.map(([x,y])=>[x,y-2]),"#e2ebee",3)};
+   const origin=s.right?330:30,dir=s.right?-1:1,max=Math.max(...s.a,1)*1.06,x=v=>origin+dir*300*v/max;
+   tube([[20,41],[340,41]]);path([[origin,24],[origin,63]],ink,1.5);label(origin,76,"0″");
+   s.a.forEach((v,i)=>{const m=x(v);path([[m,29],[m,53]],i===a.id?accent:"#778c96",i===a.id?4:1.5);if(i===a.id)label(Math.min(333,Math.max(27,m)),21,"M"+a.mark,accent)});
+   const mark=x(a.value);path([[origin,62],[mark,62]],accent,1.5);ctx.fillStyle=accent;ctx.beginPath();ctx.arc(mark,62,3,0,Math.PI*2);ctx.fill();
+   path([[15,89],[345,89]],line,1);
+   const x0=156,y0=207,r=28,end=87;
+   const points=[[36,y0],[x0,y0]];
+   for(let k=1;k<=24;k++){const t=theta*k/24;points.push([x0+r*Math.sin(t),y0-r*(1-Math.cos(t))])}
+   const ex=x0+r*Math.sin(theta),ey=y0-r*(1-Math.cos(theta));
+   points.push([ex+end*Math.cos(theta),ey-end*Math.sin(theta)]);
+   path([[x0,y0],[330,y0]],ink,1,[5,5]);tube(points);
+   path([[x0,y0-10],[x0,y0+10]],accent,3);label(x0,230,"M"+a.mark,accent);
+   // A level on the fixed reference leg is a visual datum, not a measured reading.
+   ctx.fillStyle="#315965";ctx.fillRect(48,180,84,14);ctx.fillStyle="#d5e8b2";ctx.fillRect(75,183,30,8);ctx.fillStyle="#3b6852";ctx.beginPath();ctx.ellipse(90,187,5,3,0,0,Math.PI*2);ctx.fill();label(90,173,labels[6]);
+   status.value=Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
+  }
+  function show(i){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+   const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
+   add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
+   if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
+   add(terms[5],a.symbol+" · "+Number(a.angle.toFixed(2))+"°");
+   if(a.hook)add(terms[6],a.hook<0?"←":"→");
+   if(a.roll)add(terms[7],a.roll+"°");
+   paint(0);
+  }
+  function animate(){stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1);return}const start=performance.now();function loop(now){if(!panel?.isConnected){frame=0;return}const p=Math.min(1,(now-start)/1200);paint(p*p*(3-2*p));frame=p<1?requestAnimationFrame(loop):0}paint(0);frame=requestAnimationFrame(loop)}
+  show(selected);
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(mount)}
+ new MutationObserver(schedule).observe(out,{childList:true});new MutationObserver(()=>{if(panel?.isConnected)panel.dataset.signature="";schedule()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-mb-theme"]});schedule();
+})();

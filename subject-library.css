@@ -450,3 +450,19 @@ html body.mb-dock-active #mb-section-sheet .mb-theme-options{display:grid;grid-t
 html body.mb-dock-active #mb-section-sheet .mb-theme-options button{text-align:center;min-height:44px;padding:6px;background:var(--app-surface)!important}
 html body.mb-dock-active #mb-section-sheet .mb-theme-options button[aria-pressed=true]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
 html body.mb-dock-active #mb-section-sheet .mb-theme-status:not(:empty){display:block;margin-top:8px;color:var(--app-muted)!important;font-size:12px}
+
+/* EMT individual bend guide, consistent with the shared workspace palette. */
+html body.mb-dock-active .mb-emt-steps{background:var(--app-surface);color:var(--app-ink);border:1px solid var(--app-line);border-radius:12px;padding:12px;margin:0 0 12px;min-width:0;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-steps h3{margin:0 0 8px;font-size:17px}
+html body.mb-dock-active .mb-emt-step-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+html body.mb-dock-active .mb-emt-step-controls select{min-height:44px;width:100%;font-size:14px}
+html body.mb-dock-active .mb-emt-angle{font-weight:750;font-variant-numeric:tabular-nums;color:var(--app-accent);font-size:13px;white-space:nowrap}
+html body.mb-dock-active .mb-emt-canvas{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;background:var(--app-raised);border:1px solid var(--app-line);border-radius:9px;margin:8px 0}
+html body.mb-dock-active .mb-emt-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px}
+html body.mb-dock-active .mb-emt-facts>div{padding:7px;border:1px solid var(--app-line);border-radius:7px;background:var(--app-raised)}
+html body.mb-dock-active .mb-emt-facts small{color:var(--app-muted);display:block}
+html body.mb-dock-active .mb-emt-facts strong{display:block;font-size:14px}
+html body.mb-dock-active .mb-emt-step-buttons{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:5px;margin-top:8px}
+html body.mb-dock-active .mb-emt-step-buttons button{min-height:44px;font-size:13px;padding:6px;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-step-buttons button[data-emt-play]{background:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important}
+html body.mb-dock-active .mb-emt-caption{color:var(--app-muted);font-size:12px;margin:8px 0 0}
