@@ -590,6 +590,7 @@ if(file==="virtual-building.html"){
    // The fixed leg remains horizontal, a circular contact arc grows, and the free leg rises.
    stroke(g.points.map(([x,y])=>[x,y+2]),'#26374745',12);stroke(g.points,dark,12);stroke(g.points,steel,9);stroke(g.points.map(([x,y])=>[x,y-1.6]),light,2.5);
    // Curved, generic cast shoe. All parts are rigidly attached and follow the contact arc.
+   if(phase!=='complete'){
    const arc=[];for(let i=0;i<=30;i++){const v=PI/2+i*PI/60;arc.push(tool([(r-8)*Math.cos(v),(r-8)*Math.sin(v)]))}
    stroke(arc,dark,18);stroke(arc,shoe,14);stroke(arc.map(([x,y])=>[x,y-1.1]),'#78929e',2.2);
    // Shoe web, handle socket and actual foot-pressure pad.
@@ -603,6 +604,7 @@ if(file==="virtual-building.html"){
    stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4]),tool([16,r+3]),tool([11,r+5])],dark,7);
    stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4])],shoe,4);
    if(a.symbol==='↑')stroke([tool([-4,r-12]),tool([0,r-4]),tool([4,r-12])],gold,2.7);else{const q=tool([0,r-9]);text(a.symbol,q[0],q[1]+3,gold,15,12)}
+   }
    const m=g.mark;ctx.fillStyle=gold;ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(m[0],m[1],4.5,0,2*PI);ctx.fill();ctx.stroke();
    if(phase==='align'){
     if(Math.hypot(g.index[0]-m[0],g.index[1]-m[1])>3)arrow(g.index,m,accent,1.5);
@@ -618,14 +620,15 @@ if(file==="virtual-building.html"){
     stroke([[-16,0],[24,0]],dark,4);stroke([[4,-12],[13,-12]],light,1.5);stroke([[1,-16],[9,-16]],light,1.5);ctx.restore();
    }
    const working=phase==='stance'||phase==='bend',finished=phase==='complete';
-   if(working||finished){
+   if(working){
     // One supporting foot stays on the floor. The pressure foot moves onto the pedal.
     boot(mirror([43,g.ground-2]),0,.8,true);
-    const released=finished?18:0,foot=[g.foot[0]-dir*released*.4,g.foot[1]-released];
-    boot(foot,-theta,finished?.75:1);
-    if(working){
+    const foot=g.foot;
+    boot(foot,-theta);
+    {
      const q=[foot[0],foot[1]-28];arrow([q[0],q[1]-37],q,accent,3);
-     const px=clamp(q[0]-dir*46,47,313);text(phase==='stance'?L[4]:L[6],px,clamp(q[1]-42,116,290),accent,106,11);
+     const px=clamp(q[0]-dir*58,52,308),py=clamp(q[1]-42,116,290);
+     if(phase==='stance')callout(L[4],g.pedal,px,py,accent,100);else text(L[6],px,py,accent,106,11);
      // A compact glove encloses the handle; the handle is guided rather than used as a long lever.
      ctx.save();ctx.translate(...g.grip);ctx.scale(dir,1);ctx.rotate(-theta);
      fill([[-14,-12],[-6,-12],[-6,-7],[5,-8],[8,-4],[7,9],[-5,11],[-12,4]],'#d7aa65',dark,1.6);
@@ -652,6 +655,10 @@ if(file==="virtual-building.html"){
     text(Number((a.angle*p).toFixed(1))+'° / '+Number(a.angle.toFixed(2))+'°',cx,cy+3,accent,76,12);
     if(finished){
      const end=g.end,mark=g.mark,dx=end[0]-mark[0],dy=end[1]-mark[1],len=Math.hypot(dx,dy)||1;
+     const guide=[];const rad=38;
+     stroke([mark,[mark[0]+dir*(rad+8),mark[1]]],accent,1.3,[4,4]);
+     for(let i=0;i<=24;i++){const v=theta*i/24;guide.push([mark[0]+dir*rad*Math.cos(v),mark[1]-rad*Math.sin(v)])}
+     stroke(guide,accent,1.8);
      const mid=[mark[0]+dx*.55,mark[1]+dy*.55],base=[mid[0]+dy/len*11,mid[1]-dx/len*11];
      stroke([[base[0]-dx/len*19,base[1]-dy/len*19],[base[0]+dx/len*19,base[1]+dy/len*19]],dark,8);
      stroke([[base[0]-dx/len*16,base[1]-dy/len*16],[base[0]+dx/len*16,base[1]+dy/len*16]],gold,5);
