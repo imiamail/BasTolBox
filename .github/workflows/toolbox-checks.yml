@@ -104,6 +104,13 @@ jobs:
         run: |
           npm install --no-save playwright babylonjs@8.0.0
           npx playwright install --with-deps "$TEST_BROWSER"
+      - name: Verify storage failure and recovery
+        run: |
+          python3 -m http.server 8083 > /tmp/storage-qa-server.log 2>&1 &
+          SERVER=$!
+          trap 'kill $SERVER 2>/dev/null || true' EXIT
+          sleep 1
+          node qa/storage-failure-checks.cjs
       - name: Verify independent worksite explorer
         run: |
           python3 -m http.server 8082 > /tmp/worksite-server.log 2>&1 &
