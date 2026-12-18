@@ -112,10 +112,23 @@ jobs:
             await p.goto('http://localhost:8082/virtual-building.html?lang=ru');
             assert.equal(await p.locator('#vb-open-3d').textContent(),'Открыть 3D-здание');
             assert.equal(await p.locator('#vb-open-3d').getAttribute('href'),'installation-studio.html?view=3d&lang=ru#build3d');
-            assert.ok(await p.locator('#vb-open-3d').evaluate(a=>a.getBoundingClientRect().bottom<document.querySelector('.vb-map').getBoundingClientRect().top));
+            const vbSwitch=p.locator('.mb-workspace-switch select').first();
+            await vbSwitch.waitFor();
+            assert.equal(await p.locator('#vb-open-3d').isVisible(),true);
+            assert.equal(await p.locator('.vb-map').isVisible(),false);
+            await vbSwitch.selectOption('1');
+            assert.equal(await p.locator('.vb-map').isVisible(),true);
+            assert.equal(await p.locator('#vb-open-3d').isVisible(),false);
+            await vbSwitch.selectOption('0');
+            assert.equal(await p.locator('#vb-open-3d').isVisible(),true);
             await p.locator('#language').selectOption('en');
             assert.equal(await p.locator('#vb-open-3d').textContent(),'Open 3D Building');
             await p.goto('http://localhost:8082/installation-studio.html?lang=en');
+            const studioSwitch=p.locator('.mb-workspace-switch select').first();
+            await studioSwitch.waitFor();
+            await studioSwitch.selectOption({label:'Learning'});
+            const archive=p.locator('#is-worksite-archive');
+            await archive.locator('summary').click();
             const w=p.locator('#is-worksite');await w.locator('svg').waitFor();
             for(const site of ['res','com'])for(const task of ['drill','route','device']){
               await w.locator('[data-choice="'+site+'"]').click();
@@ -134,6 +147,7 @@ jobs:
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
             }
             assert.match(await p.locator('#is-learning').getAttribute('href'),/virtual-building/);
+            await studioSwitch.selectOption('0');
             const lab=p.locator('#build3d'), cdn='https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.0.0/babylon.min.js';
             assert.equal(await lab.locator('canvas').isVisible(),false);
             await p.route(cdn,r=>r.abort());
