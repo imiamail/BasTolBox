@@ -521,3 +521,11 @@ html body.mb-dock-active .mb-emt-speed-value{font-size:15px;font-variant-numeric
    Keep a single reading column at every width and center a generously sized model on desktop. */
 html body.mb-dock-active #out>.mb-emt-steps{display:flex;flex-direction:column;align-items:stretch;gap:0}
 html body.mb-dock-active #out>.mb-emt-steps .mb-emt-canvas{align-self:center;max-width:440px;max-height:none}
+
+/* Practical floor-bending tutorial is the primary view; profiles remain optional. */
+html body.mb-dock-active .mb-emt-modes,
+html body.mb-dock-active .mb-emt-modes[data-mode="2d"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body.mb-dock-active .mb-emt-modes [data-emt-camera=focus]{grid-column:1/-1}
+html body.mb-dock-active .mb-emt-tech-instruction{margin:7px 0 0;padding:9px 12px;min-height:40px;line-height:1.45;font-size:13px;font-weight:600;background:var(--app-raised);color:var(--app-ink);border:1px solid var(--app-line);border-inline-start:3px solid var(--app-accent);border-radius:8px;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-tech-instruction[hidden],html body.mb-dock-active .mb-emt-level[hidden]{display:none!important}
+html body.mb-dock-active .mb-emt-canvas[data-mode="technique"]{max-height:none;touch-action:auto}

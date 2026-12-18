@@ -154,3 +154,35 @@ for(const mode of ['2d','3d'])for(const roll of [true,false]){
  for(let i=0;i<=1000;i++){const state=t.sample(i*t.duration/1000);for(const k of ['p','rp','alignment']){assert.ok(state[k]>=0&&state[k]<=1&&state[k]>=previous[k]-1e-10)}previous=state}
 }
 console.log('EMT timeline: phase boundaries, reversible seeking, monotonic progress and projection mapping passed.');
+
+// Local floor technique: exact seating, mirror direction, constant centerline length,
+// fixed ground tangent, continuous handle, visible placement before any bending.
+const techniqueStart=profileSource.indexOf(' const emtTechnique=')+' const emtTechnique='.length;
+const techniqueEnd=profileSource.indexOf(' // Timeline time is independent',techniqueStart);
+const technique=require('node:vm').runInNewContext(profileSource.slice(techniqueStart,techniqueEnd).trim().replace(/;$/,''));
+const tt=timelineFactory(true,'technique'),tn=timelineFactory(false,'technique');
+assert.equal(tt.duration,5500);assert.equal(tn.duration,4500);
+assert.deepEqual(Object.keys(tt.starts),['roll','align','stance','bend','complete']);
+for(const [name,time] of Object.entries(tt.starts))assert.equal(tt.sample(time).phase,name);
+assert.equal(tt.sample(tt.starts.stance).stance,0);
+assert.equal(tt.sample(tt.starts.bend).stance,1);
+assert.equal(tt.sample(tt.starts.bend).p,0);
+approx(tt.sample(tt.pre+tt.bend/2).p,.5);
+approx(tt.from(t3.pre+t3.bend/2,t3),tt.pre+tt.bend/2);
+approx(t3.from(tt.pre+tt.bend/2,tt),t3.pre+t3.bend/2);
+for(const angle of [10,22.5,30,45,60,90])for(const progress of [0,.1,.5,.9,1]){
+ const a=technique.pose(angle,progress,1,1,1),b=technique.pose(angle,progress,1,1,-1);
+ approx(length(a.index,a.mark),0);
+ approx(length(b.index,b.mark),0);
+ approx(length(a.grip,a.handleBase),93);
+ approx(a.foot[1],a.pedal[1]-1);approx(a.foot[0],a.pedal[0]);
+ assert.ok(a.end[1]<=a.ground-6);
+ const l=a.points.slice(1).reduce((sum,p,i)=>sum+length(p,a.points[i]),0);
+ assert.ok(Math.abs(l-306)<.01,String(l));
+ for(let i=0;i<a.points.length;i++){approx(a.points[i][0]+b.points[i][0],360);approx(a.points[i][1],b.points[i][1])}
+ const before=technique.pose(angle,progress,0,0,1);
+ assert.ok(length(before.index,a.index)>40);
+ assert.deepEqual(JSON.stringify(before.points),JSON.stringify(a.points));
+ assert.ok(before.foot[1]<before.pedal[1]-40);
+}
+console.log('Floor technique: rigid shoe and handle, mirrored hooks, mark seating, pedal contact, invariant tube length and five timed stages passed.');

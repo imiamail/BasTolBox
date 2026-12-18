@@ -542,18 +542,145 @@ if(file==="virtual-building.html"){
  hi:["प्रगति","गति","रोकें","जारी रखें","फिर चलाएँ","एनीमेशन चरण"],pa:["ਤਰੱਕੀ","ਗਤੀ","ਰੋਕੋ","ਜਾਰੀ ਰੱਖੋ","ਮੁੜ ਚਲਾਓ","ਐਨੀਮੇਸ਼ਨ ਪੜਾਅ"],ur:["پیش رفت","رفتار","وقفہ","جاری رکھیں","دوبارہ چلائیں","اینیمیشن کے مراحل"],
  tl:["Progreso","Bilis","I-pause","Ituloy","Ulitin","Mga yugto ng animasyon"],"zh-CN":["进度","速度","暂停","继续","重播","动画阶段"],"zh-TW":["進度","速度","暫停","繼續","重播","動畫階段"]
  };
+ const techniqueCopy={
+ en:["How to bend","Pipe profile","Foot on pedal","Hook","Foot pedal","Guide handle","Foot pressure","Free end rises","Floor","Illustrated local floor-bend technique, not a scale template. Match the bender to the conduit and follow its instructions.","Hook direction is unspecified; verify the correct orientation for your tool.","Place one foot on the pedal, keep the other on the floor, and hold the handle.","Seat the conduit in the shoe and align the specified tool mark with the conduit mark.","Apply steady foot pressure to the pedal and guide the handle. Stop at the target angle.","Release pressure and check the actual angle and plane after springback.","Disengage the tool; rotate the conduit about its axis before aligning again.","Side view · local bend","This angle is beyond the illustrated floor technique. Use the pipe profile and the tool instructions."],
+ ru:["Как гнуть","Форма трубы","Нога на педали","Крюк","Педаль","Направляй ручку","Дави ногой","Подъём конца","Пол","Учебная схема гибки на полу, не шаблон в масштабе. Подбери трубогиб (bender) по размеру трубы и следуй его инструкции.","Направление крюка не задано: проверь ориентацию по инструкции трубогиба.","Поставь одну ногу на педаль (foot pedal), вторую оставь на полу. Держи рукоятку.","Уложи трубу в паз и совмести указанную отметку трубогиба с меткой на трубе.","Плавно дави ногой на педаль и направляй рукоятку. Остановись на нужном угле.","Сними нагрузку. Проверь фактический угол и плоскость после пружинения (springback).","Освободи трубу от трубогиба, поверни её вокруг оси и снова совмести метку.","Вид сбоку · место гибки","Для этого угла схема техники не предусмотрена. Используй форму трубы и инструкцию трубогиба."],
+ uk:["Як гнути","Форма труби","Нога на педалі","Гак","Педаль","Спрямовуй ручку","Тисни ногою","Підйом кінця","Підлога","Навчальна схема згинання на підлозі, не масштабний шаблон. Обери трубогиб за розміром та дотримуйся його інструкції.","Напрям гака не задано: перевір орієнтацію за інструкцією.","Постав одну ногу на педаль (foot pedal), другу залиш на підлозі. Тримай ручку.","Уклади трубу в паз і сумісти зазначену позначку трубогиба з міткою на трубі.","Плавно тисни ногою на педаль і спрямовуй ручку. Зупинись на потрібному куті.","Зніми навантаження. Перевір фактичний кут і площину після пружнення (springback).","Звільни трубу, поверни її навколо осі та знову сумісти мітку.","Вид збоку · місце згину","Цей кут виходить за межі схеми. Використовуй форму труби й інструкції."],
+ fr:["Technique","Profil du tube","Pied sur pédale","Crochet","Pédale","Guider le manche","Pression du pied","Le bout monte","Sol","Schéma local de cintrage au sol, pas un gabarit à l’échelle. Choisir la cintreuse adaptée et suivre sa notice.","Orientation du crochet non précisée : vérifier la notice.","Poser un pied sur la pédale, garder l’autre au sol et tenir le manche.","Placer le tube dans le sabot et aligner le repère indiqué avec la marque.","Appuyer régulièrement sur la pédale et guider le manche jusqu’à l’angle voulu.","Relâcher la pression et vérifier l’angle réel et le plan après retour élastique.","Dégager l’outil, tourner le tube sur son axe puis réaligner.","Vue latérale · pli local","Angle hors du schéma illustré : consulter le profil et la notice."],
+ es:["Cómo doblar","Perfil del tubo","Pie en pedal","Gancho","Pedal","Guía el mango","Presión del pie","Sube el extremo","Suelo","Esquema local de doblado en suelo, no plantilla a escala. Usa la dobladora del tamaño correcto y sigue su manual.","Orientación del gancho no indicada: consulta el manual.","Pon un pie en el pedal y deja el otro en el suelo; sujeta el mango.","Asienta el tubo en la zapata y alinea la referencia indicada con la marca.","Presiona el pedal de forma constante y guía el mango hasta el ángulo objetivo.","Suelta la presión y comprueba el ángulo real y el plano después de la recuperación elástica.","Retira la herramienta, gira el tubo sobre su eje y vuelve a alinear.","Vista lateral · curva local","Ángulo fuera del esquema: usa el perfil y el manual."],
+ ar:["طريقة الثني","شكل الأنبوب","القدم على الدواسة","الخطاف","الدواسة","وجّه المقبض","ضغط القدم","ارتفاع الطرف","الأرض","رسم تعليمي للثني على الأرض وليس قالبًا بمقياس. استخدم أداة تناسب قطر الأنبوب واتبع تعليماتها.","اتجاه الخطاف غير محدد؛ راجع تعليمات الأداة.","ضع قدمًا على الدواسة والأخرى على الأرض وأمسك المقبض.","ضع الأنبوب في مجرى الأداة وحاذِ المؤشر المحدد مع العلامة.","اضغط بثبات على الدواسة ووجّه المقبض حتى الزاوية المطلوبة.","حرّر الضغط وتحقق من الزاوية والمستوى الفعليين بعد الارتداد المرن.","حرّر الأنبوب من الأداة ودوّره حول محوره ثم حاذِ العلامة.","منظر جانبي · ثنية محلية","هذه الزاوية خارج نطاق الرسم؛ استخدم شكل الأنبوب وتعليمات الأداة."],
+ hi:["मोड़ने की विधि","पाइप का आकार","पैर पैडल पर","हुक","पैडल","हैंडल साधें","पैर का दबाव","सिरा उठता है","फर्श","फर्श पर स्थानीय मोड़ का चित्र है, स्केल वाला टेम्पलेट नहीं। सही आकार का बेंडर चुनें और निर्देश मानें।","हुक की दिशा निर्दिष्ट नहीं है; टूल के निर्देश देखें।","एक पैर पैडल पर, दूसरा फर्श पर रखें और हैंडल पकड़ें।","पाइप को शू में बैठाएँ और बताए गए निशान को पाइप के निशान से मिलाएँ।","पैडल पर लगातार पैर का दबाव दें और हैंडल साधें। लक्ष्य कोण पर रुकें।","दबाव हटाएँ और स्प्रिंगबैक के बाद वास्तविक कोण और तल जाँचें।","टूल हटाएँ, पाइप को उसकी धुरी पर घुमाएँ और फिर निशान मिलाएँ।","साइड व्यू · स्थानीय मोड़","यह कोण चित्र की सीमा से बाहर है; पाइप का आकार और निर्देश देखें।"],
+ pa:["ਮੋੜਨ ਦਾ ਤਰੀਕਾ","ਪਾਈਪ ਦਾ ਆਕਾਰ","ਪੈਰ ਪੈਡਲ ਤੇ","ਹੁੱਕ","ਪੈਡਲ","ਹੈਂਡਲ ਸੰਭਾਲੋ","ਪੈਰ ਦਾ ਦਬਾਅ","ਸਿਰਾ ਉੱਠਦਾ","ਫਰਸ਼","ਫਰਸ਼ ਉੱਤੇ ਸਥਾਨਕ ਮੋੜ ਦਾ ਚਿੱਤਰ, ਮਾਪ ਦਾ ਨਮੂਨਾ ਨਹੀਂ। ਸਹੀ ਆਕਾਰ ਦਾ ਬੈਂਡਰ ਵਰਤੋ ਅਤੇ ਹਦਾਇਤਾਂ ਮੰਨੋ।","ਹੁੱਕ ਦੀ ਦਿਸ਼ਾ ਨਹੀਂ ਦਿੱਤੀ ਗਈ; ਔਜ਼ਾਰ ਦੀ ਹਦਾਇਤ ਵੇਖੋ।","ਇੱਕ ਪੈਰ ਪੈਡਲ ਉੱਤੇ ਤੇ ਦੂਜਾ ਫਰਸ਼ ਉੱਤੇ ਰੱਖੋ, ਹੈਂਡਲ ਫੜੋ।","ਪਾਈਪ ਨੂੰ ਸ਼ੂ ਵਿੱਚ ਬਿਠਾਓ ਅਤੇ ਦੱਸਿਆ ਨਿਸ਼ਾਨ ਪਾਈਪ ਦੇ ਨਿਸ਼ਾਨ ਨਾਲ ਮਿਲਾਓ।","ਪੈਡਲ ਉੱਤੇ ਪੈਰ ਨਾਲ ਇਕਸਾਰ ਦਬਾਅ ਪਾਓ ਅਤੇ ਹੈਂਡਲ ਸੰਭਾਲੋ। ਲੋੜੀਂਦੇ ਕੋਣ ਤੇ ਰੁਕੋ।","ਦਬਾਅ ਹਟਾਓ ਅਤੇ ਸਪ੍ਰਿੰਗਬੈਕ ਤੋਂ ਬਾਅਦ ਅਸਲ ਕੋਣ ਤੇ ਤਲ ਜਾਂਚੋ।","ਔਜ਼ਾਰ ਹਟਾਓ, ਪਾਈਪ ਨੂੰ ਧੁਰੇ ਉੱਤੇ ਘੁਮਾਓ ਅਤੇ ਨਿਸ਼ਾਨ ਦੁਬਾਰਾ ਮਿਲਾਓ।","ਪਾਸੇ ਤੋਂ · ਸਥਾਨਕ ਮੋੜ","ਇਹ ਕੋਣ ਚਿੱਤਰ ਦੀ ਸੀਮਾ ਤੋਂ ਬਾਹਰ ਹੈ; ਆਕਾਰ ਤੇ ਹਦਾਇਤ ਵੇਖੋ।"],
+ ur:["موڑنے کا طریقہ","نالی کی شکل","پاؤں پیڈل پر","ہک","پیڈل","ہینڈل کو سنبھالیں","پاؤں کا دباؤ","سرا اٹھتا ہے","فرش","فرش پر مقامی موڑ کی تعلیمی شکل ہے، پیمانے کا سانچہ نہیں۔ درست سائز کا بینڈر اور اس کی ہدایات استعمال کریں۔","ہک کی سمت متعین نہیں؛ آلے کی ہدایات دیکھیں۔","ایک پاؤں پیڈل پر، دوسرا فرش پر رکھیں اور ہینڈل پکڑیں۔","نالی کو شو میں بٹھائیں اور مقررہ نشان نالی کے نشان سے ملائیں۔","پیڈل پر پاؤں سے مسلسل دباؤ دیں اور ہینڈل سنبھالیں۔ مطلوبہ زاویے پر رکیں۔","دباؤ ہٹائیں، اسپرنگ بیک کے بعد اصل زاویہ اور سطح جانچیں۔","آلہ الگ کریں، نالی کو محور پر گھمائیں، پھر نشان ملائیں۔","پہلو سے · مقامی موڑ","یہ زاویہ خاکے کی حد سے باہر ہے؛ نالی کی شکل اور ہدایات دیکھیں۔"],
+ tl:["Paraan ng pagbaluktot","Hugis ng tubo","Paa sa pedal","Hook","Pedal","Gabayan ang hawakan","Diin ng paa","Umaangat ang dulo","Sahig","Gabay sa lokal na pagbaluktot sa sahig, hindi eksaktong template. Itugma ang bender sa tubo at sundin ang manual.","Hindi tinukoy ang direksiyon ng hook; tingnan ang manual.","Ilagay ang isang paa sa pedal, ang isa sa sahig, at hawakan ang handle.","Iupo ang tubo sa shoe at itapat ang tinukoy na index sa marka.","Diinan nang pantay ang pedal at gabayan ang handle. Huminto sa target na anggulo.","Bitawan ang pressure at suriin ang aktuwal na anggulo at plane matapos ang springback.","Alisin ang bender, ikutin ang tubo sa sariling axis, at ihanay muli.","Side view · lokal na liko","Lampas sa saklaw ang anggulo; tingnan ang hugis at manual."],
+ "zh-CN":["弯管方法","导管形状","脚踩踏板","钩部","踏板","引导手柄","脚部压力","末端抬升","地面","地面局部弯管教学示意，并非等比例模板。选择尺寸匹配的弯管器并遵循其说明。","未指定钩部方向，请核对工具说明。","一只脚踩踏板，另一只脚留在地面，握住手柄。","将导管放入弯管槽，使指定工具标记与导管标记对齐。","平稳踩压踏板并引导手柄，到达目标角度后停止。","释放压力，回弹后检查实际角度和平面。","脱开工具，将导管绕自身轴线旋转，再次对齐。","侧视图 · 局部弯曲","此角度超出示意范围，请查看管形及工具说明。"],
+ "zh-TW":["彎管方法","導管形狀","腳踩踏板","鉤部","踏板","引導手柄","腳部壓力","末端抬升","地面","地面局部彎管教學示意，並非等比例模板。選擇尺寸匹配的彎管器並遵循其說明。","未指定鉤部方向，請核對工具說明。","一隻腳踩踏板，另一隻腳留在地面，握住手柄。","將導管放入彎管槽，使指定工具標記與導管標記對齊。","平穩踩壓踏板並引導手柄，到達目標角度後停止。","釋放壓力，回彈後檢查實際角度和平面。","脫開工具，將導管繞自身軸線旋轉，再次對齊。","側視圖 · 局部彎曲","此角度超出示意範圍，請查看管形及工具說明。"]
+ };
+ // Local side view of a floor bend. The curved shoe rolls along a fixed leg; the free leg
+ // follows it. Dimensions are normalized for teaching, never a manufacturer's scale template.
+ const emtTechnique=(()=>{
+  const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function pose(angle,progress,alignment,stance,hookDirection){
+   const dir=hookDirection<0?-1:1,mirror=([x,y])=>[dir<0?360-x:x,y],r=38,theta=clamp(angle,0,90)*PI/180*clamp(progress,0,1),c=[205-r*theta,294],pipeY=c[1]+r,ground=pipeY+6;
+   const rot=([x,y])=>[x*Math.cos(theta)+y*Math.sin(theta),-x*Math.sin(theta)+y*Math.cos(theta)];
+   const world=v=>{const q=rot(v);return [c[0]+q[0],c[1]+q[1]]};
+   const shift=[-22*(1-alignment),-42*(1-alignment)];
+   const tool=v=>{const q=world(v);return mirror([q[0]+shift[0],q[1]+shift[1]])};
+   const tangent=[c[0],pipeY],mark=world([0,r]),end=world([125,r]),points=[[24,pipeY],tangent];
+   for(let i=1;i<=Math.max(1,Math.ceil(theta*24));i++){const a=theta*i/Math.max(1,Math.ceil(theta*24));points.push([c[0]+r*Math.sin(a),c[1]+r*Math.cos(a)])}
+   points.push(end);
+   const pedal=tool([-29,-1]),foot=[pedal[0]-dir*18*(1-stance),pedal[1]-1-46*(1-stance)];
+   return {dir,theta,r,ground,points:points.map(mirror),mark:mirror(mark),end:mirror(end),tangent:mirror(tangent),index:tool([0,r]),pedal,foot,grip:tool([0,-106]),handleBase:tool([0,-13]),tool,mirror};
+  }
+  function render(ctx,a,p,rp,alignment,stance,phase,colors,L){
+   const g=pose(a.angle,p,alignment,stance,a.hook),{ink,bg,line,accent}=colors,orange='#c17b15',shoe='#415b68',dark='#243843',gold='#e8b14e',steel='#8a9ca4',light='#dce5e7';
+   const {tool,mirror,dir,theta,r}=g;
+   ctx.save();ctx.beginPath();ctx.rect(6,94,348,272);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
+   const stroke=(pts,color,w=1.5,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();ctx.setLineDash([])};
+   const fill=(pts,color,edge=null,w=1)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke()}};
+   const arrow=(from,to,color,w=2.2)=>{stroke([from,to],color,w);const v=Math.atan2(to[1]-from[1],to[0]-from[0]),n=7;fill([to,[to[0]-n*Math.cos(v-.52),to[1]-n*Math.sin(v-.52)],[to[0]-n*Math.cos(v+.52),to[1]-n*Math.sin(v+.52)]],color)};
+   const text=(str,x,y,color=ink,max=110,size=12)=>{
+    ctx.font='700 '+size+'px system-ui,sans-serif';const m=ctx.measureText(str).width;if(m>max)ctx.font='700 '+Math.max(8,size*max/m)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(str,x,y);ctx.fillStyle=color;ctx.fillText(str,x,y);
+   };
+   const callout=(str,at,x,y,color=accent,max=98)=>{stroke([at,[x,y+4]],color,1.3);text(str,x,y,color,max,11)};
+   // Floor and stable reference, not a 3D perspective grid.
+   ctx.fillStyle=line;ctx.globalAlpha=.18;ctx.fillRect(10,g.ground,340,21);ctx.globalAlpha=1;
+   stroke([[10,g.ground],[350,g.ground]],line,1.8);for(let x=14;x<350;x+=16)stroke([[x,g.ground+8],[x+6,g.ground+2]],line,.7);
+   text(L[8],180,356,ink,100,11);
+   // The fixed leg remains horizontal, a circular contact arc grows, and the free leg rises.
+   stroke(g.points.map(([x,y])=>[x,y+2]),'#26374745',12);stroke(g.points,dark,12);stroke(g.points,steel,9);stroke(g.points.map(([x,y])=>[x,y-1.6]),light,2.5);
+   // Curved, generic cast shoe. All parts are rigidly attached and follow the contact arc.
+   if(phase!=='complete'){
+   const arc=[];for(let i=0;i<=30;i++){const v=PI/2+i*PI/60;arc.push(tool([(r-8)*Math.cos(v),(r-8)*Math.sin(v)]))}
+   stroke(arc,dark,18);stroke(arc,shoe,14);stroke(arc.map(([x,y])=>[x,y-1.1]),'#78929e',2.2);
+   // Shoe web, handle socket and actual foot-pressure pad.
+   fill([[-28,3],[-22,-13],[-2,-22],[12,-8],[5,21],[-13,22]].map(tool),shoe,dark,1.5);
+   for(const q of [[-14,0],[-6,10]]){const c=tool(q);ctx.fillStyle=dark;ctx.beginPath();ctx.arc(c[0],c[1],3,0,2*PI);ctx.fill()}
+   const pad=[[-40,8],[-16,8],[-14,1],[-41,1]].map(tool);fill(pad,dark,'#78929e',1);
+   for(let i=0;i<5;i++)stroke([tool([-39+i*5,-1]),tool([-36+i*5,-1])],light,2);
+   stroke([g.handleBase,tool([0,-123])],dark,12);stroke([g.handleBase,tool([0,-123])],steel,8);stroke([tool([0,-87]),tool([0,-124])],dark,13);stroke([tool([0,-88]),tool([0,-123])],gold,8);
+   for(let i=0;i<6;i++)stroke([tool([-3,-91-i*6]),tool([3,-91-i*6])],dark,1);
+   // Hook embraces the free leg. The orange index and pencil mark are coincident when seated.
+   stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4]),tool([16,r+3]),tool([11,r+5])],dark,7);
+   stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4])],shoe,4);
+   if(a.symbol==='↑')stroke([tool([-4,r-12]),tool([0,r-4]),tool([4,r-12])],gold,2.7);else{const q=tool([0,r-9]);text(a.symbol,q[0],q[1]+3,gold,15,12)}
+   }
+   const m=g.mark;ctx.fillStyle=gold;ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(m[0],m[1],4.5,0,2*PI);ctx.fill();ctx.stroke();
+   if(phase==='align'){
+    if(Math.hypot(g.index[0]-m[0],g.index[1]-m[1])>3)arrow(g.index,m,accent,1.5);
+    const spot=tool([15,r-4]),cx=clamp(spot[0]+dir*40,48,312);
+    callout(L[3],spot,cx,clamp(spot[1]-33,112,305),accent,92);
+    text('M'+a.mark+' · '+a.symbol,clamp(m[0]+dir*22,42,318),m[1]-14,accent,100,12);
+   }
+   // Cropped work boot and lower trouser leg: a clear, schematic placement guide.
+   function boot(at,tilt,alpha=1,muted=false){
+    ctx.save();ctx.globalAlpha=alpha;ctx.translate(...at);ctx.scale(dir,1);ctx.rotate(tilt);
+    fill([[-10,-16],[-12,-43],[3,-43],[7,-19],[11,-15]],muted?'#71818d':'#314b60',dark,1);
+    ctx.beginPath();ctx.moveTo(-13,-19);ctx.lineTo(3,-19);ctx.lineTo(8,-10);ctx.quadraticCurveTo(22,-11,24,-4);ctx.lineTo(24,0);ctx.lineTo(-16,0);ctx.lineTo(-16,-8);ctx.quadraticCurveTo(-16,-15,-13,-19);ctx.closePath();ctx.fillStyle=muted?'#77818a':'#af8150';ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=1.5;ctx.stroke();
+    stroke([[-16,0],[24,0]],dark,4);stroke([[4,-12],[13,-12]],light,1.5);stroke([[1,-16],[9,-16]],light,1.5);ctx.restore();
+   }
+   const working=phase==='stance'||phase==='bend',finished=phase==='complete';
+   if(working){
+    // One supporting foot stays on the floor. The pressure foot moves onto the pedal.
+    boot(mirror([43,g.ground-2]),0,.8,true);
+    const foot=g.foot;
+    boot(foot,-theta);
+    {
+     const q=[foot[0],foot[1]-28];arrow([q[0],q[1]-37],q,accent,3);
+     const px=clamp(q[0]-dir*58,52,308),py=clamp(q[1]-42,116,290);
+     if(phase==='stance')callout(L[4],g.pedal,px,py,accent,100);else text(L[6],px,py,accent,106,11);
+     // A compact glove encloses the handle; the handle is guided rather than used as a long lever.
+     ctx.save();ctx.translate(...g.grip);ctx.scale(dir,1);ctx.rotate(-theta);
+     fill([[-14,-12],[-6,-12],[-6,-7],[5,-8],[8,-4],[7,9],[-5,11],[-12,4]],'#d7aa65',dark,1.6);
+     stroke([[-4,-3],[5,-3]],dark,1);stroke([[-4,2],[5,2]],dark,1);stroke([[-4,7],[5,7]],dark,1);ctx.restore();
+     const hx=clamp(g.grip[0]+dir*48,48,312),hy=clamp(g.grip[1]-19,113,306);
+     callout(L[5],g.grip,hx,hy,accent,102);
+    }
+   }
+   if(phase==='bend'&&p<.98){
+    const next=pose(a.angle,Math.min(1,p+.18),1,1,a.hook);
+    arrow(g.end,next.end,orange,2.5);text(L[7],clamp(g.end[0]-dir*18,52,308),clamp(g.end[1]-24,115,310),orange,94,11);
+   }
+   // Clear end-on view for axial rotation; no attempt to turn the side view into 3D.
+   if(phase==='roll'){
+    const center=mirror([300,164]),rad=24,v=a.roll*PI/180*rp;
+    ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(...center,rad+14,0,2*PI);ctx.fill();ctx.stroke();
+    ctx.strokeStyle=steel;ctx.lineWidth=5;ctx.beginPath();ctx.arc(...center,rad,0,2*PI);ctx.stroke();
+    const tip=[center[0]+dir*rad*Math.sin(v),center[1]-rad*Math.cos(v)];stroke([center,tip],orange,3);ctx.beginPath();ctx.arc(...tip,4.5,0,2*PI);ctx.fillStyle=gold;ctx.fill();
+    const path=[];for(let i=0;i<=22;i++){const v=-PI/2+i*PI/22;path.push([center[0]+dir*(rad+8)*Math.cos(v),center[1]+(rad+8)*Math.sin(v)])}
+    stroke(path,accent,1.5);arrow(path.at(-2),path.at(-1),accent,1.5);text(Math.round(a.roll*rp)+'° / '+a.roll+'°',center[0],center[1]+51,accent,110,12);
+   }else if(phase==='bend'||finished){
+    // Angle gauge is explicitly a model reading, not a measured or compensated field angle.
+    const cx=dir>0?307:53,cy=121;ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(cx-41,cy-18,82,34,8);ctx.fill();ctx.stroke();
+    text(Number((a.angle*p).toFixed(1))+'° / '+Number(a.angle.toFixed(2))+'°',cx,cy+3,accent,76,12);
+    if(finished){
+     const end=g.end,mark=g.mark,dx=end[0]-mark[0],dy=end[1]-mark[1],len=Math.hypot(dx,dy)||1;
+     const guide=[];const rad=38;
+     stroke([mark,[mark[0]+dir*(rad+8),mark[1]]],accent,1.3,[4,4]);
+     for(let i=0;i<=24;i++){const v=theta*i/24;guide.push([mark[0]+dir*rad*Math.cos(v),mark[1]-rad*Math.sin(v)])}
+     stroke(guide,accent,1.8);
+     const mid=[mark[0]+dx*.55,mark[1]+dy*.55],base=[mid[0]+dy/len*11,mid[1]-dx/len*11];
+     stroke([[base[0]-dx/len*19,base[1]-dy/len*19],[base[0]+dx/len*19,base[1]+dy/len*19]],dark,8);
+     stroke([[base[0]-dx/len*16,base[1]-dy/len*16],[base[0]+dx/len*16,base[1]+dy/len*16]],gold,5);
+     ctx.fillStyle=dark;ctx.beginPath();ctx.arc(base[0],base[1],2,0,2*PI);ctx.fill();
+    }
+   }
+   ctx.restore();return g;
+  }
+  return {pose,render};
+ })();
  // Timeline time is independent of rendering, playback speed and zoom.
  function emtTimeline(hasRoll,mode){
-  const rotate=mode==="3d"&&hasRoll?700:0,align=mode==="3d"?800:0,bend=1400,pre=rotate+align,duration=pre+bend;
+  const tech=mode==="technique",rotate=hasRoll?(tech?1000:mode==="3d"?700:0):0,align=tech?1200:mode==="3d"?800:0,stance=tech?1100:0,bend=tech?2200:1400,pre=rotate+align+stance,duration=pre+bend;
   const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
-  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/align):1}};
-  const starts=[0,rotate,pre,duration];
-  // When changing projection, keep bend progress; setup phases do not exist in the 2D view.
-  const from=(t,other)=>{const old=other.sample(t);return old.t===0?0:old.t<other.pre?0:pre+Math.min(bend,old.t-other.pre)};
-  return {rotate,align,bend,pre,duration,starts,sample,from};
+  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/align):1,stance:stance?ease((t-rotate-align)/stance):1,phase:t<rotate?"roll":t<rotate+align?"align":t<pre?"stance":t<duration?"bend":"complete"}};
+  const starts={roll:0,align:rotate,stance:rotate+align,bend:pre,complete:duration};
+  // Preserve normalized bend progress when switching views. Setup phases restart.
+  const from=(t,other)=>{const old=other.sample(t);return old.t===0||old.t<other.pre?0:pre+Math.min(bend,(old.t-other.pre)/other.bend*bend)};
+  return {rotate,align,stance,bend,pre,duration,starts,sample,from};
  }
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastTime=0,playbackRate=1;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTime=0,playbackRate=1;
  const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false,manual:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
@@ -561,7 +688,7 @@ if(file==="virtual-building.html"){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
-  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,techniqueLabels=techniqueCopy[locale]||techniqueCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
   const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
   const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
@@ -574,7 +701,7 @@ if(file==="virtual-building.html"){
   const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
   vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
   select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=684;canvas.setAttribute("role","img");canvas.tabIndex=0;
-  const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]),phases=E("div","mb-emt-phases");
+  const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]),phases=E("div","mb-emt-phases"),instruction=E("p","mb-emt-tech-instruction");
   phases.setAttribute("role","group");phases.setAttribute("aria-label",playbackLabels[5]);let phaseNodes=[];
   const transport=E("div","mb-emt-transport"),timelineRow=E("div","mb-emt-timeline"),timelineField=E("div","mb-emt-timeline-field"),timelineHead=E("div","mb-emt-timeline-head"),timelineText=E("span","",playbackLabels[0]),timeText=E("span","mb-emt-time","0%"),scrub=E("input","mb-emt-scrub");
   scrub.type="range";scrub.min="0";scrub.max="1000";scrub.step="10";scrub.value="0";scrub.setAttribute("aria-label",playbackLabels[0]);scrub.dataset.emtScrub="";
@@ -586,20 +713,24 @@ if(file==="virtual-building.html"){
   scrub.oninput=()=>seek(Number(scrub.value)/1000*timeline.duration);
   // Start moving the slider by stopping playback; native touch/keyboard controls remain available.
   scrub.addEventListener("pointerdown",()=>{if(frame){stop();syncTransport()}});
-  const three=btn("3D",()=>setView("3d")),two=btn("2D",()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.manual=true;camera.zoom=1;syncView();redraw()});
-  three.dataset.emtView="3d";two.dataset.emtView="2d";focus.dataset.emtCamera="focus";modes.append(three,two,focus);
+  const tech=btn(techniqueLabels[0],()=>setView("technique")),three=btn("3D",()=>setView("3d")),two=btn(techniqueLabels[1],()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.manual=true;camera.zoom=1;syncView();redraw()});
+  tech.dataset.emtView="technique";three.dataset.emtView="3d";two.dataset.emtView="2d";focus.dataset.emtCamera="focus";modes.append(tech,two,three,focus);
   const cameraButton=(symbol,name,key,fn)=>{const b=btn(symbol,fn);b.setAttribute("aria-label",name);b.title=name;b.dataset.emtCamera=key;return b};
   const adjust=(yaw=0,pitch=0,zoom=1)=>{camera.manual=true;camera.yaw=(camera.yaw+yaw)%(Math.PI*2);camera.pitch=Math.max(-1.25,Math.min(1.25,camera.pitch+pitch));camera.zoom=Math.max(.65,Math.min(2.8,camera.zoom*zoom));redraw()};
   const reset=()=>{camera=defaultCamera();syncView();redraw()};
   cameraBar.append(cameraButton("←",spatialLabels[2],"left",()=>adjust(-.28)),cameraButton("→",spatialLabels[3],"right",()=>adjust(.28)),cameraButton("−",spatialLabels[4],"out",()=>adjust(0,0,1/1.2)),cameraButton("+",spatialLabels[5],"in",()=>adjust(0,0,1.2)),cameraButton("↺",spatialLabels[6],"reset",reset));
   function syncView(){
-   const active=viewMode==="3d";three.setAttribute("aria-pressed",String(active));two.setAttribute("aria-pressed",String(!active));
-   modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active;phases.hidden=!active;focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
-   canvas.setAttribute("aria-label",labels[0]+" · "+profileLabels[0]+(active?" · "+spatialLabels[8]:""));
+   const active=viewMode==="3d",teaching=viewMode==="technique",a=steps[selected],unsupported=a.angle>90;
+   tech.disabled=unsupported;tech.title=unsupported?techniqueLabels[17]:"";
+   for(const [button,mode] of [[tech,"technique"],[two,"2d"],[three,"3d"]])button.setAttribute("aria-pressed",String(viewMode===mode));
+   modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active&&!teaching&&!unsupported;phases.hidden=!active&&!teaching;instruction.hidden=!teaching;level.hidden=teaching;
+   modelHint.textContent=teaching?techniqueLabels[9]+(!a.hook?" "+techniqueLabels[10]:""):active?spatialLabels[8]:unsupported?techniqueLabels[17]:"";
+   focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
+   canvas.setAttribute("aria-label",labels[0]+" · "+(teaching?techniqueLabels[16]:profileLabels[0])+(active?" · "+spatialLabels[8]:""));
   }
-  function setView(mode){if(viewMode===mode)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);syncView();seek(timeline.from(currentTime,old))}
+  function setView(mode){if(viewMode===mode||mode==="technique"&&steps[selected].angle>90)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);phasePath(steps[selected]);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,canvas,transport,cameraBar,modelHint,level,facts,warning);out.prepend(panel);syncView();
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,instruction,canvas,transport,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
   const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
   let profile=null,spatialFrame=null,timeline=null,currentTime=0;
   const redraw=()=>{if(profile)renderAt(currentTime)};
@@ -612,19 +743,21 @@ if(file==="virtual-building.html"){
    const rateText=playbackRate+"×";if(speedValue.textContent!==rateText){speedValue.textContent=rateText;speed.setAttribute("aria-label",playbackLabels[1]+" · "+rateText);speed.title=playbackLabels[1]}
    canvas.dataset.time=String(Math.round(currentTime));canvas.dataset.duration=String(timeline.duration);canvas.dataset.playbackRate=String(playbackRate);
   }
-  function renderAt(ms){const state=timeline.sample(ms);currentTime=state.t;lastTime=state.t;paint(state.p,state.rp,state.alignment);syncTransport()}
+  function renderAt(ms){const state=timeline.sample(ms);currentTime=state.t;lastTime=state.t;paint(state.p,state.rp,state.alignment,state.stance,state.phase);syncTransport()}
   function seek(ms){stop();renderAt(ms)}
   function cycleSpeed(){
    const wasPlaying=Boolean(frame);stop();const rates=[.5,1,1.5];playbackRate=rates[(rates.indexOf(playbackRate)+1)%rates.length];syncTransport();if(wasPlaying)startPlayback()
   }
   function phasePath(a){
-   const ids=a.roll?[0,1,2,3]:[1,2,3];phaseNodes=ids.map(id=>{const n=btn(phaseLabels[id],()=>seek(timeline.starts[id]));n.className="mb-emt-phase";n.dataset.emtPhase=["roll","align","bend","complete"][id];return {id,n}});phases.replaceChildren(...phaseNodes.map(o=>o.n));
+   const names=[...(a.roll?["roll"]:[]),"align",...(viewMode==="technique"?["stance"]:[]),"bend","complete"],labels={roll:phaseLabels[0],align:phaseLabels[1],stance:techniqueLabels[2],bend:phaseLabels[2],complete:phaseLabels[3]};
+   phaseNodes=names.map(id=>{const n=btn(labels[id],()=>seek(timeline.starts[id]));n.className="mb-emt-phase";n.dataset.emtPhase=id;return {id,n}});phases.replaceChildren(...phaseNodes.map(o=>o.n));
   }
   function phaseState(id){
-   for(const o of phaseNodes){const state=o.id<id?"done":o.id===id?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
+   const current=phaseNodes.findIndex(o=>o.id===id);
+   for(const [i,o] of phaseNodes.entries()){const state=i<current?"done":i===current?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
   }
-  function paint(p,rp=1,alignment=1){
-   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",height=in3d?342:252;
+  function paint(p,rp=1,alignment=1,stance=1,phase="complete"){
+   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",teaching=viewMode==="technique",height=teaching?376:in3d?342:252;
    if(canvas.height!==height*2)canvas.height=height*2;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
    const css=getComputedStyle(panel),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e",line=css.getPropertyValue("--app-line").trim()||"#d0dce1";
@@ -639,7 +772,14 @@ if(file==="virtual-building.html"){
    path([[15,89],[345,89]],line,1);
    const shape=profile.shape(selected,p),{points,marks}=shape,[minX,minY,maxX,maxY]=profile.bounds;
    let elevation=shape.elevation;
-   if(in3d){
+   if(teaching){
+    label(180,106,techniqueLabels[16]);
+    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels);
+    canvas.dataset.techniqueDirection=a.hook<0?"left":a.hook>0?"right":"unspecified";
+    canvas.dataset.stanceProgress=String(Math.round(stance*100));
+    const stageText=techniqueLabels[{roll:15,align:12,stance:11,bend:13,complete:14}[phase]];
+    if(instruction.textContent!==stageText)instruction.textContent=stageText;
+   }else if(in3d){
     label(180,106,profileLabels[0]+" · 3D");
     const g=emtSpatial.render(ctx,shape,profile,selected,p,rp,a.roll,camera,{bg,ink,accent,line},spatialFrame,alignment);
     if(g&&g.pipePoints.length>1){const v=g.pipePoints.at(-1).map((x,i)=>x-g.pipePoints.at(-2)[i]),len=Math.hypot(...v);if(len>1e-8)elevation=Math.asin(Math.max(-1,Math.min(1,v[1]/len)))*180/Math.PI}
@@ -667,14 +807,13 @@ if(file==="virtual-building.html"){
    }
    }
    const finished=marks.filter(m=>m.amount===1).length;
-   label(180,height-11,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
-   const phase=in3d&&a.roll&&rp<1?0:in3d&&alignment<1?1:p<1?2:3;
-   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=["roll","align","bend","complete"][phase];phaseState(phase);
+   label(180,height-6,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
+   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=phase;phaseState(phase);
    canvas.dataset.completed=String(finished);canvas.dataset.bends=String(marks.length);
    const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
-   status.value=phase===0?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":phase===1?phaseLabels[4]+" M"+a.mark+" · "+a.symbol:Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
+   status.value=phase==="roll"?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":phase==="align"?phaseLabels[4]+" M"+a.mark+" · "+a.symbol:phase==="stance"?techniqueLabels[2]:Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
   }
-  function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+  function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);if(viewMode==="technique"&&a.angle>90)viewMode="2d";timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);syncView();select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
