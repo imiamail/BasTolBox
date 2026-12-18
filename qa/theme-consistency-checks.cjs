@@ -26,7 +26,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   const expected=scheme==='light'?{bg:'rgb(238, 242, 244)',surface:'rgb(255, 255, 255)',raised:'rgb(245, 248, 249)',ink:'rgb(23, 45, 55)',meta:'#eef2f4'}:{bg:'rgb(16, 28, 35)',surface:'rgb(26, 43, 52)',raised:'rgb(36, 57, 67)',ink:'rgb(234, 243, 244)',meta:'#101c23'};
   for(const [path,card,hero] of pages){
    await p.goto(base+path+'?lang=en',{waitUntil:'domcontentloaded'});
-   await p.waitForFunction(bg=>document.body.classList.contains('mb-dock-active')&&getComputedStyle(document.body).backgroundColor===bg,expected.bg);
+   // Theme CSS arrives asynchronously on standalone pages. Wait for the dock's
+   // background transition to finish, but still assert the exact final token below.
+   await p.waitForFunction(({bg,raised})=>{
+    const dock=document.querySelector('#mb-bottom-dock button');
+    return document.body.classList.contains('mb-dock-active')&&getComputedStyle(document.body).backgroundColor===bg&&dock&&getComputedStyle(dock).backgroundColor===raised;
+   },{bg:expected.bg,raised:expected.raised},{timeout:5000});
    await p.locator(card).first().waitFor({state:'attached'});
    const stats=await p.evaluate(({card,hero})=>{
     const style=n=>{const c=getComputedStyle(n);return {bg:c.backgroundColor,ink:c.color}};
