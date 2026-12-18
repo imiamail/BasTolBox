@@ -94,3 +94,11 @@ console.log('Integrated power and control: independent AC/DC, all eleven interru
  assert.match(source,/!hvacTowerFlow\.some\(p=>p\.mesh===m\)/,'Moving risers must never freeze their world matrices');
  console.log('Central risers: directional movement, pump interruption, source-fault circulation, zone faults and matrix protection OK');
 }
+
+{
+ const source=fs.readFileSync('virtual-build-3d.js','utf8');
+ const funcs=['estimateCostRows','summarizeCost'].map(n=>source.match(new RegExp('^function '+n+'\\([^\\n]+','m'))?.[0]);assert.ok(funcs.every(Boolean));
+ const state={eqTypes:{ddc:[]},costRates:{ddc:{price:100,hours:2},bas:{price:3,hours:.25}},materialRows:()=>[['ddc','DDC',2,'ea'],['bas','BAS',10,'m'],['bas_vertical','BAS',4,'m'],['bas_reserve','BAS',12,'m'],['bas_turns','BAS',3,'turns']]};
+ vm.createContext(state);vm.runInContext(funcs.join('\n'),state);let rows=state.estimateCostRows();assert.equal(rows.length,2);assert.equal(rows[1].material,36);assert.equal(rows[1].laborHours,2.5);let a=state.summarizeCost(rows,40);assert.equal(a.total,496);assert.equal(a.hours,6.5);assert.equal(state.summarizeCost(rows,null).total,null);state.costRates.bas.price=null;assert.equal(state.summarizeCost(state.estimateCostRows(),40).total,null);state.costRates.bas.price=0;assert.equal(state.summarizeCost(state.estimateCostRows(),40).total,460);
+ console.log('Estimator: no double counting, material reserve only, missing vs zero rate and labor calculations OK');
+}
