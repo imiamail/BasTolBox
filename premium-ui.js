@@ -70,7 +70,7 @@ refresh();
 
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
-(()=>{if(!document.getElementById("home-pane"))return;const c=document.createElement("link");c.rel="stylesheet";c.href="home-paths.css?v=20261217-clear-workspaces-1";document.head.append(c);const j=document.createElement("script");j.src="home-paths.js?v=20261217-clear-workspaces-1";document.body.append(j)})();
+(()=>{if(!document.getElementById("home-pane"))return;const c=document.createElement("link");c.rel="stylesheet";c.href="home-paths.css?v=20261218-home-workspace-9";document.head.append(c);const j=document.createElement("script");j.src="home-paths.js?v=20261218-home-workspace-9";document.body.append(j)})();
 /* Compact calculator desk: existing calculation engine, fields and results remain untouched. */
 (()=>{
 "use strict";
