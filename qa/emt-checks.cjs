@@ -195,3 +195,41 @@ for(const angle of [10,22.5,30,45,60,90])for(const progress of [0,.1,.5,.9,1]){
  approx(length(before.foot,before.footStart),0);approx(before.foot[1],before.ground-2);
 }
 console.log('Floor technique: rigid shoe and handle, mirrored hooks, mark seating, pedal contact, invariant tube length, foot trajectory and release-to-check passed.');
+
+// Whole-pipe overview uses one stable design projection for every selected mark and phase.
+const overviewStart=profileSource.indexOf(' const emtOverview=')+' const emtOverview='.length;
+const overviewEnd=profileSource.indexOf(' const spatialCopy=',overviewStart);
+const overview=require('node:vm').runInNewContext(profileSource.slice(overviewStart,overviewEnd).trim().replace(/;$/,''),{emtSpatial:spatial});
+const offsetOverview=overview.frameFor(model3);
+const firstOverview=overview.scene(model3,0,0,1),firstDone=overview.scene(model3,0,1,1);
+const rollStart=overview.scene(model3,1,0,0),rollMiddle=overview.scene(model3,1,0,.5),rollEnd=overview.scene(model3,1,0,1),offsetDone=overview.scene(model3,1,1,1);
+assert.equal(firstOverview.marks.find(m=>m.active).mark,2);
+assert.equal(firstDone.marks.filter(m=>m.done).length,1);
+assert.equal(rollStart.marks.find(m=>m.active).mark,1);
+assert.equal(rollStart.marks.filter(m=>m.done).length,1);
+assert.equal(firstDone.points.length,rollStart.points.length);
+for(const [i,q] of firstDone.points.entries())approx(length(q,rollStart.points[i]),0);
+assert.notEqual(JSON.stringify(rollStart.points),JSON.stringify(rollMiddle.points));
+assert.notEqual(JSON.stringify(rollMiddle.points),JSON.stringify(rollEnd.points));
+assert.equal(JSON.stringify(offsetDone.points),JSON.stringify(offsetOverview.target.points));
+assert.equal(offsetDone.marks.filter(m=>m.done).length,2);
+assert.equal(JSON.stringify(overview.frameFor(makeProfile(off3,0,1,0))),JSON.stringify(offsetOverview));
+for(const [tool,steps,indices,phi] of [
+ [1,off3,[0,1],0],[4,f([10,15,20],[22.5,45,22.5],[1,0,2]),[0,1,2],0],
+ [5,f([10,22,34,46],[30],[0,1,2,3]),[0,1,2,3],0],[6,off3,[0,1],Math.atan2(4,6)],
+ [9,parallel,[2,3],0],[11,hits,Array.from({length:60},(_,i)=>i),0]
+]){
+ const a=makeProfile(steps,indices[0],tool,phi),frame=overview.frameFor(a),fit=overview.fit(frame);
+ for(const [i,n] of indices.entries())for(const p of [0,.35,1])for(const rp of p===0?[0,.5,1]:[1]){
+  const s=overview.scene(a,n,p,rp);
+  assert.equal(s.marks.filter(m=>m.done).length,i+(p===1?1:0));
+  assert.equal(s.marks.find(m=>m.active).mark,steps[n].mark);
+  for(const q of s.points.map(fit)){
+   assert.ok(q[0]>=overview.rect.x+4&&q[0]<=overview.rect.x+overview.rect.w-4,tool+' x '+q);
+   assert.ok(q[1]>=overview.rect.y+22&&q[1]<=overview.rect.y+overview.rect.h-4,tool+' y '+q);
+  }
+ }
+ assert.equal(JSON.stringify(overview.scene(a,indices.at(-1),1,1).points),JSON.stringify(frame.target.points));
+ for(let i=1;i<indices.length;i++){const end=overview.scene(a,indices[i-1],1,1),begin=overview.scene(a,indices[i],0,0);assert.equal(end.points.length,begin.points.length);for(const [j,q] of end.points.entries())approx(length(q,begin.points[j]),0);}
+}
+console.log('Whole-pipe overview: stable framing, selected marks, distinct axial roll, finished geometry, independent pipes and 60-hit bounds passed.');
