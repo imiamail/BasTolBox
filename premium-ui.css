@@ -86,3 +86,43 @@ body.mb-secondary>main [id]{scroll-margin-top:90px}
 }
 @media(max-width:350px){body>main #nav button{font-size:11px}body>main .welcome-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+
+/* Application shell — layout, not just a new palette. Existing navigation IDs and handlers stay intact. */
+:root{--mb-ink:#172a3a;--mb-muted:#607180;--mb-paper:#fff;--mb-bg:#edf1f5;--mb-line:#d4dfe7;--mb-accent:#146b82;--mb-deep:#1d3448;--mb-radius:12px;--mb-shadow:0 2px 8px #152d420c}
+body.mb-toolbox>header{border-top:0;border-bottom:1px solid var(--mb-line)}
+body.mb-toolbox>header>div{max-width:1600px;min-height:62px;padding-block:8px;gap:16px}
+body.mb-toolbox>header .home-logo{width:clamp(150px,22vw,230px)}
+body.mb-toolbox>header strong[data-text="MyBAS Tools"]{display:none}
+body.mb-toolbox>main{max-width:1600px;padding-block:12px 24px}
+body.mb-toolbox>main #nav{border-radius:12px;box-shadow:none;gap:4px;padding:6px}
+body.mb-toolbox>main #nav button{min-height:48px;border-radius:8px;background:transparent;box-shadow:none}
+body.mb-toolbox>main #nav button.on,body.mb-toolbox>main #nav button[aria-current=page]{background:#dcecf4;color:#154e66;border-color:#b7d5e3;box-shadow:none}
+body.mb-toolbox>main #nav button.on small{color:#315b70}
+body.mb-toolbox>main #nav button:not(.on):hover{background:#e9f1f6}
+body.mb-toolbox>main #head{margin:10px 0 12px}
+body.mb-toolbox>main #head h1{font-size:clamp(22px,3vw,30px);border-inline-start-width:3px}
+body.mb-toolbox>main #v11-subnav,body.mb-toolbox>main #tool-tabs:not([hidden]){gap:5px;margin-bottom:12px}
+body.mb-toolbox>main #v11-subnav button,body.mb-toolbox>main #tool-tabs button{border-radius:8px;font-size:13px}
+body.mb-toolbox>main #form,body.mb-toolbox>main #out article{box-shadow:none}
+body.mb-toolbox>main #fields{gap:10px}
+body.mb-toolbox>main #fields input,body.mb-toolbox>main #fields select{min-height:44px}
+body.mb-toolbox>main #out .val{color:#175a70;font-variant-numeric:tabular-nums}
+body.mb-toolbox>main #quick:not(:empty){border-radius:8px;border-inline-start:3px solid #64adbf}
+@media(min-width:1100px){
+ body.mb-toolbox>header{position:sticky;top:0;z-index:80}
+ body.mb-toolbox>main{padding-inline-start:246px;padding-inline-end:24px;min-height:calc(100dvh - 130px)}
+ body.mb-toolbox>main #nav{position:fixed;z-index:60;inset-block-start:88px;inset-block-end:86px;inset-inline-start:max(12px,calc((100vw - 1600px)/2 + 12px));width:218px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto;overscroll-behavior:contain;margin:0;padding:8px;scrollbar-width:thin}
+ body.mb-toolbox>main #nav button{flex:0 0 auto;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;justify-content:start;text-align:start;gap:8px;padding:9px 10px;min-height:48px}
+ body.mb-toolbox>main #nav button svg{width:21px;height:21px;grid-row:1/3}
+ body.mb-toolbox>main #nav button small{grid-column:2;line-height:1.2}
+}
+@media(max-width:720px){
+ body.mb-toolbox>header>div{min-height:54px;padding-block:6px;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ body.mb-toolbox>header .home-logo{width:clamp(140px,48vw,205px)}
+ body.mb-toolbox>header .lang-picker{grid-row:1;max-width:116px}
+ body.mb-toolbox>header .lang-picker span{display:none}
+ body.mb-toolbox>main{padding-block:8px 20px;padding-inline:10px}
+ body.mb-toolbox>main #mb-section-toggle{min-height:44px;padding:8px 12px;margin-bottom:7px;border-radius:9px}
+ body.mb-toolbox>main #nav button{min-height:49px}
+}

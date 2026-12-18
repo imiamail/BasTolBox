@@ -465,7 +465,7 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               assert.match(await eqSlot(3).getAttribute('aria-label'),/Fan coil/);
               assert.equal(await lab.getAttribute('data-build-mounted-count'),'1');
-              await openTool('install',1);const quickPlan=lab.locator('[data-build-studio=plan]'),quickAdd=lab.locator('[data-build-studio=add-on-plan]');await quickAdd.click();assert.equal(await quickAdd.getAttribute('aria-pressed'),'true');await quickPlan.evaluate(n=>{const r=n.getBoundingClientRect();n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*.7,clientY:r.top+r.height*.65}))});assert.equal(await lab.getAttribute('data-build-equipment-count'),'2');assert.equal(await lab.getAttribute('data-build-mounted-count'),'2');assert.equal(await quickAdd.getAttribute('aria-pressed'),'false');await quickPlan.locator('circle[data-studio-slot="0"]').dispatchEvent('click');await openTool('install',0);assert.equal(await eqSlot(0).getAttribute('aria-pressed'),'true');await eqButton('remove').click();assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');await eqSlot(3).click();
+              await openTool('install',1);const quickPlan=lab.locator('[data-build-studio=plan]'),quickAdd=lab.locator('[data-build-studio=add-on-plan]');assert.equal(await lab.locator('[data-build-studio=type]').inputValue(),'fcu');await lab.locator('[data-build-studio=type]').selectOption('fcu');await quickAdd.click();assert.equal(await quickAdd.getAttribute('aria-pressed'),'true');await quickPlan.evaluate(n=>{const r=n.getBoundingClientRect();n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*.7,clientY:r.top+r.height*.65}))});assert.equal(await lab.getAttribute('data-build-equipment-count'),'2');assert.equal(await lab.getAttribute('data-build-mounted-count'),'2');assert.equal(await quickAdd.getAttribute('aria-pressed'),'false');await quickPlan.locator('circle[data-studio-slot="0"]').dispatchEvent('click');await openTool('install',0);assert.equal(await eqSlot(0).getAttribute('aria-pressed'),'true');await eqButton('remove').click();assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');await eqSlot(3).click();
 
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'true');
@@ -1393,6 +1393,12 @@ jobs:
               await p.waitForFunction(()=>document.querySelector('#build3d')?.dataset.buildOverview==='true',{},{timeout:30000});
               assert.equal(await p.locator('#language').inputValue(),'ru');
               assert.equal(await p.locator('#build3d canvas').isVisible(),true);
+              await p.locator('#build3d [data-build-handheld=tools]').click();
+              assert.equal(await p.locator('#build3d .build3d-designer').isVisible(),true);
+              assert.equal(await p.locator('#build3d canvas').isVisible(),false);
+              await p.locator('#build3d [data-build-handheld=model]').click();
+              assert.equal(await p.locator('#build3d canvas').isVisible(),true);
+              assert.equal(await p.locator('#build3d .build3d-designer').isVisible(),false);
             }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           NODE
@@ -1475,6 +1481,11 @@ jobs:
               assert.match(await p.locator('#mb-academy-entry').getAttribute('href'),/apprenticeship\.html.*#academy-start/);
               await p.locator('#mb-paths [data-path="calc"]').waitFor();
               assert.equal(await p.locator('#mb-paths .mb-path-card').count(),6);
+              assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await p.setViewportSize({width:1440,height:900});
+              assert.equal(await p.locator('#nav').evaluate(n=>getComputedStyle(n).position),'fixed');
+              assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await p.setViewportSize({width:390,height:844});
               assert.deepEqual(await p.locator('#mb-paths .mb-path-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.path)),['building','hvac','study','field','calc','markup']);
               assert.equal(await p.locator('#mb-paths > :last-child.mb-quick').count(),1);
               assert.equal(await p.locator('#mb-paths > :nth-last-child(2)').getAttribute('data-path'),'markup');
