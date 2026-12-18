@@ -466,3 +466,12 @@ html body.mb-dock-active .mb-emt-step-buttons{display:grid;grid-template-columns
 html body.mb-dock-active .mb-emt-step-buttons button{min-height:44px;font-size:13px;padding:6px;overflow-wrap:anywhere}
 html body.mb-dock-active .mb-emt-step-buttons button[data-emt-play]{background:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important}
 html body.mb-dock-active .mb-emt-caption{color:var(--app-muted);font-size:12px;margin:8px 0 0}
+
+/* A reference bubble is driven by the model's final tangent, never a device sensor. */
+html body.mb-dock-active .mb-emt-level{display:flex;align-items:center;gap:8px;padding:7px 9px;margin:0 0 8px;border:1px solid var(--app-line);border-radius:7px;background:var(--app-raised);font-size:12px;min-width:0}
+html body.mb-dock-active .mb-emt-level>span:first-child{flex:1;min-width:0;color:var(--app-muted);overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-vial{position:relative;flex:0 0 62px;height:14px;border:1px solid #617b59;border-radius:8px;background:#d9edb0;overflow:hidden}
+html body.mb-dock-active .mb-emt-vial:before,html body.mb-dock-active .mb-emt-vial:after{content:"";position:absolute;inset-block:1px;width:1px;background:#537245;z-index:1;left:40%}
+html body.mb-dock-active .mb-emt-vial:after{left:60%}
+html body.mb-dock-active .mb-emt-bubble{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:9px;border:1px solid #537245;border-radius:50%;background:#fcffe6}
+html body.mb-dock-active .mb-emt-level-value{min-width:39px;text-align:end;font-weight:700;font-variant-numeric:tabular-nums;color:var(--app-ink)}

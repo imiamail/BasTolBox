@@ -121,16 +121,62 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  const steps=p.locator('#mb-emt-steps');
  await steps.waitFor();
  assert.equal(await steps.locator('select option').count(),2);
- assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M1/);
+ // The calculator's corrected Klein sequence starts at the FAR mark, M2.
+ const profile=steps.locator('canvas'),play=steps.locator('[data-emt-play]');
+ assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M2/);
+ assert.equal(await profile.getAttribute('data-completed'),'0');
+ const straight=await profile.evaluate(n=>n.toDataURL());
+ await play.click();
+ assert.equal(await profile.getAttribute('data-completed'),'1');
+ assert.notEqual(await profile.evaluate(n=>n.toDataURL()),straight);
  await steps.locator('select').selectOption('1');
+ assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M1/);
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/M1 → M2/);
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/180°/);
- await steps.locator('[data-emt-play]').click();
+ assert.equal(await profile.getAttribute('data-completed'),'1');
+ await play.click();
+ assert.equal(await profile.getAttribute('data-completed'),'2');
  assert.equal(await steps.locator('output').innerText(),'30° / 30°');
+ assert.equal(await steps.locator('.mb-emt-level-value').innerText(),'0°');
+ // Replay starts from the accumulated previous stage, not a new straight tube.
+ await steps.locator('select').selectOption('0');
+ assert.equal(await profile.getAttribute('data-completed'),'0');
  await p.goto(base+'index.html?lang=ru&tool=0:4');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
  assert.equal(await steps.locator('select option').count(),3);
  assert.match(await steps.locator('select option').first().innerText(),/M2/);
+ for(let i=0;i<3;i++){
+  await steps.locator('select').selectOption(String(i));
+  assert.equal(await profile.getAttribute('data-completed'),String(i));
+  await play.click();
+  assert.equal(await profile.getAttribute('data-completed'),String(i+1));
+ }
+ assert.equal(await steps.locator('.mb-emt-level-value').innerText(),'0°');
+ // Parallel offset: second pipe begins independently.
+ await p.goto(base+'index.html?lang=en&tool=0:9');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ assert.equal(await steps.locator('select option').count(),4);
+ await steps.locator('select').selectOption('2');
+ assert.equal(await profile.getAttribute('data-completed'),'0');
+ assert.equal(await profile.getAttribute('data-bends'),'2');
+ await play.click();assert.equal(await profile.getAttribute('data-completed'),'1');
+ // Rolling offset and segmented bends retain the same completed-count contract.
+ for(const [tool,count] of [[5,4],[6,2],[11,9]]){
+  await p.goto(base+'index.html?lang=en&tool=0:'+tool);await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+  assert.equal(await steps.locator('select option').count(),count);
+  await steps.locator('select').selectOption(String(count-1));
+  assert.equal(await profile.getAttribute('data-completed'),String(count-1));
+  await play.click();assert.equal(await profile.getAttribute('data-completed'),String(count));
+ }
+
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ // All supported locales expose the cumulative animation and model-only reference level.
+ await p.setViewportSize({width:320,height:844});
+ for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
+  await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+  assert.equal(await p.locator('html').getAttribute('lang'),lang);
+  assert.ok((await steps.locator('.mb-emt-level').innerText()).trim());
+  assert.equal(await profile.getAttribute('data-bends'),'2');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
+ }
  await ctx.close();
  console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

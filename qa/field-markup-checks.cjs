@@ -115,7 +115,11 @@ async function stroke(p,dy=0){
  unavailable=true;await p.locator('#shareProject').click();await p.waitForFunction(()=>document.getElementById('shareInfo').textContent.includes('Sync not confirmed'));
  assert.equal(records.get(id).active,true);
  await p.reload();await p.waitForFunction(()=>document.getElementById('notes').value==='Updated note for Room 205');unavailable=false;
- await mine(p);await p.locator('#refresh').click();await p.waitForFunction(()=>document.getElementById('shareProject').getAttribute('aria-checked')==='false');
+ // Firefox may restore form values before IndexedDB has finished reopening the project.
+ // The user-selected library must survive that asynchronous restore.
+ await mine(p);await waitSaved(p);
+ assert.equal(await p.locator('body').getAttribute('data-markup-workspace'),'mine','Startup restore must not override an explicit workspace selection');
+ await p.locator('#refresh').click();await p.waitForFunction(()=>document.getElementById('shareProject').getAttribute('aria-checked')==='false');
  await shared(q);await q.locator('#boardRefresh').click();await q.waitForFunction(()=>document.getElementById('boardStatus').textContent==='No shared drawings yet.');
  assert.equal(records.get(id).active,false);assert.equal((await localRows(p)).length,1);
  await p.locator('#jumpNew').click();assert.equal(await p.locator('#newProjectDialog').isVisible(),true);

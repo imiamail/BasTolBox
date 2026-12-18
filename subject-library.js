@@ -285,8 +285,8 @@ if(file==="virtual-building.html"){
 // Shared localized label for the compact study information disclosure.
 (()=>{const nodes=[...document.querySelectorAll("[data-mb-context-label]")];if(!nodes.length)return;const labels={"en":"Training only · Scope & safety","ru":"Только обучение · Безопасность","uk":"Лише навчання · Безпека","fr":"Formation uniquement · Sécurité","es":"Solo formación · Seguridad","ar":"للتدريب فقط · السلامة","hi":"केवल प्रशिक्षण · सुरक्षा","pa":"ਸਿਰਫ਼ ਸਿਖਲਾਈ · ਸੁਰੱਖਿਆ","ur":"صرف تربیت · حفاظت","tl":"Pagsasanay lamang · Kaligtasan","zh-CN":"仅供培训 · 安全说明","zh-TW":"僅供訓練 · 安全說明"};function sync(){const text=labels[document.documentElement.lang]||labels.en;for(const n of nodes)n.textContent=text}sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})();
 
-/* EMT: animated individual bend instructions derived from the existing marking sheets.
-   Geometry is illustrative; calibrated lengths, index, roll and sequence come from the calculator. */
+/* EMT: cumulative bend profile derived from the existing marking sheets.
+   The centreline is schematic: pencil marks are not tangent points or a cut-length template. */
 (()=>{
  const out=document.getElementById("out");if(!out||typeof sheets==="undefined")return;
  const copy={
@@ -303,6 +303,52 @@ if(file==="virtual-building.html"){
  "zh-CN":["逐步弯管","播放弯曲","上一步","下一步","标记","角度","水平基准","单次弯曲示意，并非实际尺寸模板。请核对真实弯管器的标记、方向、水平及回弹。"],
  "zh-TW":["逐步彎管","播放彎曲","上一步","下一步","標記","角度","水平基準","單次彎曲示意，並非實際尺寸模板。請核對真實彎管器的標記、方向、水平及回彈。"]
  };
+ const profileCopy={
+ en:["Conduit shape","Bends completed","Schematic shape; mark distances above are the calculator values, not a full-size template. Confirm shoe index, orientation, level and springback.","Separate operation: the calculator does not specify the kick leg or plane."],
+ ru:["Форма трубы","Изгибы выполнены","Форма условная; расстояния между метками взяты из расчёта. Не шаблон 1:1. Проверь риску башмака, направление, уровень и пружинение.","Отдельная операция: калькулятор не задаёт плечо и плоскость Kick."],
+ uk:["Форма труби","Згини виконано","Форма умовна; відстані між мітками взято з розрахунку. Не шаблон 1:1. Перевір позначку башмака, напрямок, рівень і пружинення.","Окрема операція: калькулятор не задає плече та площину Kick."],
+ fr:["Forme du conduit","Plis terminés","Forme schématique ; les distances des repères viennent du calcul, pas d’un gabarit grandeur réelle. Vérifier le repère, le sens, le niveau et le retour élastique.","Opération distincte : le calculateur ne précise ni la branche ni le plan du kick."],
+ es:["Forma del tubo","Curvas terminadas","Forma esquemática; las distancias de las marcas proceden del cálculo. No es una plantilla real. Compruebe la marca, el sentido, el nivel y la recuperación elástica.","Operación separada: el cálculo no determina el tramo ni el plano del kick."],
+ ar:["شكل الأنبوب","الثنيات المكتملة","الشكل توضيحي؛ مسافات العلامات من الحساب وليست قالبًا بالحجم الحقيقي. تحقق من علامة الأداة والاتجاه والمستوى والارتداد.","عملية منفصلة: لا تحدد الحاسبة ضلع أو مستوى ثنية Kick."],
+ hi:["पाइप का आकार","पूरे हुए मोड़","सांकेतिक आकार; निशानों की दूरी गणना से है, वास्तविक आकार का टेम्पलेट नहीं। औज़ार का निशान, दिशा, लेवल और स्प्रिंगबैक जाँचें।","अलग प्रक्रिया: कैलकुलेटर Kick की भुजा या तल तय नहीं करता।"],
+ pa:["ਪਾਈਪ ਦਾ ਆਕਾਰ","ਪੂਰੇ ਹੋਏ ਮੋੜ","ਸੰਕੇਤਕ ਆਕਾਰ; ਨਿਸ਼ਾਨਾਂ ਦੀ ਦੂਰੀ ਗਣਨਾ ਤੋਂ ਹੈ, ਅਸਲ ਆਕਾਰ ਦਾ ਟੈਂਪਲੇਟ ਨਹੀਂ। ਔਜ਼ਾਰ ਦਾ ਨਿਸ਼ਾਨ, ਦਿਸ਼ਾ, ਲੈਵਲ ਅਤੇ ਸਪ੍ਰਿੰਗਬੈਕ ਜਾਂਚੋ।","ਵੱਖਰੀ ਕਾਰਵਾਈ: ਕੈਲਕੁਲੇਟਰ Kick ਦਾ ਪਾਸਾ ਜਾਂ ਪਲੇਨ ਨਹੀਂ ਦੱਸਦਾ।"],
+ ur:["نالی کی شکل","مکمل موڑ","خاکہ علامتی ہے؛ نشانوں کی دوری حساب سے ہے، اصل سائز کا سانچہ نہیں۔ آلے کا نشان، سمت، لیول اور اسپرنگ بیک چیک کریں۔","الگ عمل: کیلکولیٹر Kick کا بازو یا سطح متعین نہیں کرتا۔"],
+ tl:["Hugis ng tubo","Mga natapos na liko","Eskematiko ang hugis; mula sa kalkulasyon ang mga distansiya ng marka. Hindi aktuwal na template. Suriin ang marka, direksiyon, level at springback.","Hiwalay na hakbang: hindi tinutukoy ng calculator ang leg o plane ng kick."],
+ "zh-CN":["导管形状","已完成弯曲","形状为示意；标记间距来自计算结果，并非实际尺寸模板。请核对弯管器标记、方向、水平及回弹。","独立操作：计算器不指定 Kick 弯曲所在的管段或平面。"],
+ "zh-TW":["導管形狀","已完成彎曲","形狀為示意；標記間距來自計算結果，並非實際尺寸模板。請核對彎管器標記、方向、水平及回彈。","獨立操作：計算器不指定 Kick 彎曲所在的管段或平面。"]
+ };
+ // Profile order is physical mark order, independent of shop bending order.
+ // Parallel offset pipes are separate. A 90° + kick has independent datums and an unspecified plane.
+ function makeProfile(steps,active,tool,roll){
+  const chosen=steps[active],group=steps.map((s,i)=>({...s,sequence:i})).filter(s=>![8,9].includes(tool)||s.si===chosen.si).sort((a,b)=>a.si-b.si||a.id-b.id);
+  const signs=tool===4?[1,-1,1]:tool===5?[1,-1,-1,1]:[1,2,6,9].includes(tool)?[1,-1]:[];
+  // Normalize inter-mark gaps for a readable preview; do not interpret pencil marks as arc centres.
+  const raw=group.slice(1).map((s,i)=>s.si===group[i].si?Math.max(0,s.value-group[i].value):0);
+  const maxGap=Math.max(...raw,0);
+  const gaps=raw.map(g=>maxGap?Math.max(.18,g/maxGap):1);
+  const total=gaps.reduce((a,b)=>a+b,0),lead=Math.max(.65,Math.min(2,total*.3)),tail=lead;
+  const initial=tool===0||tool===3||tool===8&&chosen.si===0?-Math.PI/2:0;
+  const pitch=tool===6?Math.max(0,Math.min(Math.PI/2,roll||0)):0;
+  function shape(at,progress){
+   let x=0,y=0,dir=initial;const points=[[x,y]],marks=[];
+   const advance=d=>{x+=d*Math.cos(dir);y+=d*Math.sin(dir);points.push([x,y])};
+   advance(lead);
+   group.forEach((s,i)=>{
+    const amount=s.sequence<at?1:s.sequence===at?progress:0;
+    marks.push({point:[x,y],step:s,amount});
+    dir+=(signs[i]??1)*s.angle*Math.PI/180*amount;
+    advance(gaps[i]??tail);
+   });
+   const project=([u,v])=>[u+v*Math.sin(pitch)*.62,-v*Math.cos(pitch)+v*Math.sin(pitch)*.34];
+   return {points:points.map(project),marks:marks.map(m=>({...m,point:project(m.point)})),elevation:Math.asin(Math.sin(dir)*Math.cos(pitch))*180/Math.PI,turn:(dir-initial)*180/Math.PI};
+  }
+  // Stable fit across every animation frame and step in this pipe group.
+  const samples=group.flatMap(s=>[0,.25,.5,.75,1].flatMap(p=>shape(s.sequence,p).points));
+  const xs=samples.map(p=>p[0]),ys=samples.map(p=>p[1]);
+  const bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  return {shape,bounds,group};
+ }
+ const levelCopy={en:"Simulated level · end leg",ru:"Уровень модели · свободный конец",uk:"Рівень моделі · вільний кінець",fr:"Niveau simulé · branche finale",es:"Nivel simulado · tramo final",ar:"مستوى محاكى · الطرف الأخير",hi:"सिम्युलेटेड लेवल · अंतिम भाग",pa:"ਮਾਡਲ ਲੈਵਲ · ਆਖਰੀ ਸਿਰਾ",ur:"نقلی لیول · آخری سرا",tl:"Simulated na level · dulong bahagi","zh-CN":"模拟水平仪 · 末端管段","zh-TW":"模擬水平儀 · 末端管段"};
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
  let panel=null,frame=0,key="",selected=0,queued=false;
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
@@ -311,19 +357,25 @@ if(file==="virtual-building.html"){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
-  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,terms=dimensionWords[locale]||dimensionWords.en,sig=JSON.stringify([j,sheets]),full=sig+locale;
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
+  const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
+  const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
+  const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
   if(panel?.isConnected&&panel.dataset.signature===full)return;
   stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
-  const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",labels[7]),buttons=E("div","mb-emt-step-buttons");
-  select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=504;canvas.setAttribute("role","img");canvas.setAttribute("aria-label",labels[0]+" · "+labels[6]);
+  const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
+  const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
+  vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
+  select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=504;canvas.setAttribute("role","img");canvas.setAttribute("aria-label",labels[0]+" · "+profileLabels[0]);
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],animate),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,canvas,facts,buttons,warning);out.prepend(panel);
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,canvas,level,facts,buttons,warning);out.prepend(panel);
   const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
+  let profile=null;
   function paint(p){
-   const a=steps[selected],s=a.sheet,angle=a.angle*p,theta=angle*Math.PI/180;
+   const a=steps[selected],s=a.sheet,angle=a.angle*p;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,252);
    const css=getComputedStyle(panel),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e",line=css.getPropertyValue("--app-line").trim()||"#d0dce1";
    ctx.fillStyle=bg;ctx.fillRect(0,0,360,252);ctx.lineCap="round";ctx.lineJoin="round";
@@ -335,24 +387,42 @@ if(file==="virtual-building.html"){
    s.a.forEach((v,i)=>{const m=x(v);path([[m,29],[m,53]],i===a.id?accent:"#778c96",i===a.id?4:1.5);if(i===a.id)label(Math.min(333,Math.max(27,m)),21,"M"+a.mark,accent)});
    const mark=x(a.value);path([[origin,62],[mark,62]],accent,1.5);ctx.fillStyle=accent;ctx.beginPath();ctx.arc(mark,62,3,0,Math.PI*2);ctx.fill();
    path([[15,89],[345,89]],line,1);
-   const x0=156,y0=207,r=28,end=87;
-   const points=[[36,y0],[x0,y0]];
-   for(let k=1;k<=24;k++){const t=theta*k/24;points.push([x0+r*Math.sin(t),y0-r*(1-Math.cos(t))])}
-   const ex=x0+r*Math.sin(theta),ey=y0-r*(1-Math.cos(theta));
-   points.push([ex+end*Math.cos(theta),ey-end*Math.sin(theta)]);
-   path([[x0,y0],[330,y0]],ink,1,[5,5]);tube(points);
-   path([[x0,y0-10],[x0,y0+10]],accent,3);label(x0,230,"M"+a.mark,accent);
-   // A level on the fixed reference leg is a visual datum, not a measured reading.
-   ctx.fillStyle="#315965";ctx.fillRect(48,180,84,14);ctx.fillStyle="#d5e8b2";ctx.fillRect(75,183,30,8);ctx.fillStyle="#3b6852";ctx.beginPath();ctx.ellipse(90,187,5,3,0,0,Math.PI*2);ctx.fill();label(90,173,labels[6]);
+   const {points,marks,elevation}=profile.shape(selected,p),[minX,minY,maxX,maxY]=profile.bounds;
+   const scale=Math.min(290/Math.max(.001,maxX-minX),107/Math.max(.001,maxY-minY));
+   const fit=([x,y])=>[180+(x-(minX+maxX)/2)*scale,173+(y-(minY+maxY)/2)*scale];
+   const screen=points.map(fit);
+   label(180,106,profileLabels[0]);
+   // Round corners for a visual pipe centreline; the radius is deliberately not dimensioned.
+   const smooth=(color,width,dy=0)=>{ctx.beginPath();ctx.moveTo(screen[0][0],screen[0][1]+dy);
+    for(let i=1;i<screen.length-1;i++){
+     const v=screen[i],a=screen[i-1],b=screen[i+1],d1=Math.hypot(v[0]-a[0],v[1]-a[1]),d2=Math.hypot(b[0]-v[0],b[1]-v[1]),d=Math.min(13,d1*.32,d2*.32);
+     if(d<.01){ctx.lineTo(v[0],v[1]+dy);continue}
+     const left=[v[0]+(a[0]-v[0])*d/d1,v[1]+(a[1]-v[1])*d/d1],right=[v[0]+(b[0]-v[0])*d/d2,v[1]+(b[1]-v[1])*d/d2];
+     ctx.lineTo(left[0],left[1]+dy);ctx.quadraticCurveTo(v[0],v[1]+dy,right[0],right[1]+dy);
+    }
+    ctx.lineTo(screen.at(-1)[0],screen.at(-1)[1]+dy);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+   };
+   smooth("#26374745",15,3);smooth("#667983",13);smooth("#aebdc3",9);smooth("#e2ebee",3,-2);
+   for(const m of marks){
+    const [x,y]=fit(m.point),active=m.step.sequence===selected,done=m.amount===1;
+    ctx.beginPath();ctx.arc(x,y,active?5:3.4,0,Math.PI*2);ctx.fillStyle=active?accent:done?ink:bg;ctx.fill();ctx.strokeStyle=active?accent:ink;ctx.lineWidth=1.4;ctx.stroke();
+    if(active||marks.length<=5)label(Math.max(16,Math.min(344,x)),Math.max(117,y-11),"M"+m.step.mark,active?accent:ink);
+   }
+   const finished=marks.filter(m=>m.amount===1).length;
+   label(180,241,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
+   canvas.dataset.completed=String(finished);canvas.dataset.bends=String(marks.length);
+   const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
    status.value=Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
   }
-  function show(i){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+  function show(i){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
+   if(a.id<s.a.length-1)add("M"+a.mark+" → M"+(a.mark+1),frac(s.a[a.id+1]-a.value));
    add(terms[5],a.symbol+" · "+Number(a.angle.toFixed(2))+"°");
    if(a.hook)add(terms[6],a.hook<0?"←":"→");
    if(a.roll)add(terms[7],a.roll+"°");
+   if(j===6)add(terms[7],Number((roll*180/Math.PI).toFixed(1))+"° · ↗");
    paint(0);
   }
   function animate(){stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1);return}const start=performance.now();function loop(now){if(!panel?.isConnected){frame=0;return}const p=Math.min(1,(now-start)/1200);paint(p*p*(3-2*p));frame=p<1?requestAnimationFrame(loop):0}paint(0);frame=requestAnimationFrame(loop)}

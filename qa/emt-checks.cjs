@@ -58,3 +58,38 @@ verify(10,'Arc 1',6*Math.PI,{0:12,1:90});
 assert.equal(run(1,{1:6,3:3,4:1}).rows['Between bends'].split(' · ')[0],'8 1/2″');checks++;
 assert.equal(run(1,{1:6,3:2,4:1}).rows['Total shrink'].split(' · ')[0],'1 5/8″');checks++;
 console.log(checks+' checks passed across all 14 EMT calculators.');
+
+// Cumulative schematic profile: marks are in physical order while bending follows the sheet sequence.
+const profileSource=fs.readFileSync(path.join(__dirname,'../subject-library.js'),'utf8');
+const profileStart=profileSource.indexOf(' function makeProfile(');
+const profileEnd=profileSource.indexOf(' const levelCopy=',profileStart);
+assert.ok(profileStart>=0&&profileEnd>profileStart);
+const makeProfile=require('node:vm').runInNewContext('('+profileSource.slice(profileStart,profileEnd).trim()+')');
+const fixtureSteps=(values,angles,order,si=0)=>order.map(id=>({id,si,mark:id+1,value:values[id],angle:angles[id]??angles[0]}));
+const f=fixtureSteps;
+const approx=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
+for(const [tool,a,turn] of [
+ [0,f([13],[90],[0]),90],[1,f([13,25],[30],[1,0]),0],[2,f([13,25],[10],[1,0]),0],
+ [3,[...f([13],[90],[0]),...f([36],[90],[0],1)],180],
+ [4,f([10,15,20],[22.5,45,22.5],[1,0,2]),0],[5,f([10,22,34,46],[30],[0,1,2,3]),0],
+ [6,f([10,22],[30],[1,0]),0],[7,f([12],[30],[0]),30],
+ [11,f(Array.from({length:60},(_,i)=>i+1),[2],[...Array(60).keys()]),120]
+]){
+ for(let n=0;n<a.length;n++){
+  const model=makeProfile(a,n,tool,tool===6?Math.atan2(4,6):0);
+  const before=model.shape(n,0),after=model.shape(n,1);
+  assert.equal(before.marks.filter(m=>m.amount===1).length,n);
+  assert.equal(after.marks.filter(m=>m.amount===1).length,n+1);
+  assert.ok(after.points.every(p=>p.every(Number.isFinite)));
+  assert.notEqual(JSON.stringify(before.points),JSON.stringify(after.points));
+  if(n===a.length-1){approx(after.turn,turn);if([1,2,4,5,6].includes(tool))approx(after.elevation,0)}
+ }
+}
+const parallel=[...f([10,22],[30],[1,0],0),...f([8,20],[30],[1,0],1)],parallelModel=makeProfile(parallel,2,9,0);
+assert.equal(parallelModel.group.length,2);
+assert.equal(parallelModel.shape(2,0).marks.filter(x=>x.amount===1).length,0);
+approx(parallelModel.shape(3,1).turn,0);
+const kick=[...f([13],[90],[0],0),...f([10],[30],[0],1)];
+assert.equal(makeProfile(kick,1,8,0).group.length,1);
+approx(makeProfile(kick,1,8,0).shape(1,1).turn,30);
+console.log('Cumulative EMT profile: nine bend families, 60-hit curve, separate parallel pipes and kick datum passed.');
