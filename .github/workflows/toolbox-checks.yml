@@ -1469,7 +1469,8 @@ jobs:
               await p.locator('#mb-subject-library .mb-library-head h2').filter({hasText:/Data networks/i}).waitFor();
               await p.locator('[data-dock="home"]').click();
               await p.locator('.welcome-hero').waitFor();
-              await p.locator('#mb-academy-entry').waitFor();
+              await p.locator('#mb-home-mode [data-home-mode=work]').waitFor();
+              await p.locator('#mb-academy-entry').waitFor({state:'attached'});
               const mainSimulator=p.locator('#mb-3d-entry');
               await mainSimulator.waitFor();
               assert.equal(await mainSimulator.getAttribute('data-path'),'simulator');
@@ -1495,6 +1496,21 @@ jobs:
               assert.equal(await p.locator('#home-pane .welcome-actions').isVisible(),false);
               assert.equal(await p.locator('#home-pane .mb-home-editorial').isVisible(),false);
               assert.match(await p.locator('#mb-paths [data-path="hvac"]').getAttribute('href'),/hvac-academy\.html/);
+              assert.equal(await p.locator('#mb-paths [data-path="building"]').isVisible(),false);
+              assert.equal(await p.locator('#mb-paths [data-path="calc"]').isVisible(),true);
+              await p.locator('#mb-home-mode [data-home-mode=reference]').click();
+              assert.equal(await p.locator('#mb-paths .mb-quick').isVisible(),true);
+              assert.equal(await p.locator('#mb-paths [data-path="calc"]').isVisible(),false);
+              await p.locator('#mb-home-mode [data-home-mode=learn]').click();
+              assert.equal(await p.locator('#mb-academy-entry').isVisible(),true);
+              assert.equal(await p.locator('#mb-paths .mb-quick').isVisible(),false);
+              for(const homeLang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
+                await p.locator('#language').selectOption(homeLang);
+                await p.waitForFunction(lang=>document.querySelector('#mb-paths')?.dataset.lang===lang,homeLang);
+                assert.equal(await p.locator('#mb-home-mode button[aria-pressed=true]').getAttribute('data-home-mode'),'learn');
+                assert.equal(await p.locator('#mb-3d-entry').isVisible(),true);
+                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),homeLang);
+              }
               await p.locator('#mb-paths [data-path="building"]').click();
               const openBuildingPanel=async id=>{
                 const target=p.locator('#'+id);
@@ -1656,6 +1672,7 @@ jobs:
               await p.locator('#mb-paths [data-path="calc"]').click();
               await p.locator('#v11-search').waitFor();
               await p.locator('[data-dock="home"]').click();
+              await p.locator('#mb-home-mode [data-home-mode=learn]').click();
               await p.locator('#mb-academy-entry').click();
               await p.locator('#academy-start').waitFor();
               await p.locator('#entrance-academy').waitFor();

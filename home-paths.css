@@ -74,3 +74,22 @@ body>main #home-pane .welcome-stats{padding:9px 12px!important}
  body.home-active #home-pane #mb-paths .mb-path-action{color:#8fd3e7}
  body.home-active #home-pane #mb-paths .mb-quick-grid button,body.home-active #home-pane #mb-paths .mb-quick-grid a{background:#263e50;border-color:#436175;color:#e5f2fa}
 }
+
+/* Task-first home: one category at a time, no new destinations or duplicate links. */
+#home-pane #mb-home-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:12px 0;background:var(--mb-paper,#fff);border:1px solid var(--mb-line,#d9e1e8);border-radius:12px;min-width:0}
+#home-pane #mb-home-mode button{min-height:44px;padding:7px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mb-ink,#182632);font:650 14px/1.2 system-ui,sans-serif;overflow-wrap:anywhere;min-width:0}
+#home-pane #mb-home-mode button[aria-pressed=true]{background:#233747;color:#fff}
+#home-pane #mb-home-mode button:focus-visible{outline:2px solid #3779aa;outline-offset:2px}
+#home-pane[data-home-mode]:not([data-home-mode=learn]) #mb-academy-entry{display:none!important}
+#home-pane[data-home-mode=work] #mb-paths>:is([data-path=building],[data-path=hvac],[data-path=study],.mb-quick),
+#home-pane[data-home-mode=learn] #mb-paths>:is([data-path=field],[data-path=calc],[data-path=markup],.mb-quick),
+#home-pane[data-home-mode=reference] #mb-paths>.mb-path-card{display:none!important}
+
+/* Use the existing compact palette and card layout; the mode bar owns only navigation. */
+@media(min-width:1000px){
+ #home-pane[data-home-mode] #mb-3d-entry,#home-pane[data-home-mode] #mb-academy-entry{display:grid!important;width:100%;min-height:110px;margin-inline-end:0!important}
+ #home-pane[data-home-mode]:not([data-home-mode=learn]) #mb-academy-entry{display:none!important}
+}
+@media(prefers-color-scheme:dark){
+ #home-pane #mb-home-mode button[aria-pressed=true]{background:#dcecf4;color:#154e66}
+}
