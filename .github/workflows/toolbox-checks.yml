@@ -272,7 +272,9 @@ jobs:
               assert.equal(await lab.locator('[data-build-workspace-panel=model]').isVisible(),false);
               assert.equal(await lab.locator('[data-build-floor=select]').isVisible(),true);
               await selectWorkspace('model');
-              await lab.locator('[data-build-workspace=select]').selectOption('equipment');
+              const inspectorPicker=lab.locator('[data-build-workspace=select]');
+              if(await inspectorPicker.isVisible()) await inspectorPicker.selectOption('equipment');
+              else await selectWorkspace('equipment');
               assert.equal(await lab.locator('[data-build-workspace-panel=equipment]').isVisible(),true);
               assert.equal(await lab.locator('[data-build-workspace=equipment]').getAttribute('aria-selected'),'true');
               await selectWorkspace('model');
@@ -1441,8 +1443,10 @@ jobs:
               await p.goto('http://localhost:8080/field-guides.html?lang=en#fiber-pro');
               assert.equal(await p.locator('#fp-out').textContent(),'1.320 dB');
               await p.locator('#fiber-pro > .field-depth').waitFor();
+              await p.goto('http://localhost:8080/field-guides.html?lang=en#meter-pro');
               await p.locator('#mp-check').click();
               assert.match(await p.locator('#mp-out').textContent(),/Correct/);
+              await p.goto('http://localhost:8080/field-guides.html?lang=en#exam-pro');
               await p.locator('#ep-grade').click();
               assert.match(await p.locator('#ep-score').textContent(),/0 \/ 12/);
               await p.goto('http://localhost:8080/index.html?section=network&lang=en');
@@ -1480,7 +1484,14 @@ jobs:
               assert.equal(await p.locator('#home-pane .mb-home-editorial').isVisible(),false);
               assert.match(await p.locator('#mb-paths [data-path="hvac"]').getAttribute('href'),/hvac-academy\.html/);
               await p.locator('#mb-paths [data-path="building"]').click();
-              await p.locator('#vb-live-title').waitFor();
+              const openBuildingPanel=async id=>{
+                const target=p.locator('#'+id);
+                await target.waitFor({state:'attached'});
+                const index=await target.evaluate(n=>{const section=n.closest('.mb-workspace-content');return section?[...document.querySelectorAll('.mb-workspace-content')].indexOf(section):-1});
+                if(index>=0)await p.locator('.mb-workspace-switch select').first().selectOption(String(index));
+                await target.waitFor();
+              };
+              await openBuildingPanel('vb-live-title');
               assert.equal(await p.locator('#vb-water-out').textContent(),'100%');
               await p.locator('#vb-step').click();
               assert.equal(await p.locator('#vb-room-out').textContent(),'25.92 °C');
@@ -1495,6 +1506,7 @@ jobs:
               assert.equal(await p.locator('#vb-air-out').textContent(),'0%');
               await p.locator('#language').selectOption('ru');
               assert.match(await p.locator('#vb-live-title').textContent(),/Динамическая/);
+              await openBuildingPanel('vb-answer');
               await p.locator('#vb-answer').selectOption('2');
               await p.locator('#vb-check').click();
               assert.match(await p.locator('#vb-exam-result').textContent(),/Верно/);
@@ -1502,9 +1514,10 @@ jobs:
               await p.reload();
               assert.equal(await p.locator('#vb-score').textContent(),'1 / 1');
               assert.equal(await p.locator('#vb-check').isDisabled(),true);
+              await openBuildingPanel('vb-next');
               await p.locator('#vb-next').click();
               assert.equal(await p.locator('#vb-case').textContent(),'2 / 5');
-              await p.locator('#ddc-display').waitFor();
+              await openBuildingPanel('ddc-display');
               assert.equal(await p.locator('#ddc-display').textContent(),'6.00 V DC');
               await p.locator('#ddc-fault').check();
               await p.locator('#ddc-red').selectOption('ACT');
