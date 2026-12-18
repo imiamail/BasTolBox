@@ -516,3 +516,8 @@ html body.mb-dock-active .mb-emt-phases button:focus-visible,html body.mb-dock-a
 html body.mb-dock-active .mb-emt-transport button[data-emt-speed]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
 html body.mb-dock-active .mb-emt-speed-label{font-size:10px;font-weight:550;overflow-wrap:anywhere}
 html body.mb-dock-active .mb-emt-speed-value{font-size:15px;font-variant-numeric:tabular-nums}
+
+/* The calculator's legacy global section grid must not split the trainer itself.
+   Keep a single reading column at every width and center a generously sized model on desktop. */
+html body.mb-dock-active #out>.mb-emt-steps{display:flex;flex-direction:column;align-items:stretch;gap:0}
+html body.mb-dock-active #out>.mb-emt-steps .mb-emt-canvas{align-self:center;max-width:440px;max-height:none}

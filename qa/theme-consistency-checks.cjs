@@ -279,6 +279,18 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.equal(await profile.getAttribute('data-bends'),'2');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }
+ // The legacy global section grid used to split the trainer into two narrow desktop columns.
+ await p.setViewportSize({width:1440,height:900});
+ await steps.waitFor();
+ const layout=await steps.evaluate(n=>{
+  const box=n.getBoundingClientRect(),canvas=n.querySelector('canvas').getBoundingClientRect(),transport=n.querySelector('.mb-emt-transport').getBoundingClientRect();
+  return {display:getComputedStyle(n).display,boxWidth:box.width,canvasWidth:canvas.width,canvasBottom:canvas.bottom,transportTop:transport.top,transportWidth:transport.width};
+ });
+ assert.equal(layout.display,'flex');
+ assert.ok(layout.canvasWidth>=Math.min(400,layout.boxWidth-30),JSON.stringify(layout));
+ assert.ok(layout.transportTop>=layout.canvasBottom-1);
+ assert.ok(layout.transportWidth>=layout.boxWidth-32);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await ctx.close();
  console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
