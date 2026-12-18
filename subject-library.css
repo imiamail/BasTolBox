@@ -529,3 +529,36 @@ html body.mb-dock-active .mb-emt-modes [data-emt-camera=focus]{grid-column:1/-1}
 html body.mb-dock-active .mb-emt-tech-instruction{margin:7px 0 0;padding:9px 12px;min-height:40px;line-height:1.45;font-size:13px;font-weight:600;background:var(--app-raised);color:var(--app-ink);border:1px solid var(--app-line);border-inline-start:3px solid var(--app-accent);border-radius:8px;overflow-wrap:anywhere}
 html body.mb-dock-active .mb-emt-tech-instruction[hidden],html body.mb-dock-active .mb-emt-level[hidden]{display:none!important}
 html body.mb-dock-active .mb-emt-canvas[data-mode="technique"]{max-height:none;touch-action:auto}
+
+/* Dedicated, single-scroll EMT lesson desk. Other calculator views retain their layouts. */
+html body.mb-dock-active #mb-calc-toolbar button[hidden],html body.mb-dock-active #mb-emt-animation-notice[hidden]{display:none!important}
+html body.mb-dock-active #mb-calc-toolbar button[data-mb-calc-view=animation]:not([hidden]){min-height:44px;border-color:var(--app-selected-line)!important;color:var(--app-accent)!important;font-weight:750}
+html body.mb-dock-active #mb-calc-toolbar button[data-mb-calc-view=animation][aria-pressed=true]{background:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important}
+html body.mb-dock-active #mb-emt-animation-notice{border:1px solid var(--app-line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--app-surface);color:var(--app-ink)}
+html body.mb-dock-active #mb-emt-animation-notice p{margin:0 0 8px}
+html body.mb-dock-active #mb-emt-animation-notice button{min-height:44px}
+html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation]>main section:has(>#out){display:block;grid-template-columns:minmax(0,1fr)}
+html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation]>main #form{display:none!important}
+html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation]>main #out{display:block!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto;min-width:0}
+html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation]>main #out>:not(.mb-emt-steps):not(.validation-report){display:none!important}
+html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-canvas{max-width:480px}
+@media(max-width:720px){
+ html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation]:not([hidden])) .mb-calc-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:border-box}
+ html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation]:not([hidden])) .mb-calc-views button{min-height:44px;padding:5px 2px;font-size:12px;overflow-wrap:anywhere}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps{padding:9px;margin-bottom:8px}
+}
+@media(min-width:1150px){
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-canvas){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"head head" "canvas controls" "canvas modes" "canvas phases" "canvas instruction" "canvas transport" "canvas camera" "hint hint" "level level" "facts facts" "warning warning";align-items:start;gap:8px 14px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps>h3{grid-area:head;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-canvas{grid-area:canvas;margin:0;justify-self:center;align-self:start!important}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-step-controls{grid-area:controls}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-modes{grid-area:modes;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-phases{grid-area:phases;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-tech-instruction{grid-area:instruction;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-transport{grid-area:transport;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-camera{grid-area:camera;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-model-hint{grid-area:hint;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-level{grid-area:level;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-facts{grid-area:facts}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-caption{grid-area:warning;margin:0}
+}

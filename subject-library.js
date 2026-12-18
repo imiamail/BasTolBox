@@ -597,6 +597,7 @@ if(file==="virtual-building.html"){
    fill([[-28,3],[-22,-13],[-2,-22],[12,-8],[5,21],[-13,22]].map(tool),shoe,dark,1.5);
    for(const q of [[-14,0],[-6,10]]){const c=tool(q);ctx.fillStyle=dark;ctx.beginPath();ctx.arc(c[0],c[1],3,0,2*PI);ctx.fill()}
    const pad=[[-40,8],[-16,8],[-14,1],[-41,1]].map(tool);fill(pad,dark,'#78929e',1);
+   if(phase==='stance'||phase==='bend'){ctx.save();ctx.globalAlpha=.4;fill(pad,accent,gold,2.5);ctx.restore();}
    for(let i=0;i<5;i++)stroke([tool([-39+i*5,-1]),tool([-36+i*5,-1])],light,2);
    stroke([g.handleBase,tool([0,-123])],dark,12);stroke([g.handleBase,tool([0,-123])],steel,8);stroke([tool([0,-87]),tool([0,-124])],dark,13);stroke([tool([0,-88]),tool([0,-123])],gold,8);
    for(let i=0;i<6;i++)stroke([tool([-3,-91-i*6]),tool([3,-91-i*6])],dark,1);
@@ -624,6 +625,8 @@ if(file==="virtual-building.html"){
     // One supporting foot stays on the floor. The pressure foot moves onto the pedal.
     boot(mirror([43,g.ground-2]),0,.8,true);
     const foot=g.foot;
+    if(phase==='stance'&&stance<.98)stroke([foot,g.pedal],accent,2,[4,4]);
+    ctx.save();ctx.globalAlpha=.75;ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(...g.pedal,15,0,2*PI);ctx.stroke();ctx.restore();
     boot(foot,-theta);
     {
      const q=[foot[0],foot[1]-28];arrow([q[0],q[1]-37],q,accent,3);
@@ -651,7 +654,7 @@ if(file==="virtual-building.html"){
     stroke(path,accent,1.5);arrow(path.at(-2),path.at(-1),accent,1.5);text(Math.round(a.roll*rp)+'° / '+a.roll+'°',center[0],center[1]+51,accent,110,12);
    }else if(phase==='bend'||finished){
     // Angle gauge is explicitly a model reading, not a measured or compensated field angle.
-    const cx=dir>0?307:53,cy=121;ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(cx-41,cy-18,82,34,8);ctx.fill();ctx.stroke();
+    const cx=dir>0?307:53,cy=121;ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1;ctx.beginPath();if(typeof ctx.roundRect==="function")ctx.roundRect(cx-41,cy-18,82,34,8);else ctx.rect(cx-41,cy-18,82,34);ctx.fill();ctx.stroke();
     text(Number((a.angle*p).toFixed(1))+'° / '+Number(a.angle.toFixed(2))+'°',cx,cy+3,accent,76,12);
     if(finished){
      const end=g.end,mark=g.mark,dx=end[0]-mark[0],dy=end[1]-mark[1],len=Math.hypot(dx,dy)||1;
@@ -680,12 +683,13 @@ if(file==="virtual-building.html"){
   return {rotate,align,stance,bend,pre,duration,starts,sample,from};
  }
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTime=0,playbackRate=1;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1;
  const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false,manual:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
  function mount(){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
+  if(typeof c!=="undefined"&&c===0&&typeof j!=="undefined"){if(lastTool!==j){lastTool=j;viewMode="technique";camera=defaultCamera()}}else lastTool=-1;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
   const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,techniqueLabels=techniqueCopy[locale]||techniqueCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
@@ -731,7 +735,11 @@ if(file==="virtual-building.html"){
   function setView(mode){if(viewMode===mode||mode==="technique"&&steps[selected].angle>90)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);phasePath(steps[selected]);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
   select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,instruction,canvas,transport,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
-  const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
+  let ctx=null;try{ctx=canvas.getContext("2d")}catch{}
+  if(!ctx){
+   const fallback={en:"Animation is unavailable in this browser. Open Results for the diagram and marks.",ru:"Анимация недоступна в этом браузере. Откройте «Результат» для схемы и меток.",uk:"Анімація недоступна в цьому браузері. Відкрийте результати для схеми та міток.",fr:"Animation indisponible dans ce navigateur. Consultez les résultats pour le schéma et les repères.",es:"Animación no disponible en este navegador. Consulta los resultados para el dibujo y las marcas.",ar:"الحركة غير متاحة في هذا المتصفح. افتح النتائج لعرض الرسم والعلامات.",hi:"इस ब्राउज़र में एनीमेशन उपलब्ध नहीं है। चित्र और निशान के लिए परिणाम खोलें।",pa:"ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਨੀਮੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ। ਚਿੱਤਰ ਅਤੇ ਨਿਸ਼ਾਨ ਲਈ ਨਤੀਜੇ ਖੋਲ੍ਹੋ।",ur:"اس براؤزر میں اینیمیشن دستیاب نہیں۔ خاکہ اور نشان دیکھنے کے لیے نتائج کھولیں۔",tl:"Hindi available ang animasyon sa browser na ito. Buksan ang resulta para sa guhit at marka.","zh-CN":"此浏览器不支持动画。请打开结果查看图示和标记。","zh-TW":"此瀏覽器不支援動畫。請開啟結果查看圖示及標記。"};
+   panel.replaceChildren(head,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
+  }
   let profile=null,spatialFrame=null,timeline=null,currentTime=0;
   const redraw=()=>{if(profile)renderAt(currentTime)};
   function syncTransport(){
