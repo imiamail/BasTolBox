@@ -636,7 +636,7 @@ if(file==="virtual-building.html"){
      ctx.save();ctx.translate(...g.grip);ctx.scale(dir,1);ctx.rotate(-theta);
      fill([[-14,-12],[-6,-12],[-6,-7],[5,-8],[8,-4],[7,9],[-5,11],[-12,4]],'#d7aa65',dark,1.6);
      stroke([[-4,-3],[5,-3]],dark,1);stroke([[-4,2],[5,2]],dark,1);stroke([[-4,7],[5,7]],dark,1);ctx.restore();
-     const hx=clamp(g.grip[0]+dir*48,48,312),hy=clamp(g.grip[1]-19,113,306);
+     const steep=theta>PI/4,hx=clamp(g.grip[0]+dir*(steep?-18:48),48,312),hy=clamp(g.grip[1]-(steep?54:19),113,306);
      callout(L[5],g.grip,hx,hy,accent,102);
     }
    }

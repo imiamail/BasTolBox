@@ -303,6 +303,13 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // Direct lesson links, switching to another bend, and returning from invalid dimensions.
  await p.goto(base+'index.html?lang=ru&tool=0:1&view=animation');await steps.waitFor();
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#f1').fill('0');
+ await animationTab.click();
+ await p.locator('#mb-emt-animation-notice').waitFor();assert.equal(await steps.count(),0);
+ await p.locator('#mb-emt-animation-notice button').click();
+ await p.locator('#f1').fill('6');
+ await animationTab.click();await steps.waitFor();
  await steps.locator('[data-emt-view="3d"]').click();
  await p.locator('#mb-calc-tool').selectOption('0');await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.bends==='1');
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
