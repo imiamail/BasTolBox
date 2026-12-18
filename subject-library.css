@@ -80,3 +80,23 @@ body.mb-dock-active{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!
 #mb-bottom-dock svg{width:21px;height:21px}
 @media(prefers-color-scheme:dark){#mb-bottom-dock{background:rgba(22,39,50,.91);border-color:#58717d;box-shadow:0 8px 24px #0005}#mb-bottom-dock button{background:linear-gradient(150deg,#304955,#1b303c);color:#eaf6ff;border-color:#526c7a;box-shadow:inset 0 1px 0 #ffffff20}#mb-bottom-dock button[data-dock=sections]{background:#24535a;color:#d6fffb;border-color:#70bdb3}}
 @media(prefers-reduced-motion:reduce){#mb-bottom-dock button{transition:none}}
+
+
+/* Mobile containment: viewport-sized navigation, no min-content page expansion. */
+html,body{max-width:100%;overflow-x:clip}
+body>main{box-sizing:border-box;width:100%;min-width:0}
+body>main>section,body>main>div{min-width:0;max-width:100%}
+#mb-bottom-dock{box-sizing:border-box;inline-size:min(620px,calc(100% - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));inset-inline:0;margin-inline:auto;max-inline-size:100%;min-inline-size:0}
+#mb-bottom-dock>div{min-width:0;grid-template-columns:repeat(5,minmax(0,1fr))}
+#mb-bottom-dock button{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+#mb-bottom-dock button span{font-size:10px}
+#build3d,#is-worksite,.vb-main,.vb-work,.vb-card,.build3d-workspace-shell,.build3d-designer,.build3d-viewport{min-width:0;max-width:100%}
+#is-worksite .is-work-grid,.vb-work,.vb-grid{min-width:0}
+#is-worksite svg,.vb-card svg{max-width:100%;height:auto}
+.mb-workspace-switch{scroll-margin-top:12px}
+@media(max-width:600px){
+ #is-worksite .is-work-grid{grid-template-columns:minmax(0,1fr)}
+ .vb-work{grid-template-columns:minmax(0,1fr)}
+ .vb-main .vb-card{padding:12px}
+ .mb-workspace-switch{padding:10px}
+}
