@@ -259,6 +259,7 @@ jobs:
               assert.ok(renderedCount>0&&renderedCount<meshCount/2,'Opaque architecture must batch without losing logical geometry');
               assert.ok(Number(await lab.getAttribute('data-build-batches'))>0);
               const selectWorkspace=async key=>{const tab=lab.locator('[data-build-workspace='+key+']');if(await tab.getAttribute('aria-selected')!=='true')await tab.click();assert.equal(await tab.getAttribute('aria-selected'),'true')};
+              const openTool=async(key,index)=>{await selectWorkspace(key);const page=lab.locator('#build-tool-'+key+'-'+index);if(!await page.isVisible())await lab.locator('[aria-controls="build-tool-'+key+'-'+index+'"]').click();await page.waitFor();};
               assert.equal(await lab.locator('[role=tab]').count(),7);
               assert.equal(await lab.locator('.build3d-control-group').count(),2);
               assert.equal(await lab.locator('.build3d-control-group').first().locator('[data-build-view]').count(),3);
@@ -279,7 +280,7 @@ jobs:
               assert.equal(await lab.locator('[data-build-workspace=equipment]').getAttribute('aria-selected'),'true');
               await selectWorkspace('model');
               const floorInput=lab.locator('[data-build-number=floors]');
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('20');
               assert.equal(await lab.getAttribute('data-build-floors'),'20');
               assert.ok(Number(await lab.getAttribute('data-build-render-mesh-count'))<Number(await lab.getAttribute('data-build-mesh-count'))/2);
@@ -290,13 +291,13 @@ jobs:
               await floorSlider.evaluate(n=>{n.value='20';n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))});
               assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))>meshCount);
               assert.match(await lab.locator('[data-build-total]').textContent(),/64\.0$/);
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('6');
               assert.equal(await lab.getAttribute('data-build-floors'),'6');
               await selectWorkspace('model');
               await lab.locator('[data-build-number=floorHeight]').fill('4');
               assert.match(await lab.locator('[data-build-total]').textContent(),/24\.0$/);
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('99');
               assert.equal(await lab.getAttribute('data-build-floors'),'6');
               await selectWorkspace('model');
@@ -310,21 +311,21 @@ jobs:
               await lab.locator('[data-build-floor=cutaway]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'true');
               assert.ok(Number(await lab.getAttribute('data-build-mesh-count'))<wholeCount);
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('2');
               assert.equal(await floorSelect.inputValue(),'2');
               assert.equal(await lab.getAttribute('data-build-selected-floor'),'2');
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('6');
               await lab.locator('[data-build-floor=cutaway]').click();
               assert.equal(await lab.getAttribute('data-build-cutaway'),'false');
               const layers=lab.locator('.build3d-mep');
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
-              await selectWorkspace('model');
+              await openTool('model',1);
               await layers.locator('[data-build-system=electrical]').click();
               assert.equal(await lab.getAttribute('data-build-systems'),'electrical');
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'42');
-              await selectWorkspace('model');
+              await openTool('model',1);
               await layers.locator('[data-build-system=all]').click();
               assert.equal(await lab.getAttribute('data-build-systems'),'electrical,bas,hvac,riser');
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'165');
@@ -341,7 +342,7 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-air-preview'),'false');
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-stair-count'),'1');
-              await selectWorkspace('model');
+              await openTool('model',1);
               await layers.locator('[data-build-system=bas]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'43');
               for(const lang of ['ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW','en']){
@@ -361,7 +362,7 @@ jobs:
               assert.equal(stored.selectedFloor,2);
               assert.equal(stored.cutaway,true);
               assert.deepEqual(stored.systems,['electrical','hvac','riser']);
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('4');
               await selectWorkspace('project');
               await projectButton('projectRestore').click();
@@ -433,7 +434,7 @@ jobs:
               await projectButton('projectSave').click();
               const savedPlan=await p.evaluate(()=>JSON.parse(localStorage.getItem('mybas-build3d-building-v1')));
               assert.deepEqual(Object.values(savedPlan.floorPlans),Array(6).fill('six'));
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('4');
               await selectWorkspace('project');
               await projectButton('projectRestore').click();
@@ -831,7 +832,7 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-vertical-count'),'0');
               await selectWorkspace('project');
               await projectButton('projectRestore').click();
-              await selectWorkspace('model');
+              await openTool('model',0);
               await floorInput.fill('3');
               assert.equal(await lab.getAttribute('data-build-vertical-count'),'0');
               await importProject(legacyProject);
@@ -1349,7 +1350,7 @@ jobs:
                 assert.ok((await visionControl('scan').textContent()).trim());
                 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               }
-              await selectWorkspace('model');
+              await openTool('model',1);
               await layers.locator('[data-build-system=none]').click();
               assert.equal(await lab.getAttribute('data-build-system-mesh-count'),'0');
               await lab.locator('[data-build-floor=cutaway]').click();
@@ -1528,7 +1529,7 @@ jobs:
               await p.locator('#ddc-black').selectOption('C');
               assert.equal(await p.locator('#ddc-display').textContent(),'24.00 V AC');
               assert.match(await p.locator('#ddc-title').textContent(),/мультиметр/);
-              await p.locator('#wl-title').waitFor();
+              await openBuildingPanel('wl-title');
               assert.match(await p.locator('#wl-title').textContent(),/Монтажная/);
               await p.locator('#wl-check').click();
               assert.match(await p.locator('#wl-feedback').textContent(),/Не хватает/);
@@ -1545,6 +1546,7 @@ jobs:
               await p.locator('#wl-enable').uncheck();
               assert.match(await p.locator('#wl-output').textContent(),/0 V AC/);
               await p.reload();
+              await openBuildingPanel('wl-check');
               await p.locator('#wl-check').click();
               assert.match(await p.locator('#wl-progress').textContent(),/1 \/ 4/);
               assert.equal(await p.locator('#wl-list .wl-wire').count(),2);
@@ -1556,7 +1558,7 @@ jobs:
               assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               await p.locator('#language').selectOption('zh-CN');
               assert.match(await p.locator('#wl-title').textContent(),/接线/);
-              const cc=p.locator('#mb-commission');await cc.waitFor();
+              const cc=p.locator('#mb-commission');await openBuildingPanel('mb-commission');
               assert.match(await cc.locator('h2').textContent(),/调试/);
               await p.locator('#language').selectOption('en');
               await cc.locator('select').first().selectOption('1');
@@ -1584,10 +1586,10 @@ jobs:
               await cc.getByRole('button',{name:'20 °C',exact:true}).click();
               await cc.getByRole('button',{name:'26 °C',exact:true}).click();await step();
               assert.match(await cc.locator('h3').textContent(),/Training work order completed/);
-              await p.reload();await cc.locator('h3').waitFor();
+              await p.reload();await openBuildingPanel('mb-commission');await cc.locator('h3').waitFor();
               assert.match(await cc.locator('h3').textContent(),/Training work order completed/);
-              const sys=p.locator('#mb-building-systems');await sys.waitFor();
-              const ip=p.locator('#mb-integrated-power');await ip.waitFor();
+              const sys=p.locator('#mb-building-systems');await openBuildingPanel('mb-building-systems');
+              const ip=p.locator('#mb-integrated-power');await openBuildingPanel('mb-integrated-power');
               await p.locator('#language').selectOption('en');
               assert.match(await ip.locator('[role=status]').textContent(),/Off/);
               await ip.getByRole('checkbox',{name:'Transformer',exact:true}).uncheck();
@@ -1600,7 +1602,7 @@ jobs:
               await p.locator('#language').selectOption('en');
               await ip.getByRole('button',{name:'Reset model',exact:true}).click();
               assert.match(await ip.locator('[role=status]').textContent(),/Off/);
-              const elect=p.locator('#mb-electrical-lab');await elect.waitFor();
+              const elect=p.locator('#mb-electrical-lab');await openBuildingPanel('mb-electrical-lab');
               await p.locator('#language').selectOption('en');
               await elect.locator('select').first().selectOption('c');
               await elect.getByRole('button',{name:'Restart scenario',exact:true}).click();
@@ -1613,7 +1615,7 @@ jobs:
               await elect.getByRole('button',{name:'Check diagnosis',exact:true}).click();
               await elect.getByRole('button',{name:'Apply and verify virtual correction',exact:true}).click();
               assert.match(await elect.locator('h3').textContent(),/Verified/);
-              await p.reload();await elect.locator('h3').waitFor();
+              await p.reload();await openBuildingPanel('mb-electrical-lab');await elect.locator('h3').waitFor();
               assert.match(await elect.locator('h3').textContent(),/Verified/);
               await p.locator('#language').selectOption('ru');
               assert.match(await elect.locator('h2').textContent(),/Лаборатория силовой электрики/);
@@ -1632,7 +1634,7 @@ jobs:
               await sys.getByRole('button',{name:'Low demand',exact:true}).click();
               await sys.getByRole('button',{name:'High demand',exact:true}).click();
               assert.match(await sys.locator('h3').textContent(),/Verified/);
-              await p.reload();await sys.locator('h3').waitFor();
+              await p.reload();await openBuildingPanel('mb-building-systems');await sys.locator('h3').waitFor();
               assert.match(await sys.locator('h3').textContent(),/Verified/);
               await p.locator('#language').selectOption('ru');
               assert.match(await sys.locator('h2').textContent(),/Системы здания/);
