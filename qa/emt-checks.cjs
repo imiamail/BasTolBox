@@ -93,3 +93,36 @@ const kick=[...f([13],[90],[0],0),...f([10],[30],[0],1)];
 assert.equal(makeProfile(kick,1,8,0).group.length,1);
 approx(makeProfile(kick,1,8,0).shape(1,1).turn,30);
 console.log('Cumulative EMT profile: nine bend families, 60-hit curve, separate parallel pipes and kick datum passed.');
+
+// Spatial model is made of true world-space meshes. Rendering must never change the numeric sheets.
+const spatialStart=profileSource.indexOf(' const emtSpatial=')+' const emtSpatial='.length;
+const spatialEnd=profileSource.indexOf(' // Profile order is physical mark order',spatialStart);
+assert.ok(spatialEnd>spatialStart);
+const spatial=require('node:vm').runInNewContext(profileSource.slice(spatialStart,spatialEnd).trim().replace(/;$/,''));
+const length=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+for(const angle of [0,10,30,45,90,160,179]){
+ const t=angle*Math.PI/180,a=[-1,0,0],v=[0,0,0],b=[Math.cos(t),Math.sin(t),0],c=spatial.corner(a,v,b,[0,0,1],.18);
+ approx(length(c.start,c.arc(0)),0);
+ approx(length(c.end,c.arc(c.theta)),0);
+ assert.ok(length(c.start,v)<=.38+1e-7&&length(c.end,v)<=.38+1e-7);
+ assert.ok(c.arc(c.theta/2).every(Number.isFinite));
+}
+const off3=f([13,25],[30],[1,0]);off3[1].roll=180;
+const model3=makeProfile(off3,1,1,0),start=model3.shape(1,0),finish=model3.shape(1,1);
+const beforeRoll=spatial.geometry(start,1,0,0,180),afterRoll=spatial.geometry(start,1,0,1,180),afterBend=spatial.geometry(finish,1,1,1,180);
+assert.notEqual(JSON.stringify(beforeRoll.pipePoints),JSON.stringify(afterRoll.pipePoints));
+approx(length(beforeRoll.pipePoints[0],beforeRoll.pipePoints.at(-1)),length(afterRoll.pipePoints[0],afterRoll.pipePoints.at(-1)));
+assert.notEqual(JSON.stringify(afterRoll.handleEnd),JSON.stringify(afterBend.handleEnd));
+assert.equal(length(afterBend.handleBase,afterBend.shoe[7]),0,'Handle remains attached to the shoe');
+assert.ok(afterBend.markPoints.every(m=>m.point.every(Number.isFinite)&&m.tangent.every(Number.isFinite)));
+const curved=spatial.tubeFaces(afterBend.pipePoints,.041,16,[170,186,195],afterBend.plane);
+assert.ok(curved.length>48&&curved.every(f=>f.v.every(p=>p.length===3&&p.every(Number.isFinite))));
+const shoe=spatial.shoeFaces(afterBend,[77,99,112]);assert.ok(shoe.length>=60&&shoe.every(f=>f.v.every(p=>p.every(Number.isFinite))));
+const rollModel=makeProfile(off3,1,6,Math.atan2(4,6));
+assert.ok(rollModel.shape(1,1).world.some(p=>Math.abs(p[2])>.1),'Rolling offset has actual third-axis coordinates');
+const frame=spatial.frameFor(rollModel,1,180);assert.ok(frame.length>30&&frame.every(p=>p.every(Number.isFinite)));
+const camA=spatial.makeCamera(.32,.19,100,[0,0,0],[180,210]),camB=spatial.makeCamera(.92,.19,100,[0,0,0],[180,210]);
+assert.notEqual(JSON.stringify(camA.project([1,0,0])),JSON.stringify(camB.project([1,0,0])));
+const hits=f(Array.from({length:60},(_,i)=>i+1),[2],[...Array(60).keys()]),longModel=makeProfile(hits,59,11,0),longMesh=spatial.geometry(longModel.shape(59,1),59,1,1,0);
+assert.equal(longMesh.markPoints.length,60);assert.ok(longMesh.pipePoints.length<=210);assert.ok(longMesh.pipePoints.every(p=>p.every(Number.isFinite)));
+console.log('Spatial EMT: circular fillets, rigid roll, attached moving handle, real third-axis meshes, camera orbit and 60-hit limits passed.');

@@ -129,15 +129,58 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await play.click();
  assert.equal(await profile.getAttribute('data-completed'),'1');
  assert.notEqual(await profile.evaluate(n=>n.toDataURL()),straight);
+ // 3D is the default. Orbit, focus, zoom and the preserved 2D mode are functional.
+ assert.equal(await profile.getAttribute('data-mode'),'3d');
+ assert.equal(await profile.getAttribute('height'),'684');
+ assert.equal(await profile.evaluate(n=>getComputedStyle(n).touchAction),'none');
+ const firstView=await profile.evaluate(n=>n.toDataURL()),yaw=await profile.getAttribute('data-yaw');
+ await steps.locator('[data-emt-camera=right]').click();
+ assert.notEqual(await profile.getAttribute('data-yaw'),yaw);
+ assert.notEqual(await profile.evaluate(n=>n.toDataURL()),firstView);
+ await steps.locator('[data-emt-camera=focus]').click();
+ assert.equal(await profile.getAttribute('data-focus'),'true');
+ await steps.locator('[data-emt-camera=in]').click();
+ assert.equal(await profile.getAttribute('data-zoom'),'1.20');
+ // Pointer-based pinch is bounded and does not accumulate after release.
+ const pinch=await profile.evaluate(n=>{
+  const emit=(type,id,x,y)=>n.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true}));
+  const before=Number(n.dataset.zoom);emit('pointerdown',17,100,100);emit('pointerdown',18,140,100);emit('pointermove',18,180,100);const enlarged=Number(n.dataset.zoom);
+  emit('pointermove',18,140,100);const restored=Number(n.dataset.zoom);emit('pointerup',17,100,100);emit('pointerup',18,140,100);
+  return {before,enlarged,restored};
+ });
+ assert.ok(pinch.enlarged>pinch.before&&pinch.enlarged<=2.8);
+ assert.ok(Math.abs(pinch.restored-pinch.before)<=.01);
+ await steps.locator('[data-emt-camera=reset]').click();
+ assert.equal(await profile.getAttribute('data-zoom'),'1.00');
+ assert.equal(await profile.getAttribute('data-focus'),'false');
+ await steps.locator('[data-emt-view="2d"]').click();
+ assert.equal(await profile.getAttribute('data-mode'),'2d');
+ assert.equal(await profile.getAttribute('height'),'504');
+ assert.equal(await steps.locator('.mb-emt-camera').isVisible(),false);
+ assert.equal(await profile.getAttribute('data-completed'),'1');
+ await steps.locator('[data-emt-view="3d"]').click();
+ assert.equal(await profile.getAttribute('data-mode'),'3d');
+ assert.equal(await profile.getAttribute('data-completed'),'1');
+
  await steps.locator('select').selectOption('1');
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M1/);
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/M1 → M2/);
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/180°/);
  assert.equal(await profile.getAttribute('data-completed'),'1');
+ assert.equal(await profile.getAttribute('data-roll-progress'),'0');
+ await p.emulateMedia({reducedMotion:'no-preference'});
  await play.click();
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='roll');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='complete',{},{timeout:10000});
+ assert.equal(await profile.getAttribute('data-roll-progress'),'100');
  assert.equal(await profile.getAttribute('data-completed'),'2');
+ await p.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await steps.locator('output').innerText(),'30° / 30°');
  assert.equal(await steps.locator('.mb-emt-level-value').innerText(),'0°');
+ await choose('dark');await expectTheme(true);
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.completed==='2');
+ assert.equal(await profile.getAttribute('data-mode'),'3d');
+ await choose('light');await expectTheme(false);
  // Replay starts from the accumulated previous stage, not a new straight tube.
  await steps.locator('select').selectOption('0');
  assert.equal(await profile.getAttribute('data-completed'),'0');
@@ -167,6 +210,16 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   await play.click();assert.equal(await profile.getAttribute('data-completed'),String(count));
  }
 
+ // A very long segmented sweep opens at its current mark; the full pipe is still one tap away.
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#f2').fill('60');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await p.waitForFunction(()=>document.querySelectorAll('#mb-emt-steps select option').length===60);
+ assert.equal(await profile.getAttribute('data-focus'),'true');
+ await steps.locator('select').selectOption('59');await play.click();
+ assert.equal(await profile.getAttribute('data-completed'),'60');
+ await steps.locator('[data-emt-camera=focus]').click();
+ assert.equal(await profile.getAttribute('data-focus'),'false');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  // All supported locales expose the cumulative animation and model-only reference level.
  await p.setViewportSize({width:320,height:844});
@@ -174,6 +227,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
   assert.ok((await steps.locator('.mb-emt-level').innerText()).trim());
+  assert.equal(await profile.getAttribute('data-mode'),'3d');
+  assert.ok((await steps.locator('.mb-emt-model-hint').innerText()).trim());
   assert.equal(await profile.getAttribute('data-bends'),'2');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }
