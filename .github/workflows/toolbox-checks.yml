@@ -448,6 +448,8 @@ jobs:
               assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');
               assert.match(await eqSlot(3).getAttribute('aria-label'),/Fan coil/);
               assert.equal(await lab.getAttribute('data-build-mounted-count'),'1');
+              await selectWorkspace('install');const quickPlan=lab.locator('[data-build-studio=plan]'),quickAdd=lab.locator('[data-build-studio=add-on-plan]');await quickAdd.click();assert.equal(await quickAdd.getAttribute('aria-pressed'),'true');await quickPlan.evaluate(n=>{const r=n.getBoundingClientRect();n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*.7,clientY:r.top+r.height*.65}))});assert.equal(await lab.getAttribute('data-build-equipment-count'),'2');assert.equal(await lab.getAttribute('data-build-mounted-count'),'2');assert.equal(await quickAdd.getAttribute('aria-pressed'),'false');await quickPlan.locator('circle[data-studio-slot="0"]').dispatchEvent('click');assert.equal(await eqSlot(0).getAttribute('aria-pressed'),'true');await eqButton('remove').click();assert.equal(await lab.getAttribute('data-build-equipment-count'),'1');await eqSlot(3).click();
+
               await lab.locator('[data-build-view=inside]').click();
               assert.equal(await lab.getAttribute('data-build-inside'),'true');
               await lab.locator('[data-build-interior-action=inspect]').selectOption('3');
