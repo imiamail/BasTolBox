@@ -1,0 +1,7 @@
+# External dependency QA
+
+Observed in virtual-build-3d.js: Babylon.js 8.0.0 via cdnjs; Tesseract.js 6.0.1 and worker via jsDelivr; Tesseract core 6.0.0 via jsDelivr; OCR language data via tessdata.projectnaptha.com/4.0.0_fast. Babylon URL also appears in sw.js. Dynamic main script loaders set crossOrigin=anonymous and timeouts (18s Babylon, 20s OCR), but no integrity assignment was found. CORS is not an integrity check. Calgary open data and ArcGIS hosts also appear; distinguish data requests from documentation links. Supabase configuration exists in field-share-config.js; no credentials reproduced here.
+
+Recommended: inventory actual network requests and versions; review advisories against exact versions before release; evaluate verified SRI hashes or self-hosted pinned artifacts, including OCR worker/core/language assets and licensing. Test offline/CDN failures, retry behavior, and ensure local drawing images are not sent to third parties without explicit authorization. Audit CSP in report-only staging before enforcing; do not break existing inline scripts, workers or Supabase connections. Verify Supabase RLS and RPC authorization separately. Never expose service-role keys in browser assets. Review cache update and rollback compatibility.
+
+No runtime changes. No vulnerability database, live headers, network traces or backend policies verified. Missing SRI alone is not proof of compromise.
