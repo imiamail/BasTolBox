@@ -562,3 +562,5 @@ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-em
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-facts{grid-area:facts}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-caption{grid-area:warning;margin:0}
 }
+
+html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation]>main #quick{display:none!important}
