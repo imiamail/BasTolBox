@@ -564,3 +564,29 @@ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-em
 }
 
 html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation]>main #quick{display:none!important}
+
+/* Whole-pipe preview is independently sized: the enlarged prior canvas pushed
+   the pedal and floor below the viewport. Keep both drawings synchronized. */
+html body.mb-dock-active #out>.mb-emt-steps .mb-emt-overview{display:block;width:100%;height:auto;max-width:440px;align-self:center;box-sizing:border-box;background:var(--app-raised);border:1px solid var(--app-line);border-radius:9px;margin:0 0 8px}
+html body.mb-dock-active #out>.mb-emt-steps .mb-emt-overview[hidden]{display:none!important}
+html body.mb-dock-active .mb-emt-step-controls{grid-template-columns:minmax(0,1fr) minmax(90px,105px)}
+html body.mb-dock-active .mb-emt-angle{display:flex;align-items:center;justify-content:flex-end;min-height:44px;line-height:1.2;font-size:12px}
+html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation]:not([hidden])) .mb-calc-views button{overflow-wrap:normal;word-break:normal;hyphens:auto}
+@media(min-width:721px){
+ html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation]:not([hidden])) .mb-calc-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-inline-size:min(100%,348px);flex:0 1 348px;box-sizing:border-box}
+ html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation]:not([hidden])) .mb-calc-views button{padding:7px 6px}
+}
+@media(max-width:720px){
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-modes{margin-top:5px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-phases{margin-top:5px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-tech-instruction{margin-top:5px;padding:7px 9px;min-height:0;font-size:12px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-canvas{margin:5px 0}
+}
+@media(max-width:360px){
+ html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation]:not([hidden])) .mb-calc-views{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1150px){
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-overview:not([hidden])){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"head head" "canvas controls" "canvas modes" "canvas overview" "canvas phases" "canvas instruction" "canvas transport" "hint hint" "facts facts" "warning warning"}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-overview{grid-area:overview;justify-self:center;align-self:start;margin:0;max-width:440px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-canvas[data-mode="technique"]{max-width:min(456px,max(340px,calc((100dvh - 375px)*.93)))}
+}
