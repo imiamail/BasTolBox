@@ -128,13 +128,28 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-phase'),'align');
  assert.equal(await profile.getAttribute('data-alignment-progress'),'0');
  assert.equal(await steps.locator('.mb-emt-phase[aria-current=step]').count(),1);
+ assert.equal(await profile.getAttribute('data-mode'),'technique');
+ assert.equal(await profile.getAttribute('height'),'752');
+ assert.equal(await profile.getAttribute('data-technique-direction'),'right');
+ assert.equal(await steps.locator('.mb-emt-phase').count(),4);
+ assert.ok(await steps.locator('.mb-emt-tech-instruction').isVisible());
+ await steps.locator('[data-emt-phase=stance]').click();
+ assert.equal(await profile.getAttribute('data-phase'),'stance');
+ assert.equal(await profile.getAttribute('data-stance-progress'),'0');
+ const raisedFoot=await profile.evaluate(n=>n.toDataURL());
+ await steps.locator('[data-emt-phase=bend]').click();
+ assert.equal(await profile.getAttribute('data-stance-progress'),'100');
+ assert.equal(await profile.getAttribute('data-phase'),'bend');
+ assert.notEqual(await profile.evaluate(n=>n.toDataURL()),raisedFoot);
+ await steps.locator('[data-emt-phase=align]').click();
  const straight=await profile.evaluate(n=>n.toDataURL());
  await play.click();
  assert.equal(await profile.getAttribute('data-completed'),'1');
  assert.notEqual(await profile.evaluate(n=>n.toDataURL()),straight);
  assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
  assert.equal(await profile.getAttribute('data-phase'),'complete');
- // 3D is the default. Orbit, focus, zoom and the preserved 2D mode are functional.
+ // 3D remains an optional view; orbit, focus, zoom and 2D profile are preserved.
+ await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  assert.equal(await profile.getAttribute('height'),'684');
  assert.equal(await profile.evaluate(n=>getComputedStyle(n).touchAction),'none');
@@ -184,6 +199,14 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
  assert.equal(await profile.getAttribute('data-roll-progress'),'100');
  assert.equal(await profile.getAttribute('data-completed'),'2');
+ await steps.locator('[data-emt-view=technique]').click();
+ await steps.locator('[data-emt-phase=roll]').click();
+ await play.click();
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='stance',{},{timeout:10000});
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='bend',{},{timeout:10000});
+ assert.equal(await profile.getAttribute('data-stance-progress'),'100');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='complete',{},{timeout:10000});
+ await steps.locator('[data-emt-view="3d"]').click();
  // Manual timeline, explicit stage jumps and pause/resume at any speed.
  const scrub=steps.locator('[data-emt-scrub]'),speed=steps.locator('[data-emt-speed]');
  const phase=name=>steps.locator('[data-emt-phase='+name+']');
@@ -227,6 +250,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await steps.locator('select').selectOption('0');
  assert.equal(await profile.getAttribute('data-completed'),'0');
  await p.goto(base+'index.html?lang=ru&tool=0:4');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await steps.locator('select option').count(),3);
  assert.match(await steps.locator('select option').first().innerText(),/M2/);
  for(let i=0;i<3;i++){
@@ -257,6 +281,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.locator('#f2').fill('60');
  await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
  await p.waitForFunction(()=>document.querySelectorAll('#mb-emt-steps select option').length===60);
+ await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-focus'),'true');
  await steps.locator('select').selectOption('59');await play.click();
  assert.equal(await profile.getAttribute('data-completed'),'60');
@@ -268,10 +293,10 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
   await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
-  assert.ok((await steps.locator('.mb-emt-level').innerText()).trim());
-  assert.equal(await profile.getAttribute('data-mode'),'3d');
+  assert.ok((await steps.locator('.mb-emt-tech-instruction').innerText()).trim());
+  assert.equal(await profile.getAttribute('data-mode'),'technique');
   assert.ok((await steps.locator('.mb-emt-model-hint').innerText()).trim());
- assert.equal(await steps.locator('.mb-emt-phase').count(),3);
+ assert.equal(await steps.locator('.mb-emt-phase').count(),4);
  assert.ok((await steps.locator('.mb-emt-phases').innerText()).trim());
   assert.ok((await steps.locator('[data-emt-scrub]').getAttribute('aria-label')).trim());
   assert.ok((await steps.locator('[data-emt-speed]').getAttribute('aria-label')).trim());
