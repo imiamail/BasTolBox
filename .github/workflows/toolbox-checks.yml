@@ -1715,10 +1715,14 @@ jobs:
               assert.equal(await p.locator('#signal-out').textContent(),'5.00 V');
               await p.locator('#signal-type').selectOption('ma');
               assert.equal(await p.locator('#signal-out').textContent(),'12.00 mA');
+              await p.locator('#lab .mb-workspace-switch select').selectOption('1');
               await p.locator('#actuated').check();
               assert.equal(await p.locator('#contact-out').textContent(),'ЗАМКНУТ');
+              await p.locator('#lab .mb-workspace-switch select').selectOption('2');
+              await p.locator('#fiber-out').waitFor();
               assert.equal(await p.locator('#fiber-out').textContent(),'0.900 dB');
               await p.goto('http://localhost:8080/professional.html?lang=ru#academy');
+              await p.locator('#academy .mb-workspace-switch select').selectOption('1');
               await p.locator('#quiz-options button').nth(1).click();
               assert.match(await p.locator('#quiz-feedback').textContent(),/Correct/);
               await p.locator('[data-tab="field"]').click();
@@ -1840,6 +1844,7 @@ jobs:
               assert.equal(await p.locator('#grid article').count(),count);
               await p.goto('http://localhost:8080/index.html?lang=ru');
               await p.locator('#mb-paths [data-path="markup"]').click();
+              assert.equal(new URL(p.url()).hash,'#is-markup');
               await p.locator('#is-markup').waitFor();
               assert.match(await p.locator('h1').textContent(),/Монтажная студия/);
               assert.match(await p.locator('#is-learning').getAttribute('href'),/virtual-building\.html\?lang=ru/);
