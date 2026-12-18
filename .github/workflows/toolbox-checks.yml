@@ -1912,7 +1912,7 @@ jobs:
               await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Сохранено'));
               // Review mode cannot create marks. Notes remain attached to the same IndexedDB record.
               const localBefore=await p.locator('#library .saved').count();
-              await p.locator('#library .saved[data-active=true]').waitFor();
+              await p.locator('#library .saved[data-active=true]').waitFor({state:'attached'});
               const currentId=await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id');
               await p.locator('#notes').fill('Route above ceiling – room 204');
               await p.locator('#modeReview').click();
@@ -1923,11 +1923,18 @@ jobs:
               assert.equal(await p.locator('#library .saved').count(),localBefore);
               await p.reload();
               await p.waitForFunction(()=>document.getElementById('notes').value==='Route above ceiling – room 204');
-              await p.locator('#library .saved[data-active=true]').waitFor();
+              await p.locator('#library .saved[data-active=true]').waitFor({state:'attached'});
               assert.equal(await p.locator('#library .saved[data-active=true]').getAttribute('data-project-id'),currentId);
               assert.equal(await p.locator('#shareProject').isDisabled(),true);
               assert.equal(await p.locator('#sharedLibrary .sharedCard').count(),0);
               await p.locator('#modeMarkup').click();
+              await p.locator('#jumpMine').click();
+              assert.equal(await p.locator('#editor').isVisible(),false);
+              assert.equal(await p.locator('#my-board').isVisible(),true);
+              await p.locator('#jumpShared').click();
+              assert.equal(await p.locator('#my-board').isVisible(),false);
+              assert.equal(await p.locator('#shared-board').isVisible(),true);
+              await p.locator('#jumpMine').click();
               const firstProject=p.locator('#library .saved').first();
               await firstProject.locator('.rename').click();
               await p.locator('#renameValue').fill('Panel A – cable routes');
@@ -1938,6 +1945,7 @@ jobs:
               await p.locator('#blank').click();
               await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2);
               assert.equal(await firstProject.locator('.projectTitle').textContent(),'Panel A – cable routes');
+              await p.locator('#jumpMine').click();
               await firstProject.locator('.rename').click();
               await p.locator('#renameValue').fill('Panel A – final');
               await p.locator('#renameForm button[type=submit]').click();
@@ -1945,10 +1953,15 @@ jobs:
               await p.reload();
               await p.waitForFunction(()=>document.querySelectorAll('#library .saved').length===2&&document.querySelector('#library .saved')?.dataset.favorite==='true');
               assert.equal(await firstProject.locator('.projectTitle').textContent(),'Panel A – final');
+              await p.locator('#jumpMine').click();
               await firstProject.locator('.open').click();
               await p.waitForFunction(()=>document.getElementById('name').value==='Panel A – final'&&!document.getElementById('undo').disabled);
+              await p.locator('#jumpMine').click();
               await firstProject.locator('.favorite').click();
               await p.waitForFunction(()=>!document.querySelector('#library .saved[data-favorite=true]'));
+              await p.locator('#jumpEditor').click();
+              assert.equal(await p.locator('#editor').isVisible(),true);
+              assert.equal(await p.locator('#my-board').isVisible(),false);
               await p.locator('#fit').click();
               const touchRegression=await p.evaluate(()=>{
                 const v=document.getElementById('viewport'),c=document.getElementById('canvas'),r=v.getBoundingClientRect();
