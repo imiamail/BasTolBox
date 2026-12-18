@@ -1217,7 +1217,34 @@ if(cutaway&&!blueprintFor(selectedFloor).enabled){const y=(selectedFloor-1)*h;co
  }
  }
  if(kind==="office"||kind==="standard"){for(const x of [-w*.33,w*.10]){detail("office carpet zone",x,y+.236,0,Math.min(w*.24,3),.013,Math.min(d*.20,2.0),fabric)}}for(const x of [-w*.32,0,w*.32]){detail("corridor ceiling light housing",x,y+h*.91,0,Math.min(1.1,w*.10),.055,.22,metal);detail("corridor light diffuser",x,y+h*.91-.035,0,Math.min(1.05,w*.095),.025,.18,linen);detail("corridor light trim",x,y+h*.91-.019,0,Math.min(1.12,w*.103),.012,.235,frame)}}
-if(!cutaway&&!glassView&&!systems.size&&!verticalRoutes.length){block("tower roof",0,height+.12,0,w,.24,d,roofMat);block("roof core",w*.22,height+.85,0,Math.min(w*.24,5),1.45,Math.min(d*.32,6),cladding);for(const sign of [-1,1]){block("roof parapet",0,height+.4,sign*(d/2-.12),w,.48,.16,cladding);block("roof parapet",sign*(w/2-.12),height+.4,0,.16,.48,d,cladding)}for(const x of [-w*.25,0]){block("symbolic rooftop enclosure",x,height+.65,-d*.21,Math.min(2,w*.15),.85,Math.min(1.5,d*.18),frame);block("enclosure top",x,height+1.1,-d*.21,Math.min(2.1,w*.16),.09,Math.min(1.6,d*.19),roofMat);const fanD=Math.min(.85,w*.07,d*.10);roundDetail("rooftop fan ring",x,height+1.18,-d*.21,fanD,.09,metal);roundDetail("rooftop fan grille",x,height+1.235,-d*.21,fanD*.83,.045,screen);for(let j=-2;j<=2;j++)detail("fan grille slat",x+j*fanD*.13,height+1.263,-d*.21,.024,.018,fanD*.64,metal)}}host.dataset.buildFacadeCount=String(facadeCount);host.dataset.buildDoorCount=String(doorCount);host.dataset.buildWindowCount=String(windowCount);host.dataset.buildDetailCount=String(detailCount);host.dataset.buildTextureCount=String(architectural.filter(m=>!!m.diffuseTexture).length);host.dataset.buildReflectionCount=String(architectural.filter(m=>!!m.reflectionTexture).length);host.dataset.buildFixtureCount=String(fixtureCount);host.dataset.buildMountedCount=String(mountedCount);host.dataset.buildPlumbingCount=String(plumbingCount);host.dataset.buildStairCount=String(stairCount);host.dataset.buildSafetyCount=String(safetyCount);host.dataset.buildTrayCount=String(trayCount);
+if(!cutaway&&!glassView&&!systems.size&&!verticalRoutes.length){block("tower roof",0,height+.12,0,w,.24,d,roofMat);block("roof core",w*.22,height+.85,0,Math.min(w*.24,5),1.45,Math.min(d*.32,6),cladding);for(const sign of [-1,1]){block("roof parapet",0,height+.4,sign*(d/2-.12),w,.48,.16,cladding);block("roof parapet",sign*(w/2-.12),height+.4,0,.16,.48,d,cladding)}for(const x of [-w*.25,0]){block("symbolic rooftop enclosure",x,height+.65,-d*.21,Math.min(2,w*.15),.85,Math.min(1.5,d*.18),frame);block("enclosure top",x,height+1.1,-d*.21,Math.min(2.1,w*.16),.09,Math.min(1.6,d*.19),roofMat);const fanD=Math.min(.85,w*.07,d*.10);roundDetail("rooftop fan ring",x,height+1.18,-d*.21,fanD,.09,metal);roundDetail("rooftop fan grille",x,height+1.235,-d*.21,fanD*.83,.045,screen);for(let j=-2;j<=2;j++)detail("fan grille slat",x+j*fanD*.13,height+1.263,-d*.21,.024,.018,fanD*.64,metal)}}
+// Rooftop mechanical service detail, schematic geometry only.
+let rooftopAssets=0;
+if(!cutaway&&!glassView&&!systems.size&&!verticalRoutes.length){
+ const y=height+.24, cx=-w*.25, cz=d*.23;
+ const aw=Math.min(2.2,w*.18), ad=Math.min(1.4,d*.16);
+ if(aw>.65&&ad>.55){
+  for(const sign of [-1,1])detail("AHU support rail",cx+sign*aw*.32,y+.08,cz,.13,.16,ad,metal);
+  detail("rooftop AHU casing",cx,y+.65,cz,aw,1.0,ad,interior);
+  detail("AHU access door",cx,y+.65,cz-ad/2-.018,aw*.46,.74,.036,cladding);
+  detail("AHU access handle",cx+aw*.16,y+.65,cz-ad/2-.06,.035,.22,.05,metal);
+  for(let j=0;j<7;j++)detail("AHU intake louver",cx-aw*.29,y+.32+j*.095,cz-ad/2-.025,aw*.30,.045,.055,frame);
+  detail("AHU discharge duct",cx+aw*.5+.22,y+.78,cz,.44,.45,ad*.55,metal);
+  detail("AHU discharge transition",cx+aw*.5+.48,y+.60,cz,.12,.80,ad*.55,metal);
+  detail("AHU local disconnect",cx-aw*.5-.045,y+.72,cz,.09,.27,.21,frame);
+  rooftopAssets++;
+ }
+ const sx=w*.20, sz=d*.30, sw=Math.min(1.6,w*.13), sd=Math.min(1.1,d*.12);
+ if(sw>.45&&sd>.40){
+  detail("roof exhaust curb",sx,y+.10,sz,sw,.20,sd,metal);
+  detail("roof exhaust housing",sx,y+.36,sz,sw*.86,.32,sd*.86,frame);
+  detail("roof exhaust weather hood",sx,y+.58,sz,sw,.12,sd,metal);
+  for(let j=0;j<5;j++)detail("roof exhaust louver",sx,y+.24+j*.048,sz-sd*.44,sw*.72,.025,.04,metal);
+  rooftopAssets++;
+ }
+}
+host.dataset.buildRooftopAssets=String(rooftopAssets);
+host.dataset.buildFacadeCount=String(facadeCount);host.dataset.buildDoorCount=String(doorCount);host.dataset.buildWindowCount=String(windowCount);host.dataset.buildDetailCount=String(detailCount);host.dataset.buildTextureCount=String(architectural.filter(m=>!!m.diffuseTexture).length);host.dataset.buildReflectionCount=String(architectural.filter(m=>!!m.reflectionTexture).length);host.dataset.buildFixtureCount=String(fixtureCount);host.dataset.buildMountedCount=String(mountedCount);host.dataset.buildPlumbingCount=String(plumbingCount);host.dataset.buildStairCount=String(stairCount);host.dataset.buildSafetyCount=String(safetyCount);host.dataset.buildTrayCount=String(trayCount);
 // Batch static opaque boxes by material, pickable floor and shadow participation.
  // Geometry and logical object statistics are retained; transparent panels remain separate for sorting.
  const logicalCount=towerMeshes.length,groups=new Map(),discard=new Set(),merged=[];
