@@ -1856,6 +1856,22 @@ jobs:
               await p.locator('.hv-course').first().waitFor();
               assert.equal(await p.locator('.hv-course').count(),13);
               assert.equal(await p.evaluate(()=>MB_HVAC.topics.reduce((n,t)=>n+t.questions.length,0)),44);
+              const oldHvViewport=p.viewportSize();
+              await p.setViewportSize({width:390,height:1000});
+              await p.waitForFunction(()=>{const n=document.querySelector('#hv-content>.ls-grid');return n?.classList.contains('mb-room-managed')&&n.style.getPropertyValue('--mb-panel-room').endsWith('px')});
+              assert.ok(await p.locator('#hv-content>.ls-grid').evaluate(n=>n.scrollHeight>n.clientHeight));
+              assert.ok(await p.locator('#hv-content>.ls-grid').evaluate(n=>n.getBoundingClientRect().bottom<=document.querySelector('#mb-bottom-dock').getBoundingClientRect().top+2));
+              assert.equal(await p.locator('#hv-backup-tools').getAttribute('open'),null);
+              await p.locator('#hv-backup-tools summary').click();
+              assert.equal(await p.locator('#hv-backup-tools input[type=file]').count(),1);
+              await p.locator('#hv-backup-tools summary').click();
+              await p.locator('#hv-content>.ls-grid').evaluate(n=>n.scrollTop=90);
+              await p.locator('#language').selectOption('en');
+              await p.waitForFunction(()=>Math.abs(document.querySelector('#hv-content>.ls-grid').scrollTop-90)<=2);
+              await p.locator('#language').selectOption('ru');
+              await p.waitForFunction(()=>Math.abs(document.querySelector('#hv-content>.ls-grid').scrollTop-90)<=2);
+              await p.locator('#hv-content>.ls-grid').evaluate(n=>n.scrollTop=0);
+              if(oldHvViewport)await p.setViewportSize(oldHvViewport);
               assert.equal(await p.locator('#language option').count(),12);
               await p.locator('#hv-tabs button').nth(2).click();
               await p.locator('.bas-live').first().waitFor();
@@ -1867,7 +1883,14 @@ jobs:
               await p.locator('#hv-tabs button').nth(1).click();
               assert.equal(await p.locator('.hv-exam-modes button').count(),3);
               await p.locator('.hv-exam-modes button').nth(1).click();
-              for(let i=0;i<24;i++){await p.locator('.hv-quiz .ls-options button').first().click();await p.locator('.hv-quiz .ls-primary').click();}
+              for(let i=0;i<24;i++){
+                await p.locator('.hv-quiz').evaluate(n=>n.dataset.qaIdentity='question-'+n.querySelector('h3').textContent);
+                const identity=await p.locator('.hv-quiz').getAttribute('data-qa-identity');
+                await p.locator('.hv-quiz .ls-options button').first().click();
+                assert.equal(await p.locator('.hv-quiz').getAttribute('data-qa-identity'),identity);
+                assert.equal(await p.locator('.hv-quiz .ls-primary').isEnabled(),true);
+                await p.locator('.hv-quiz .ls-primary').click();
+              }
               assert.match(await p.locator('.hv-quiz .ls-stat').textContent(),/\/ 24/);
               await p.locator('.hv-quiz button').last().click();
               assert.equal(new URL(p.url()).hash,'#courses');

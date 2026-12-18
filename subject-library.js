@@ -57,18 +57,29 @@ function anchorSelector(node){
  if(node.dataset.readingAnchor)return '[data-reading-anchor="'+CSS.escape(node.dataset.readingAnchor)+'"]';
  return null
 }
+const scrollPanelSelector="#form,#out,#field-guide,.ls-study-reading,.ls-study-quiz,#hv-content>.ls-grid,#ls-content>.ls-grid,main>.pane>.grid,main>.pane>.card,main#top>.mb-workspace-content,main:has(>#search):has(>#groups)>#grid";
+function visibleScrollPanels(){return qa(scrollPanelSelector).filter(n=>n.getClientRects().length)}
+function panelOffsets(){
+ return visibleScrollPanels().map((n,i)=>({i,top:n.scrollTop,left:n.scrollLeft,selector:anchorSelector(n)})).filter(v=>v.top||v.left);
+}
+function restorePanelOffsets(saved){
+ const panels=visibleScrollPanels();
+ for(const v of saved.panels||[]){const n=v.selector?q(v.selector):panels[v.i];if(n&&n.getClientRects().length){n.scrollTop=v.top;n.scrollLeft=v.left}}
+}
 function readingState(){
  const candidates=qa("main [data-reading-anchor], main section[id], main article[id], #home-pane [data-reading-anchor], #field-guide, #out, #editor").filter(n=>n.getClientRects().length);
  const line=Math.min(130,window.innerHeight*.25);let best=null,rank=Infinity;
  for(const n of candidates){const r=n.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)continue;const score=r.top<=line&&r.bottom>line?Math.abs(r.top-line)*.25:Math.abs(r.top-line)+100;if(score<rank){rank=score;best=n}}
  const details=qa("main details[open]").map(n=>{const parent=n.closest("[data-reading-anchor], section[id], article[id], #field-guide");const selector=parent&&anchorSelector(parent);return selector?{selector,index:qa("details",parent).indexOf(n)}:null}).filter(Boolean);
- return {y:scrollY,selector:best&&anchorSelector(best),offset:best?best.getBoundingClientRect().top:0,details}
+ return {y:scrollY,selector:best&&anchorSelector(best),offset:best?best.getBoundingClientRect().top:0,details,panels:panelOffsets()}
 }
 function restoreReading(saved){
  if(!saved)return;
  for(const d of saved.details||[]){const parent=q(d.selector),node=parent&&qa("details",parent)[d.index];if(node)node.open=true}
+ restorePanelOffsets(saved);
  const n=saved.selector&&q(saved.selector);
- if(n&&n.getClientRects().length)scrollTo({top:scrollY+n.getBoundingClientRect().top-saved.offset,behavior:"instant"});
+ const panel=n?.closest(scrollPanelSelector);
+ if(n&&n.getClientRects().length&&!(panel&&panel.scrollHeight>panel.clientHeight+2))scrollTo({top:scrollY+n.getBoundingClientRect().top-saved.offset,behavior:"instant"});
  else scrollTo({top:saved.y,behavior:"instant"})
 }
 function afterLanguage(saved){requestAnimationFrame(()=>requestAnimationFrame(()=>restoreReading(saved)))}
@@ -162,7 +173,7 @@ function navigator(groups,root,initial,keepPosition=false){
  function labels(){label.textContent=tr(1);for(let i=0;i<groups.length;i++)select.options[i].textContent=groups[i].label();count.textContent=(active+1)+" / "+groups.length}
  groups.forEach((g,i)=>{const o=document.createElement("option");o.value=i;select.append(o);for(const n of g.nodes)n.classList.add("mb-workspace-content")});
  function show(i){if(!Number.isInteger(i)||!groups[i])return;active=i;for(const [j,g] of groups.entries())for(const n of g.nodes)n.classList.toggle("mb-workspace-inactive",j!==i);select.value=String(i);labels();requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))}
- select.addEventListener("change",()=>{show(Number(select.value));window.scrollTo({top:0,left:0,behavior:"instant"})});
+ select.addEventListener("change",()=>{show(Number(select.value));requestAnimationFrame(()=>{const r=nav.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)nav.scrollIntoView({block:"nearest",behavior:"instant"})})});
  function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true;requestAnimationFrame(()=>{if(groups[i].nodes.includes(target))window.scrollTo({top:0,left:0,behavior:"instant"});else target.scrollIntoView({block:"nearest",behavior:"instant"})})}}
  window.addEventListener("hashchange",reveal);
  document.addEventListener("click",e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;let target;try{target=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true}});
@@ -185,4 +196,34 @@ if(file==="virtual-building.html"){
 }else if(file==="professional.html"){
  for(const pane of main.querySelectorAll(".pane")){const grid=pane.querySelector(":scope > .grid");if(!grid)continue;const cards=[...grid.querySelectorAll(":scope > article.card")];if(cards.length>1)navigator(cards.map(n=>group([n],()=>heading(n))),grid,0)}
 }
+})();
+
+
+/* Measure available workspace height from its real position and the persistent dock.
+   Short viewports and on-screen keyboards retain normal document scrolling. */
+(()=>{
+ const main=document.querySelector("main");if(!main)return;
+ const targets='main>.pane>.grid,main>.pane>.card,#ls-content>.ls-grid,#hv-content>.ls-grid,.ls-study-reading,.ls-study-quiz,main#top>.mb-workspace-content,main:has(>#search):has(>#groups)>#grid';
+ let pending=false;
+ function fit(){
+  pending=false;
+  const dock=document.getElementById("mb-bottom-dock"),viewport=window.visualViewport;
+  const height=Math.min(innerHeight,viewport?.height||innerHeight);
+  const bottom=Math.min(height,dock?.getBoundingClientRect().top||height)-12;
+  for(const n of document.querySelectorAll(targets)){
+   if(!n.getClientRects().length)continue;
+   const top=n.getBoundingClientRect().top+scrollY;
+   const available=Math.floor(bottom-top);
+   const room=height>=650&&available>=235?available+"px":"none";
+   if(n.style.getPropertyValue("--mb-panel-room")!==room)n.style.setProperty("--mb-panel-room",room);
+   if(!n.classList.contains("mb-room-managed"))n.classList.add("mb-room-managed");
+   if(room!=="none"&&n.scrollHeight>n.clientHeight+2&&!n.hasAttribute("tabindex")){n.setAttribute("tabindex","0");n.dataset.mbScrollFocus="true"}
+   else if((room==="none"||n.scrollHeight<=n.clientHeight+2)&&n.dataset.mbScrollFocus==="true"){n.removeAttribute("tabindex");delete n.dataset.mbScrollFocus}
+  }
+ }
+ function schedule(){if(pending)return;pending=true;requestAnimationFrame(fit)}
+ new MutationObserver(schedule).observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","aria-pressed","data-ls-view"]});
+ if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(schedule);observer.observe(main);const header=document.querySelector("body>header");if(header)observer.observe(header)}
+ window.addEventListener("resize",schedule,{passive:true});window.visualViewport?.addEventListener("resize",schedule,{passive:true});
+ schedule();
 })();

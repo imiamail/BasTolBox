@@ -221,3 +221,20 @@ body.mb-dock-active main:has(>#search):has(>#groups)>#grid .path{color:#154e66;b
 @media print{
  body.mb-dock-active main#top>.mb-workspace-content,body.mb-dock-active main:has(>#search):has(>#groups)>#grid{max-height:none;overflow:visible}
 }
+
+/* Available-height work panes: respect the real control bar, dock and keyboard. */
+body.mb-dock-active main .mb-room-managed{max-height:var(--mb-panel-room,none)!important;max-block-size:var(--mb-panel-room,none)!important;min-width:0;overflow-anchor:none;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:thin;align-content:start}
+body.mb-dock-active main .mb-room-managed:focus-visible{outline:2px solid var(--mb-work-accent);outline-offset:-2px}
+body.mb-dock-active .mb-workspace-switch{background:var(--mb-work-surface);border-color:var(--mb-work-line);box-shadow:none}
+body.mb-dock-active .mb-workspace-switch select{font-weight:650}
+@media(max-width:720px){
+ body.mb-dock-active .ls-study-head{gap:7px}
+ body.mb-dock-active .ls-study-head button{min-height:44px;padding:7px 10px}
+ body.mb-dock-active .ls-study-switch{gap:4px;border-radius:12px;padding:4px}
+ body.mb-dock-active .ls-study-switch button{min-height:44px;overflow-wrap:anywhere}
+}
+@media print{body.mb-dock-active main .mb-room-managed{max-height:none!important;max-block-size:none!important;overflow:visible!important}}
+
+body.mb-dock-active #hv-backup-tools{margin:5px 0 8px;padding:0 10px;background:var(--mb-work-surface);border:1px solid var(--mb-work-line);border-radius:10px;color:var(--mb-work-ink)}
+body.mb-dock-active #hv-backup-tools>summary{min-height:44px;display:list-item;padding:11px 0;box-sizing:border-box;cursor:pointer;font-size:13px;font-weight:650;line-height:1.5}
+body.mb-dock-active #hv-backup-tools[open] .hv-exam-modes{padding:0 0 9px}
