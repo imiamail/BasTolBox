@@ -136,3 +136,21 @@ approx(length(halfSeated.indexPoint,seated.indexPoint),length(unseated.indexPoin
 approx(length(seated.indexPoint,seated.markPoints.find(m=>m.active).point),0);
 for(const g of [unseated,halfSeated,seated])approx(length(g.handleBase,g.shoe[7]),0);
 console.log('Spatial EMT: separate alignment, convergent index and attached tool passed.');
+
+// The same timeline controls manual seeking, phase jumps, normal/slow play and view changes.
+const timelineStart=profileSource.indexOf(' function emtTimeline('),timelineEnd=profileSource.indexOf(' const E=(tag,cls,value)=>',timelineStart);
+assert.ok(timelineStart>=0&&timelineEnd>timelineStart);
+const timelineFactory=require('node:vm').runInNewContext('('+profileSource.slice(timelineStart,timelineEnd).trim()+')');
+const t3=timelineFactory(true,'3d'),t2=timelineFactory(true,'2d'),noRoll=timelineFactory(false,'3d');
+assert.equal(t3.duration,2900);assert.equal(noRoll.duration,2200);assert.equal(t2.duration,1400);
+for(const [time,rp,alignment,p] of [[0,0,0,0],[350,.5,0,0],[700,1,0,0],[1100,1,.5,0],[1500,1,1,0],[2200,1,1,.5],[2900,1,1,1]]){
+ const state=t3.sample(time);approx(state.rp,rp);approx(state.alignment,alignment);approx(state.p,p);
+}
+assert.equal(t3.sample(-2).t,0);assert.equal(t3.sample(Infinity).t,0);assert.equal(t3.sample(1e6).t,t3.duration);
+assert.equal(t2.from(350,t3),0);assert.equal(t2.from(1100,t3),0);assert.equal(t2.from(2200,t3),700);
+assert.equal(t3.from(700,t2),2200);assert.equal(t3.from(t2.duration,t2),t3.duration);
+for(const mode of ['2d','3d'])for(const roll of [true,false]){
+ const t=timelineFactory(roll,mode);let previous={p:0,rp:0,alignment:0};
+ for(let i=0;i<=1000;i++){const state=t.sample(i*t.duration/1000);for(const k of ['p','rp','alignment']){assert.ok(state[k]>=0&&state[k]<=1&&state[k]>=previous[k]-1e-10)}previous=state}
+}
+console.log('EMT timeline: phase boundaries, reversible seeking, monotonic progress and projection mapping passed.');
