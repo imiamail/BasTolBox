@@ -569,74 +569,96 @@ if(file==="virtual-building.html"){
    const tangent=[c[0],pipeY],mark=world([0,r]),end=world([125,r]),points=[[24,pipeY],tangent];
    for(let i=1;i<=Math.max(1,Math.ceil(theta*24));i++){const a=theta*i/Math.max(1,Math.ceil(theta*24));points.push([c[0]+r*Math.sin(a),c[1]+r*Math.cos(a)])}
    points.push(end);
-   const pedal=tool([-29,-1]),foot=[pedal[0]-dir*18*(1-stance),pedal[1]-1-46*(1-stance)];
-   return {dir,theta,r,ground,points:points.map(mirror),mark:mirror(mark),end:mirror(end),tangent:mirror(tangent),index:tool([0,r]),pedal,foot,grip:tool([0,-106]),handleBase:tool([0,-13]),tool,mirror};
+   const pedal=tool([-29,-1]),contact=tool([-29,-2]),footStart=mirror([100,ground-2]),step=clamp(stance,0,1);
+   // Lift the pressure boot from the floor, then lower its sole onto the pedal.
+   const foot=[footStart[0]+(contact[0]-footStart[0])*step,footStart[1]+(contact[1]-footStart[1])*step-30*Math.sin(PI*step)];
+   return {dir,theta,r,ground,points:points.map(mirror),mark:mirror(mark),end:mirror(end),tangent:mirror(tangent),index:tool([0,r]),pedal,contact,footStart,foot,grip:tool([0,-106]),handleBase:tool([0,-13]),tool,mirror};
   }
-  function render(ctx,a,p,rp,alignment,stance,phase,colors,L){
-   const g=pose(a.angle,p,alignment,stance,a.hook),{ink,bg,line,accent}=colors,orange='#c17b15',shoe='#415b68',dark='#243843',gold='#e8b14e',steel='#8a9ca4',light='#dce5e7';
+  function render(ctx,a,p,rp,alignment,stance,phase,colors,L,release=0){
+   const g=pose(a.angle,p,alignment,stance,a.hook),{ink,bg,line,accent}=colors,orange=/^#[0-9a-f]{6}$/i.test(bg)&&parseInt(bg.slice(1,3),16)<110?'#f4bc63':'#93590c',dark='#243843',gold='#e8b14e',steel='#8a9ca4';
    const {tool,mirror,dir,theta,r}=g;
    ctx.save();ctx.beginPath();ctx.rect(6,94,348,272);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
    const stroke=(pts,color,w=1.5,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();ctx.setLineDash([])};
    const fill=(pts,color,edge=null,w=1)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke()}};
    const arrow=(from,to,color,w=2.2)=>{stroke([from,to],color,w);const v=Math.atan2(to[1]-from[1],to[0]-from[0]),n=7;fill([to,[to[0]-n*Math.cos(v-.52),to[1]-n*Math.sin(v-.52)],[to[0]-n*Math.cos(v+.52),to[1]-n*Math.sin(v+.52)]],color)};
    const text=(str,x,y,color=ink,max=110,size=12)=>{
-    ctx.font='700 '+size+'px system-ui,sans-serif';const m=ctx.measureText(str).width;if(m>max)ctx.font='700 '+Math.max(8,size*max/m)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(str,x,y);ctx.fillStyle=color;ctx.fillText(str,x,y);
+    x=clamp(x,7+max/2,353-max/2);
+    ctx.font='700 '+size+'px system-ui,sans-serif';const m=ctx.measureText(str).width;if(m>max)ctx.font='700 '+Math.max(8,size*max/m)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3.5;ctx.strokeStyle=bg;ctx.strokeText(str,x,y);ctx.fillStyle=color;ctx.fillText(str,x,y);
    };
-   const callout=(str,at,x,y,color=accent,max=98)=>{stroke([at,[x,y+4]],color,1.3);text(str,x,y,color,max,11)};
+   const callout=(str,at,x,y,color=accent,max=98)=>{x=clamp(x,7+max/2,353-max/2);stroke([at,[x,y+4]],color,1.4);text(str,x,y,color,max,11)};
+   const grad=(from,to,stops)=>{const v=ctx.createLinearGradient(...from,...to);stops.forEach(([p,c])=>v.addColorStop(p,c));return v};
+   const releasing=phase==='release',working=phase==='stance'||phase==='bend',finished=phase==='complete',toolAlpha=releasing?1-clamp((release-.44)/.56,0,1):1;
+   // Three contact cues use the same geometry: the physical pedal, the aligned sole and the guide arrow.
+   const planted=working&&stance>=.97;
    // Floor and stable reference, not a 3D perspective grid.
    ctx.fillStyle=line;ctx.globalAlpha=.18;ctx.fillRect(10,g.ground,340,21);ctx.globalAlpha=1;
    stroke([[10,g.ground],[350,g.ground]],line,1.8);for(let x=14;x<350;x+=16)stroke([[x,g.ground+8],[x+6,g.ground+2]],line,.7);
    text(L[8],180,356,ink,100,11);
-   // The fixed leg remains horizontal, a circular contact arc grows, and the free leg rises.
-   stroke(g.points.map(([x,y])=>[x,y+2]),'#26374745',12);stroke(g.points,dark,12);stroke(g.points,steel,9);stroke(g.points.map(([x,y])=>[x,y-1.6]),light,2.5);
-   // Curved, generic cast shoe. All parts are rigidly attached and follow the contact arc.
-   if(phase!=='complete'){
-   const arc=[];for(let i=0;i<=30;i++){const v=PI/2+i*PI/60;arc.push(tool([(r-8)*Math.cos(v),(r-8)*Math.sin(v)]))}
-   stroke(arc,dark,18);stroke(arc,shoe,14);stroke(arc.map(([x,y])=>[x,y-1.1]),'#78929e',2.2);
-   // Shoe web, handle socket and actual foot-pressure pad.
-   fill([[-28,3],[-22,-13],[-2,-22],[12,-8],[5,21],[-13,22]].map(tool),shoe,dark,1.5);
-   for(const q of [[-14,0],[-6,10]]){const c=tool(q);ctx.fillStyle=dark;ctx.beginPath();ctx.arc(c[0],c[1],3,0,2*PI);ctx.fill()}
-   const pad=[[-40,8],[-16,8],[-14,1],[-41,1]].map(tool);fill(pad,dark,'#78929e',1);
-   if(phase==='stance'||phase==='bend'){ctx.save();ctx.globalAlpha=.4;fill(pad,accent,gold,2.5);ctx.restore();}
-   for(let i=0;i<5;i++)stroke([tool([-39+i*5,-1]),tool([-36+i*5,-1])],light,2);
-   stroke([g.handleBase,tool([0,-123])],dark,12);stroke([g.handleBase,tool([0,-123])],steel,8);stroke([tool([0,-87]),tool([0,-124])],dark,13);stroke([tool([0,-88]),tool([0,-123])],gold,8);
-   for(let i=0;i<6;i++)stroke([tool([-3,-91-i*6]),tool([3,-91-i*6])],dark,1);
-   // Hook embraces the free leg. The orange index and pencil mark are coincident when seated.
-   stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4]),tool([16,r+3]),tool([11,r+5])],dark,7);
-   stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4])],shoe,4);
-   if(a.symbol==='↑')stroke([tool([-4,r-12]),tool([0,r-4]),tool([4,r-12])],gold,2.7);else{const q=tool([0,r-9]);text(a.symbol,q[0],q[1]+3,gold,15,12)}
+   // The fixed leg remains horizontal. Offset highlights by the local normal, not vertically,
+   // so the galvanized conduit still looks cylindrical when the free leg reaches 90 degrees.
+   const edge=(d)=>g.points.map((v,i)=>{const a=g.points[Math.max(0,i-1)],b=g.points[Math.min(g.points.length-1,i+1)],x=b[0]-a[0],y=b[1]-a[1],n=Math.hypot(x,y)||1;return [v[0]+dir*y/n*d,v[1]-dir*x/n*d]});
+   // Stable support boot in the background; never obscure the working contact.
+   if(working||releasing)boot(mirror([34,g.ground-2]),0,releasing?.66*(1-release):.66,true);
+   stroke(g.points.map(([x,y])=>[x,y+2]),'#26374745',13);
+   stroke(g.points,dark,12.5);stroke(g.points,'#6c808c',10.3);stroke(edge(-1.8),'#8da2ae',5.2);stroke(edge(1.4),'#c9d5da',4);stroke(edge(2.5),'#eef4f6',1.25);
+   // General cast-metal teaching tool, intentionally not an exact manufacturer replica.
+   if(!finished&&toolAlpha>0){
+   ctx.save();ctx.globalAlpha=toolAlpha;
+   const arc=[];for(let i=0;i<=40;i++){const v=PI/2+i*PI/80;arc.push(tool([(r-8)*Math.cos(v),(r-8)*Math.sin(v)]))}
+   stroke(arc,dark,20);stroke(arc,'#566e7b',16);stroke(arc,'#354e5b',11);stroke(arc.map(([x,y])=>[x,y-1.4]),'#9ab2bd',1.8);
+   const cast=grad(tool([-37,-15]),tool([6,28]),[[0,'#8fa8b3'],[.48,'#506875'],[1,'#263f4b']]);
+   fill([[-29,5],[-24,-13],[-7,-22],[10,-15],[14,-4],[5,22],[-12,25],[-26,16]].map(tool),cast,dark,1.5);
+   stroke([tool([-24,8]),tool([-14,-11]),tool([2,-14]),tool([7,-7]),tool([0,14])],'#adc1c9',1.5);
+   fill([[-18,2],[-10,-9],[3,-8],[0,3],[-6,13]].map(tool),'#2b434f','#78929e',1);
+   const pad=[[-44,8],[-15,8],[-12,0],[-45,0]].map(tool);
+   fill(pad,grad(tool([-42,0]),tool([-40,8]),[[0,'#b0c1c7'],[.38,'#637d88'],[1,'#334b57']]),dark,1.5);
+   if(working){ctx.save();ctx.globalAlpha=planted?.58:.25;fill(pad,accent,gold,2.5);ctx.restore();}
+   for(let i=0;i<6;i++){stroke([tool([-42+i*5,1]),tool([-39+i*5,1])],'#203b49',2.6);stroke([tool([-42+i*5,-.5]),tool([-39+i*5,-.5])],'#ecf2f3',1.1)}
+   // Shoe angle ticks are indicative only; source/manufacturer markings govern real work.
+   for(const deg of [10,22.5,30,45,60,90]){const v=PI/2+deg*PI/180;stroke([tool([(r-15)*Math.cos(v),(r-15)*Math.sin(v)]),tool([(r-10)*Math.cos(v),(r-10)*Math.sin(v)])],deg===a.angle?gold:'#c4d4d8',deg===a.angle?2:1)}
+   stroke([g.handleBase,tool([0,-123])],dark,12);stroke([g.handleBase,tool([0,-123])],'#738b98',9);stroke([tool([-2,-14]),tool([-2,-123])],'#d2e0e4',2.2);
+   stroke([tool([0,-85]),tool([0,-124])],dark,15);stroke([tool([0,-88]),tool([0,-122])],grad(tool([-6,-105]),tool([6,-105]),[[0,'#b47724'],[.45,'#ecc16c'],[1,'#945e19']]),11);
+   for(let i=0;i<6;i++)stroke([tool([-4,-91-i*5]),tool([4,-91-i*5])],'#805827',1);
+   // Hook embraces the free leg; the index sits at the selected pencil mark.
+   stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4]),tool([16,r+3]),tool([11,r+5])],dark,8);
+   stroke([tool([-3,r-8]),tool([10,r-8]),tool([16,r-4])],'#a7bac3',4);
+   if(a.symbol==='↑')stroke([tool([-4,r-13]),tool([0,r-4]),tool([4,r-13])],gold,2.7);else{const q=tool([0,r-9]);text(a.symbol,q[0],q[1]+3,gold,15,12)}
+   ctx.restore();
    }
    const m=g.mark;ctx.fillStyle=gold;ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(m[0],m[1],4.5,0,2*PI);ctx.fill();ctx.stroke();
    if(phase==='align'){
     if(Math.hypot(g.index[0]-m[0],g.index[1]-m[1])>3)arrow(g.index,m,accent,1.5);
     const spot=tool([15,r-4]),cx=clamp(spot[0]+dir*40,48,312);
     callout(L[3],spot,cx,clamp(spot[1]-33,112,305),accent,92);
-    text('M'+a.mark+' · '+a.symbol,clamp(m[0]+dir*22,42,318),m[1]-14,accent,100,12);
+    text('M'+a.mark+' · '+a.symbol,clamp(m[0]+dir*22,57,303),m[1]-14,accent,100,12);
    }
-   // Cropped work boot and lower trouser leg: a clear, schematic placement guide.
+   // Workwear illustrations are schematic lower limbs; keep the pressure sole centered on the tread.
    function boot(at,tilt,alpha=1,muted=false){
     ctx.save();ctx.globalAlpha=alpha;ctx.translate(...at);ctx.scale(dir,1);ctx.rotate(tilt);
-    fill([[-10,-16],[-12,-43],[3,-43],[7,-19],[11,-15]],muted?'#71818d':'#314b60',dark,1);
-    ctx.beginPath();ctx.moveTo(-13,-19);ctx.lineTo(3,-19);ctx.lineTo(8,-10);ctx.quadraticCurveTo(22,-11,24,-4);ctx.lineTo(24,0);ctx.lineTo(-16,0);ctx.lineTo(-16,-8);ctx.quadraticCurveTo(-16,-15,-13,-19);ctx.closePath();ctx.fillStyle=muted?'#77818a':'#af8150';ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=1.5;ctx.stroke();
-    stroke([[-16,0],[24,0]],dark,4);stroke([[4,-12],[13,-12]],light,1.5);stroke([[1,-16],[9,-16]],light,1.5);ctx.restore();
+    fill([[-12,-17],[-13,-48],[3,-48],[6,-22],[10,-17]],grad([-13,-38],[8,-38],[[0,muted?'#687783':'#243b4d'],[.64,muted?'#91a0a9':'#476477'],[1,'#2d4453']]),dark,1);
+    stroke([[-7,-46],[-5,-22]],muted?'#aab5bd':'#6c8798',1.2);
+    ctx.beginPath();ctx.moveTo(-13,-19);ctx.lineTo(3,-19);ctx.lineTo(8,-11);ctx.quadraticCurveTo(20,-11,22,-5);ctx.lineTo(23,-1);ctx.lineTo(-15,-1);ctx.lineTo(-15,-9);ctx.quadraticCurveTo(-16,-16,-13,-19);ctx.closePath();
+    ctx.fillStyle=grad([-13,-15],[20,-1],[[0,muted?'#697782':'#795130'],[.46,muted?'#a4afb6':'#ba9159'],[1,muted?'#85929a':'#8b6238']]);ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=1.4;ctx.stroke();
+    stroke([[-15,-1],[23,-1]],dark,4);
+    for(let x=-12;x<23;x+=5)stroke([[x,0],[x+2,1]],'#536673',1.2);
+    stroke([[3,-12],[12,-12]],'#e5d7bf',1.7);stroke([[1,-16],[9,-16]],'#e5d7bf',1.7);stroke([[15,-8],[20,-6]],'#d5b98a',1.2);ctx.restore();
    }
-   const working=phase==='stance'||phase==='bend',finished=phase==='complete';
-   if(working){
-    // One supporting foot stays on the floor. The pressure foot moves onto the pedal.
-    boot(mirror([43,g.ground-2]),0,.8,true);
-    const foot=g.foot;
-    if(phase==='stance'&&stance<.98)stroke([foot,g.pedal],accent,2,[4,4]);
-    ctx.save();ctx.globalAlpha=.75;ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(...g.pedal,15,0,2*PI);ctx.stroke();ctx.restore();
-    boot(foot,-theta);
-    {
-     const q=[foot[0],foot[1]-28];arrow([q[0],q[1]-37],q,accent,3);
-     const px=clamp(q[0]-dir*58,52,308),py=clamp(q[1]-42,116,290);
-     if(phase==='stance')callout(L[4],g.pedal,px,py,accent,100);else text(L[6],px,py,accent,106,11);
-     // A compact glove encloses the handle; the handle is guided rather than used as a long lever.
+   if(working||releasing){
+    const withdraw=releasing?clamp(release/.55,0,1):0;
+    const foot=releasing?[g.foot[0]+(g.footStart[0]-g.foot[0])*withdraw,g.foot[1]+(g.footStart[1]-g.foot[1])*withdraw-24*Math.sin(PI*withdraw)]:g.foot;
+    if(phase==='stance'&&!planted)stroke([foot,g.contact],accent,2,[4,4]);
+    if(working){ctx.save();ctx.globalAlpha=.78;ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(...g.pedal,15,0,2*PI);ctx.stroke();ctx.restore();}
+    boot(foot,-theta*(1-withdraw),releasing?1-withdraw:1);
+    if(working){
+     const q=[g.pedal[0],g.pedal[1]-30],px=clamp(q[0]-dir*56,60,300),py=clamp(q[1]-42,116,290);
+     if(planted){arrow([q[0],q[1]-31],[g.pedal[0],g.pedal[1]-7],accent,2.7);text(L[6],px,py,accent,106,11);}
+     else callout(L[4],g.pedal,px,py,accent,100);
+     // Gloved hand wraps the handle; the cuff shows the direction of the guiding arm.
      ctx.save();ctx.translate(...g.grip);ctx.scale(dir,1);ctx.rotate(-theta);
-     fill([[-14,-12],[-6,-12],[-6,-7],[5,-8],[8,-4],[7,9],[-5,11],[-12,4]],'#d7aa65',dark,1.6);
-     stroke([[-4,-3],[5,-3]],dark,1);stroke([[-4,2],[5,2]],dark,1);stroke([[-4,7],[5,7]],dark,1);ctx.restore();
-     const steep=theta>PI/4,hx=clamp(g.grip[0]+dir*(steep?-18:48),48,312),hy=clamp(g.grip[1]-(steep?54:19),113,306);
+     fill([[-22,-9],[-11,-12],[-10,10],[-22,12]],'#435e70',dark,1.4);
+     fill([[-14,-12],[-6,-12],[-6,-7],[5,-8],[9,-4],[8,9],[-5,12],[-12,4]],grad([-14,-12],[8,9],[[0,'#f1ce8e'],[.55,'#c59651'],[1,'#97672e']]),dark,1.6);
+     stroke([[-4,-3],[6,-3]],dark,1);stroke([[-4,2],[6,2]],dark,1);stroke([[-4,7],[6,7]],dark,1);ctx.restore();
+     const steep=theta>PI/4,hx=clamp(g.grip[0]+dir*(steep?-18:48),59,301),hy=clamp(g.grip[1]-(steep?54:19),115,306);
      callout(L[5],g.grip,hx,hy,accent,102);
     }
    }
@@ -652,7 +674,7 @@ if(file==="virtual-building.html"){
     const tip=[center[0]+dir*rad*Math.sin(v),center[1]-rad*Math.cos(v)];stroke([center,tip],orange,3);ctx.beginPath();ctx.arc(...tip,4.5,0,2*PI);ctx.fillStyle=gold;ctx.fill();
     const path=[];for(let i=0;i<=22;i++){const v=-PI/2+i*PI/22;path.push([center[0]+dir*(rad+8)*Math.cos(v),center[1]+(rad+8)*Math.sin(v)])}
     stroke(path,accent,1.5);arrow(path.at(-2),path.at(-1),accent,1.5);text(Math.round(a.roll*rp)+'° / '+a.roll+'°',center[0],center[1]+51,accent,110,12);
-   }else if(phase==='bend'||finished){
+   }else if(phase==='bend'||releasing||finished){
     // Angle gauge is explicitly a model reading, not a measured or compensated field angle.
     const cx=dir>0?307:53,cy=121;ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1;ctx.beginPath();if(typeof ctx.roundRect==="function")ctx.roundRect(cx-41,cy-18,82,34,8);else ctx.rect(cx-41,cy-18,82,34);ctx.fill();ctx.stroke();
     text(Number((a.angle*p).toFixed(1))+'° / '+Number(a.angle.toFixed(2))+'°',cx,cy+3,accent,76,12);
@@ -663,9 +685,13 @@ if(file==="virtual-building.html"){
      for(let i=0;i<=24;i++){const v=theta*i/24;guide.push([mark[0]+dir*rad*Math.cos(v),mark[1]-rad*Math.sin(v)])}
      stroke(guide,accent,1.8);
      const mid=[mark[0]+dx*.55,mark[1]+dy*.55],base=[mid[0]+dy/len*11,mid[1]-dx/len*11];
-     stroke([[base[0]-dx/len*19,base[1]-dy/len*19],[base[0]+dx/len*19,base[1]+dy/len*19]],dark,8);
-     stroke([[base[0]-dx/len*16,base[1]-dy/len*16],[base[0]+dx/len*16,base[1]+dy/len*16]],gold,5);
-     ctx.fillStyle=dark;ctx.beginPath();ctx.arc(base[0],base[1],2,0,2*PI);ctx.fill();
+     // The little instrument is a model-angle check, not a real bubble reading.
+     // A plumb-vial illustration is shown only for a model 90-degree stub.
+     ctx.save();ctx.translate(...base);ctx.rotate(Math.atan2(dy,dx));ctx.fillStyle=dark;ctx.fillRect(-23,-5,46,10);ctx.fillStyle=gold;ctx.fillRect(-21,-4,42,8);
+     ctx.fillStyle='#1f333e';ctx.fillRect(-11,-3,22,6);
+     if(Math.abs(a.angle-90)<1e-6){ctx.fillStyle='#d9edb0';ctx.fillRect(-9,-2,18,4);ctx.fillStyle='#f5ffe5';ctx.beginPath();ctx.ellipse(0,0,3.6,1.8,0,0,2*PI);ctx.fill();stroke([[-5,-2],[-5,2]],'#537245',.7);stroke([[5,-2],[5,2]],'#537245',.7);}
+     else{ctx.fillStyle='#d5efea';ctx.fillRect(-8,-2,16,4);stroke([[-6,0],[6,0]],'#276b62',1);}
+     ctx.restore();
     }
    }
    ctx.restore();return g;
@@ -674,13 +700,13 @@ if(file==="virtual-building.html"){
  })();
  // Timeline time is independent of rendering, playback speed and zoom.
  function emtTimeline(hasRoll,mode){
-  const tech=mode==="technique",rotate=hasRoll?(tech?1000:mode==="3d"?700:0):0,align=tech?1200:mode==="3d"?800:0,stance=tech?1100:0,bend=tech?2200:1400,pre=rotate+align+stance,duration=pre+bend;
+  const tech=mode==="technique",rotate=hasRoll?(tech?1000:mode==="3d"?700:0):0,align=tech?1200:mode==="3d"?800:0,stance=tech?1100:0,bend=tech?2200:1400,release=tech?1000:0,pre=rotate+align+stance,endBend=pre+bend,duration=endBend+release;
   const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
-  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/align):1,stance:stance?ease((t-rotate-align)/stance):1,phase:t<rotate?"roll":t<rotate+align?"align":t<pre?"stance":t<duration?"bend":"complete"}};
+  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/align):1,stance:stance?ease((t-rotate-align)/stance):1,release:release?ease((t-endBend)/release):1,phase:t<rotate?"roll":t<rotate+align?"align":t<pre?"stance":t<endBend?"bend":t<duration?"release":"complete"}};
   const starts={roll:0,align:rotate,stance:rotate+align,bend:pre,complete:duration};
-  // Preserve normalized bend progress when switching views. Setup phases restart.
-  const from=(t,other)=>{const old=other.sample(t);return old.t===0||old.t<other.pre?0:pre+Math.min(bend,(old.t-other.pre)/other.bend*bend)};
-  return {rotate,align,stance,bend,pre,duration,starts,sample,from};
+  // Completed/released bends stay complete on a view switch; setup phases restart.
+  const from=(t,other)=>{const old=other.sample(t);return old.t===0||old.t<other.pre?0:old.p===1?duration:pre+Math.min(bend,(old.t-other.pre)/other.bend*bend)};
+  return {rotate,align,stance,bend,release,pre,endBend,duration,starts,sample,from};
  }
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
  let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1;
@@ -751,7 +777,7 @@ if(file==="virtual-building.html"){
    const rateText=playbackRate+"×";if(speedValue.textContent!==rateText){speedValue.textContent=rateText;speed.setAttribute("aria-label",playbackLabels[1]+" · "+rateText);speed.title=playbackLabels[1]}
    canvas.dataset.time=String(Math.round(currentTime));canvas.dataset.duration=String(timeline.duration);canvas.dataset.playbackRate=String(playbackRate);
   }
-  function renderAt(ms){const state=timeline.sample(ms);currentTime=state.t;lastTime=state.t;paint(state.p,state.rp,state.alignment,state.stance,state.phase);syncTransport()}
+  function renderAt(ms){const state=timeline.sample(ms);currentTime=state.t;lastTime=state.t;paint(state.p,state.rp,state.alignment,state.stance,state.phase,state.release);syncTransport()}
   function seek(ms){stop();renderAt(ms)}
   function cycleSpeed(){
    const wasPlaying=Boolean(frame);stop();const rates=[.5,1,1.5];playbackRate=rates[(rates.indexOf(playbackRate)+1)%rates.length];syncTransport();if(wasPlaying)startPlayback()
@@ -764,7 +790,7 @@ if(file==="virtual-building.html"){
    const current=phaseNodes.findIndex(o=>o.id===id);
    for(const [i,o] of phaseNodes.entries()){const state=i<current?"done":i===current?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
   }
-  function paint(p,rp=1,alignment=1,stance=1,phase="complete"){
+  function paint(p,rp=1,alignment=1,stance=1,phase="complete",release=1){
    const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",teaching=viewMode==="technique",height=teaching?376:in3d?342:252;
    if(canvas.height!==height*2)canvas.height=height*2;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
@@ -777,15 +803,18 @@ if(file==="virtual-building.html"){
    tube([[20,41],[340,41]]);path([[origin,24],[origin,63]],ink,1.5);label(origin,76,"0″");
    s.a.forEach((v,i)=>{const m=x(v);path([[m,29],[m,53]],i===a.id?accent:"#778c96",i===a.id?4:1.5);if(i===a.id)label(Math.min(333,Math.max(27,m)),21,"M"+a.mark,accent)});
    const mark=x(a.value);path([[origin,62],[mark,62]],accent,1.5);ctx.fillStyle=accent;ctx.beginPath();ctx.arc(mark,62,3,0,Math.PI*2);ctx.fill();
+   if(teaching)label(180,77,"M"+a.mark+" = "+frac(a.value),accent);
    path([[15,89],[345,89]],line,1);
    const shape=profile.shape(selected,p),{points,marks}=shape,[minX,minY,maxX,maxY]=profile.bounds;
    let elevation=shape.elevation;
    if(teaching){
     label(180,106,techniqueLabels[16]);
-    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels);
+    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels,release);
     canvas.dataset.techniqueDirection=a.hook<0?"left":a.hook>0?"right":"unspecified";
     canvas.dataset.stanceProgress=String(Math.round(stance*100));
-    const stageText=techniqueLabels[{roll:15,align:12,stance:11,bend:13,complete:14}[phase]];
+    canvas.dataset.releaseProgress=String(Math.round(release*100));
+    canvas.dataset.footContact=String((phase==="stance"&&stance>=.97)||phase==="bend");
+    const stageText=techniqueLabels[{roll:15,align:12,stance:11,bend:13,release:14,complete:14}[phase]];
     if(instruction.textContent!==stageText)instruction.textContent=stageText;
    }else if(in3d){
     label(180,106,profileLabels[0]+" · 3D");
@@ -816,7 +845,7 @@ if(file==="virtual-building.html"){
    }
    const finished=marks.filter(m=>m.amount===1).length;
    label(180,height-6,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
-   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=phase;phaseState(phase);
+   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=phase;phaseState(phase==="release"?"complete":phase);
    canvas.dataset.completed=String(finished);canvas.dataset.bends=String(marks.length);
    const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
    status.value=phase==="roll"?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":phase==="align"?phaseLabels[4]+" M"+a.mark+" · "+a.symbol:phase==="stance"?techniqueLabels[2]:Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";

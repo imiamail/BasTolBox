@@ -123,6 +123,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await animationTab.click();await steps.waitFor();
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  assert.equal(await p.locator('#form').isVisible(),false);
+ assert.equal(await p.locator('#quick').isVisible(),false);
  assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
  assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).overflowY),'visible');
  assert.equal(await p.locator('#mb-emt-animation-notice').isVisible(),false);
@@ -148,9 +149,11 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await steps.locator('[data-emt-phase=stance]').click();
  assert.equal(await profile.getAttribute('data-phase'),'stance');
  assert.equal(await profile.getAttribute('data-stance-progress'),'0');
+ assert.equal(await profile.getAttribute('data-foot-contact'),'false');
  const raisedFoot=await profile.evaluate(n=>n.toDataURL());
  await steps.locator('[data-emt-phase=bend]').click();
  assert.equal(await profile.getAttribute('data-stance-progress'),'100');
+ assert.equal(await profile.getAttribute('data-foot-contact'),'true');
  assert.equal(await profile.getAttribute('data-phase'),'bend');
  assert.notEqual(await profile.evaluate(n=>n.toDataURL()),raisedFoot);
  await steps.locator('[data-emt-phase=align]').click();
@@ -217,7 +220,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='stance',{},{timeout:10000});
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='bend',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-stance-progress'),'100');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='release',{},{timeout:10000});
+ assert.equal(await profile.getAttribute('data-foot-contact'),'false');
+ assert.equal(await profile.getAttribute('data-completed'),'2');
+ assert.equal(await steps.locator('[data-emt-phase=complete]').getAttribute('aria-current'),'step');
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='complete',{},{timeout:10000});
+ assert.equal(await profile.getAttribute('data-release-progress'),'100');
  await steps.locator('[data-emt-view="3d"]').click();
  // Manual timeline, explicit stage jumps and pause/resume at any speed.
  const scrub=steps.locator('[data-emt-scrub]'),speed=steps.locator('[data-emt-speed]');
