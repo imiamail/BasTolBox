@@ -25,3 +25,40 @@
  .ls-study-reading,.ls-study-quiz{max-height:max(300px,calc(100dvh - 250px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 }
 @media print{.ls-study-desk{display:block}.ls-study-switch{display:none}.ls-study-desk .ls-card{display:block!important;overflow:visible;max-height:none}.ls-study-reading .ls-block[hidden]{display:block!important}}
+
+/* HVAC academy shares the study-desk layout with the general Academy. */
+.hv-study-desk .hv-study-quiz{min-width:0}
+.hv-study-desk .hv-study-quiz>.ls-card{box-shadow:none}
+.hv-study-visual .hv-photo{margin:0 0 10px}
+.hv-study-visual .hv-photo img{max-height:190px;object-fit:contain}
+.hv-study-desk .hv-diagram{margin:8px 0;padding:10px;border-radius:10px}
+.hv-study-desk .ls-block{margin:8px 0;padding:12px}
+.hv-question-reference{margin:8px 0 12px;padding:8px 10px;border:1px solid #d4dfe7;border-radius:9px;background:#f5f8fb}
+.hv-question-reference summary{cursor:pointer;font-weight:650;min-height:32px}
+.hv-question-reference .hv-photo img{max-height:150px}
+.hv-question-reference .hv-diagram{margin:8px 0}
+.hv-study-desk .hv-start-test button{width:100%}
+.ls-main .ls-study-switch button{min-height:42px;border-radius:8px;font-size:13px;line-height:1.25}
+.ls-main .ls-study-switch button[aria-pressed=true]{background:#dcecf4;color:#154e66;border-color:#b7d5e3}
+.ls-main .ls-tabs{gap:5px;margin:8px 0 12px;padding:5px;background:#e7edf2;border:1px solid #d4dfe7;border-radius:10px}
+.ls-main .ls-tabs button{min-height:44px;border-radius:8px;padding:8px;font-size:14px}
+.ls-main .ls-tabs button[aria-pressed=true]{background:#dcecf4;color:#154e66;border-color:#b7d5e3}
+.ls-header{min-height:54px;padding-block:7px}
+.hv-course{padding:12px;gap:5px}
+.hv-course .hv-photo{margin:0 0 6px}
+.hv-course .hv-photo img{max-height:155px}
+.hv-course h3{margin:3px 0}
+.hv-course p{font-size:13px;line-height:1.45;margin:3px 0 8px}
+.hv-course button{margin-block-start:auto}
+@media(min-width:721px){#hv-content>.ls-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:9px;max-height:max(350px,calc(100dvh - 225px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:720px){
+ .ls-main .ls-study-switch button{font-size:12px;padding:6px}
+ .hv-course .hv-photo img{max-height:120px}
+ #hv-content>.ls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:max(330px,calc(100dvh - 250px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .hv-course{padding:9px;overflow-wrap:anywhere}
+ .hv-course h3{font-size:15px}
+ .hv-course button{width:100%;padding:6px;font-size:13px}
+ .hv-study-desk .hv-study-quiz{overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:340px){#hv-content>.ls-grid{grid-template-columns:minmax(0,1fr)}}
+@media print{#hv-content>.ls-grid{max-height:none;overflow:visible}.hv-question-reference{display:block}}

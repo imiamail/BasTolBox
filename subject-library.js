@@ -162,8 +162,8 @@ function navigator(groups,root,initial,keepPosition=false){
  function labels(){label.textContent=tr(1);for(let i=0;i<groups.length;i++)select.options[i].textContent=groups[i].label();count.textContent=(active+1)+" / "+groups.length}
  groups.forEach((g,i)=>{const o=document.createElement("option");o.value=i;select.append(o);for(const n of g.nodes)n.classList.add("mb-workspace-content")});
  function show(i){if(!Number.isInteger(i)||!groups[i])return;active=i;for(const [j,g] of groups.entries())for(const n of g.nodes)n.classList.toggle("mb-workspace-inactive",j!==i);select.value=String(i);labels();requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))}
- select.addEventListener("change",()=>show(Number(select.value)));
- function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}))}}
+ select.addEventListener("change",()=>{show(Number(select.value));window.scrollTo({top:0,left:0,behavior:"instant"})});
+ function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true;requestAnimationFrame(()=>{if(groups[i].nodes.includes(target))window.scrollTo({top:0,left:0,behavior:"instant"});else target.scrollIntoView({block:"nearest",behavior:"instant"})})}}
  window.addEventListener("hashchange",reveal);
  document.addEventListener("click",e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;let target;try{target=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true}});
  new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});

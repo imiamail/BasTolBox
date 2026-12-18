@@ -1835,6 +1835,10 @@ jobs:
               assert.equal(await p.locator('.hv-course').count(),13);
               await p.locator('#hv-tabs button').nth(0).click();
               await p.locator('.hv-course').first().locator('button').click();
+              await p.locator('[data-hv-view=logic]').click();
+              assert.equal(await p.locator('.hv-study-reading .ls-block:visible').count(),1);
+              await p.locator('[data-hv-view=system]').click();
+              assert.equal(await p.locator('.hv-study-visual').isVisible(),true);
               for(const lang of ['uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
                 await p.locator('#language').selectOption(lang);assert.equal(await p.locator('.ls-block p').first().textContent(),await p.evaluate(l=>MB_HVAC_LOCALES.fund[l][0],lang));
               }

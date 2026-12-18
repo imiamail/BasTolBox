@@ -189,3 +189,35 @@ body.mb-dock-active main:has(>#search):has(>#groups)>#grid article{border-radius
  body.mb-dock-active main:has(#editor)>.hero img{max-height:72px}
  body.mb-dock-active main#top>.hero .hero-art{max-height:90px;overflow:hidden}
 }
+
+/* Common reference desk: fixed-height catalog areas, compact headers, consistent controls. */
+body.mb-dock-active .is-main{display:block}
+body.mb-dock-active main#top>.hero{background:#233747;display:block;padding:12px 16px}
+body.mb-dock-active main#top>.hero .hero-art,body.mb-dock-active main#top>.hero .hero-stats,body.mb-dock-active main#top>.hero .eyebrow{display:none}
+body.mb-dock-active main#top>.hero .hero-actions{gap:5px;margin-block:8px 0}
+body.mb-dock-active main#top>.hero .hero-actions a{min-height:40px;border-radius:8px;padding:8px 10px;font-size:12px}
+body.mb-dock-active main#top>.mb-workspace-content{border-radius:12px;box-shadow:none;overflow-anchor:none;min-width:0}
+body.mb-dock-active main:has(>#search):has(>#groups){max-width:1440px;padding:10px clamp(10px,2vw,22px)}
+body.mb-dock-active main:has(>#search):has(>#groups)>h1{font-size:clamp(23px,3vw,30px);margin:0 0 4px;color:#233747}
+body.mb-dock-active main:has(>#search):has(>#groups)>#intro,body.mb-dock-active main:has(>#search):has(>#groups)>#photo-note{margin:4px 0;font-size:13px}
+body.mb-dock-active main:has(>#search):has(>#groups)>#groups{display:flex;gap:4px;margin:7px 0}
+body.mb-dock-active main:has(>#search):has(>#groups)>#groups button{flex:0 1 auto;min-height:40px;border-color:#d4dfe7;color:#233747;padding:6px 10px;font-size:13px}
+body.mb-dock-active main:has(>#search):has(>#groups)>#groups button[aria-pressed=true]{background:#dcecf4;color:#154e66;border-color:#b7d5e3}
+body.mb-dock-active main:has(>#search):has(>#groups)>#grid{gap:8px;overflow-anchor:none}
+body.mb-dock-active main:has(>#search):has(>#groups)>#count{margin:5px 0;font-size:12px}
+body.mb-dock-active main:has(>#search):has(>#groups)>#grid article{border-color:#d4dfe7;padding:10px}
+body.mb-dock-active main:has(>#search):has(>#groups)>#grid .photo{margin-bottom:5px}
+body.mb-dock-active main:has(>#search):has(>#groups)>#grid article p{margin:6px 0;font-size:13px;line-height:1.45}
+body.mb-dock-active main:has(>#search):has(>#groups)>#grid .path{color:#154e66;background:#e9f1f6}
+@media(min-height:650px){
+ body.mb-dock-active main#top>.mb-workspace-content{max-height:max(330px,calc(100dvh - 245px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ body.mb-dock-active main:has(>#search):has(>#groups)>#grid{max-height:max(300px,calc(100dvh - 290px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start}
+}
+@media(max-width:550px){
+ body.mb-dock-active main:has(>#search):has(>#groups)>#groups button{flex:1 1 24%;font-size:12px;padding:6px;min-width:0}
+ body.mb-dock-active main:has(>#search):has(>#groups)>#grid article{padding:8px;overflow-wrap:anywhere}
+ body.mb-dock-active main:has(>#search):has(>#groups)>#grid .photo img{height:110px}
+}
+@media print{
+ body.mb-dock-active main#top>.mb-workspace-content,body.mb-dock-active main:has(>#search):has(>#groups)>#grid{max-height:none;overflow:visible}
+}
