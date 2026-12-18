@@ -22,3 +22,55 @@
 
 /* Primary 3D studio launch; distinct from the training map. */
 #home-pane #mb-3d-entry{grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr);background:linear-gradient(132deg,#102a3c,#166b68)!important;border-color:#64c4b2!important;min-height:126px;padding:15px!important;margin:10px 0!important;border-radius:19px!important}#home-pane #mb-3d-entry h2{font-size:clamp(19px,3.4vw,29px)!important;margin:0 0 6px!important;overflow-wrap:anywhere}#home-pane #mb-3d-entry p{font-size:13px!important;margin:0 0 7px!important;overflow-wrap:anywhere}#home-pane #mb-3d-entry img{max-height:110px;object-fit:contain}#home-pane #mb-3d-entry .mb-path-action{background:#e5fff4;color:#104941;padding:8px 12px;border:0;font-size:13px;margin:3px 0 0}@media(max-width:340px){#home-pane #mb-3d-entry{grid-template-columns:minmax(0,1fr)}#home-pane #mb-3d-entry img{display:none}}
+
+
+/* Desktop dashboard and compact mobile launchpad. Keep all original destinations. */
+body>main #home-pane .welcome-hero{border-radius:12px!important;margin:0 0 12px!important;grid-template-columns:minmax(0,1.8fr) minmax(0,.65fr)!important;box-shadow:none!important;background:#1d3448!important}
+body>main #home-pane .welcome-copy{padding:clamp(14px,2.1vw,26px)!important;background:#1d3448!important}
+body>main #home-pane .welcome-copy h1{font-size:clamp(23px,3.1vw,34px)!important;line-height:1.16!important;margin:0 0 6px!important}
+body>main #home-pane .welcome-copy p{font-size:13px!important;line-height:1.45!important;margin:4px 0!important}
+body>main #home-pane .welcome-visual{background:#dfe9ef!important}
+body>main #home-pane .welcome-visual img{max-height:154px!important;width:100%;object-fit:contain!important}
+body>main #home-pane .welcome-stats{padding:9px 12px!important}
+#home-pane #mb-3d-entry,#home-pane #mb-academy-entry{box-sizing:border-box;vertical-align:top;min-width:0;border-radius:12px!important;box-shadow:none!important;margin:0 0 10px!important}
+#home-pane #mb-3d-entry{background:#233d50!important;border:1px solid #36576a!important;padding:14px!important;min-height:124px}
+#home-pane #mb-academy-entry{background:#244b50!important;border:1px solid #3a686c!important;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr);align-items:center}
+#home-pane #mb-academy-entry .academy-copy{padding:14px;gap:4px}
+#home-pane #mb-academy-entry h2,#home-pane #mb-3d-entry h2{font-size:clamp(18px,2.8vw,24px)!important;line-height:1.2!important;overflow-wrap:anywhere}
+#home-pane #mb-academy-entry img{width:100%;height:100%;max-height:130px;min-height:0;object-fit:cover}
+#home-pane #mb-academy-entry .academy-cta,#home-pane #mb-3d-entry .mb-path-action{min-height:0;font-size:12px;padding:5px 8px;margin:2px 0;background:#e0f0f2;color:#174653}
+#home-pane #mb-academy-entry p,#home-pane #mb-3d-entry p{font-size:12px!important;line-height:1.4}
+#home-pane #mb-paths{gap:9px;margin:0 0 12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#home-pane #mb-paths>.mb-path-card,#home-pane #mb-paths>.mb-path-card[data-path=building],#home-pane #mb-paths>.mb-path-card[data-path=markup]{grid-column:auto;grid-template-columns:minmax(0,1fr) 64px;gap:10px;background:var(--mb-paper,#fff)!important;color:var(--mb-ink,#172a3a)!important;border:1px solid var(--mb-line,#d4dfe7)!important;border-radius:12px!important;min-height:118px;padding:12px!important;box-shadow:none!important}
+#home-pane #mb-paths>.mb-path-card h2{font-size:17px!important;line-height:1.18!important;color:var(--mb-ink,#172a3a)!important}
+#home-pane #mb-paths>.mb-path-card p{font-size:12px!important;line-height:1.4!important;color:var(--mb-muted,#607180)!important}
+#home-pane #mb-paths>.mb-path-card img{max-height:62px;object-fit:contain;box-shadow:none;border-radius:8px}
+#home-pane #mb-paths .mb-path-action{color:#146b82;font-weight:700;font-size:12px}
+#home-pane #mb-paths .mb-quick{grid-column:1/-1;border-radius:12px;padding:12px}
+#home-pane #mb-paths .mb-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#home-pane #mb-paths .mb-quick-grid button,#home-pane #mb-paths .mb-quick-grid a{background:#f4f7fa;color:#234459;border:1px solid #d4dfe7;border-radius:8px;min-height:48px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:7px;font-size:12px}
+#home-pane #mb-paths .mb-quick-grid b{font-size:18px}
+@media(min-width:1000px){
+ #home-pane #mb-3d-entry,#home-pane #mb-academy-entry{display:inline-grid!important;width:calc(50% - 5px);min-height:154px}
+ #home-pane #mb-3d-entry{margin-inline-end:10px!important}
+}
+@media(max-width:1000px){#home-pane #mb-paths{grid-template-columns:repeat(2,minmax(0,1fr))}#home-pane #mb-paths .mb-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){
+ body>main #home-pane .welcome-hero{grid-template-columns:minmax(0,1fr) 68px!important}
+ body>main #home-pane .welcome-copy{padding:12px!important}
+ body>main #home-pane .welcome-copy h1{font-size:22px!important}
+ body>main #home-pane .welcome-visual img{max-height:90px!important}
+ body>main #home-pane .welcome-stats{padding:6px!important}
+ #home-pane #mb-3d-entry,#home-pane #mb-academy-entry{grid-template-columns:minmax(0,1fr) 78px!important;min-height:104px}
+ #home-pane #mb-3d-entry img,#home-pane #mb-academy-entry img{max-height:82px;min-height:0;display:block;object-fit:contain}
+ #home-pane #mb-paths>.mb-path-card,#home-pane #mb-paths>.mb-path-card[data-path=building],#home-pane #mb-paths>.mb-path-card[data-path=markup]{grid-template-columns:minmax(0,1fr);min-height:104px;padding:10px!important;gap:4px}
+ #home-pane #mb-paths>.mb-path-card img{grid-row:1;width:48px;height:32px;object-fit:contain}
+ #home-pane #mb-paths>.mb-path-card h2{font-size:15px!important;margin:2px 0!important}
+ #home-pane #mb-paths>.mb-path-card p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #home-pane #mb-paths .mb-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-color-scheme:dark){
+ body.home-active{--mb-ink:#e8f1f6;--mb-muted:#afc0cf;--mb-paper:#192a37;--mb-bg:#0e1b25;--mb-line:#364d60}
+ body.home-active #home-pane #mb-paths .mb-path-action{color:#8fd3e7}
+ body.home-active #home-pane #mb-paths .mb-quick-grid button,body.home-active #home-pane #mb-paths .mb-quick-grid a{background:#263e50;border-color:#436175;color:#e5f2fa}
+}
