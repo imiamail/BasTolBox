@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict');
+const AI=require('../mybas-ai-core.js');
+assert.equal(AI.langs.length,12);
+assert.equal(Object.keys(AI.features).length,10);
+const base={feature:'copilot',language:'ru',section:'automation',prompt:'Explain the thermostat'};
+for(const feature of Object.keys(AI.features))for(const language of AI.langs){
+ const req=AI.buildRequest({...base,feature,language});
+ assert.equal(req.language,language);
+ assert.equal(req.requirements.readOnly,true);
+ assert.equal(req.requirements.externalTools,false);
+}
+const ctx=[{kind:'equipment-label',text:'Example X1',secret:'do not copy'}];
+assert.throws(()=>AI.buildRequest({...base,context:ctx}));
+const req=AI.buildRequest({...base,feature:'vision',context:ctx,shareContext:true,secret:'do not copy'});
+assert.equal(req.requirements.sourceEvidence,true);
+assert.equal(req.requirements.humanReview,true);
+assert.equal(req.secret,undefined);
+assert.equal(req.context[0].secret,undefined);
+assert.ok(Object.isFrozen(req.context[0]));
+assert.equal(AI.buildRequest({...base,feature:'calculator'}).requirements.verifiedCalculator,true);
+assert.throws(()=>AI.buildRequest({...base,feature:'__proto__'}));
+assert.throws(()=>AI.buildRequest({...base,language:'invalid'}));
+assert.throws(()=>AI.buildRequest({...base,section:'invalid'}));
+assert.throws(()=>AI.buildRequest({...base,prompt:'x'.repeat(4001)}));
+assert.throws(()=>AI.buildRequest({...base,prompt:' '}));
+assert.throws(()=>AI.buildRequest({...base,context:Array(9).fill(ctx[0]),shareContext:true}));
+assert.throws(()=>AI.buildRequest({...base,context:[{kind:'password',text:'example'}],shareContext:true}));
+assert.throws(()=>AI.buildRequest({...base,context:Array(3).fill({kind:'user-note',text:'x'.repeat(6000)}),shareContext:true}));
+console.log('MyBAS AI request contract checks passed');

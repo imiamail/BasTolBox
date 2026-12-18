@@ -52,6 +52,10 @@ jobs:
           for(const file of fs.readdirSync('.').filter(p=>p.endsWith('.js')))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
           console.log('All root scripts, nine pages, local asset references and ten guide anchors OK');
           NODE
+      - name: Verify Field Intelligence domain core
+        run: node qa/field-intelligence-checks.cjs
+      - name: Verify shared MyBAS AI request contract
+        run: node qa/mybas-ai-checks.cjs
       - name: Verify BAS virtual lab model
         run: |
           node qa/bas-lab-checks.cjs
