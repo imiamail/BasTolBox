@@ -57,7 +57,7 @@ function anchorSelector(node){
  if(node.dataset.readingAnchor)return '[data-reading-anchor="'+CSS.escape(node.dataset.readingAnchor)+'"]';
  return null
 }
-const scrollPanelSelector="#form,#out,#field-guide,.ls-study-reading,.ls-study-quiz,#hv-content>.ls-grid,#ls-content>.ls-grid,main>.pane>.grid,main>.pane>.card,main#top>.mb-workspace-content,main:has(>#search):has(>#groups)>#grid";
+const scrollPanelSelector="#form,#out,#field-guide,.ls-study-reading,.ls-study-quiz,#hv-content>.ls-grid,#ls-content>.ls-grid,main>.pane>.grid,main>.pane>.card,main.vb-main .vb-work>section.vb-card,main.vb-main>.vb-live.mb-workspace-content,main.vb-main>#vb-ddc.mb-workspace-content,main#top>.mb-workspace-content,main:has(>#search):has(>#groups)>#grid";
 function visibleScrollPanels(){return qa(scrollPanelSelector).filter(n=>n.getClientRects().length)}
 function panelOffsets(){
  return visibleScrollPanels().map((n,i)=>({i,top:n.scrollTop,left:n.scrollLeft,selector:anchorSelector(n)})).filter(v=>v.top||v.left);
@@ -186,7 +186,20 @@ if(file==="virtual-building.html"){
  const work=main.querySelector(".vb-work");const entry=main.querySelector(".vb-3d-entry");
  const panels=[...main.querySelectorAll(":scope > section.vb-live,:scope > #vb-ddc")];
  const groups=[group([entry],()=>tr(2)),group([work],()=>tr(7)),...panels.map(n=>group([n],()=>heading(n)))].filter(g=>g.nodes.length);
- navigator(groups,entry||work,location.hash?0:0);
+ navigator(groups,entry||work,0);
+ if(work){
+  const cards=[...work.querySelectorAll(":scope > section.vb-card")];
+  if(cards.length===2){
+   const tabs=document.createElement("div");tabs.className="vb-work-switch";tabs.setAttribute("role","group");
+   const keys=["zones","equipment"],buttons=[];let current="zones";
+   function refresh(){tabs.setAttribute("aria-label",tr(7));for(const [i,b] of buttons.entries()){b.textContent=heading(cards[i]);b.setAttribute("aria-pressed",String(keys[i]===current))}}
+   function show(key){current=key;work.dataset.vbWorkView=key;refresh()}
+   for(const [i,key] of keys.entries()){const card=cards[i],b=document.createElement("button");card.id=card.id||"vb-"+key+"-panel";card.dataset.vbWorkPanel=key;b.type="button";b.dataset.vbWorkView=key;b.setAttribute("aria-controls",card.id);b.onclick=()=>show(key);buttons.push(b);tabs.append(b)}
+   work.prepend(tabs);show(current);
+   function revealWork(){let n;try{n=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(n){const i=cards.findIndex(c=>c===n||c.contains(n));if(i>=0)show(keys[i])}}
+   addEventListener("hashchange",revealWork);new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});revealWork();
+  }
+ }
 }else if(file==="installation-studio.html"){
  const model=main.querySelector("#build3d"),refs=main.querySelector(".is-grid"),practice=main.querySelector("#is-worksite-archive")||main.querySelector("#is-worksite"),learning=main.querySelector("#is-learning");
  navigator([group([model],()=>tr(2)),group([refs],()=>tr(3)),group([learning,practice],()=>tr(5))].filter(g=>g.nodes.length),model,0);
@@ -203,7 +216,8 @@ if(file==="virtual-building.html"){
    Short viewports and on-screen keyboards retain normal document scrolling. */
 (()=>{
  const main=document.querySelector("main");if(!main)return;
- const targets='main>.pane>.grid,main>.pane>.card,#ls-content>.ls-grid,#hv-content>.ls-grid,.ls-study-reading,.ls-study-quiz,main#top>.mb-workspace-content,main:has(>#search):has(>#groups)>#grid';
+ const targets='main>.pane>.grid,main>.pane>.card,main.vb-main .vb-work>section.vb-card,main.vb-main>.vb-live.mb-workspace-content,main.vb-main>#vb-ddc.mb-workspace-content,#ls-content>.ls-grid,#hv-content>.ls-grid,.ls-study-reading,.ls-study-quiz,main#top>.mb-workspace-content,main:has(>#search):has(>#groups)>#grid';
+ if(!/^(professional|learning-studio|hvac-academy|field-guides|fittings|virtual-building)\.html$/.test(location.pathname.split("/").pop()))return;
  let pending=false;
  function fit(){
   pending=false;
@@ -222,7 +236,7 @@ if(file==="virtual-building.html"){
   }
  }
  function schedule(){if(pending)return;pending=true;requestAnimationFrame(fit)}
- new MutationObserver(schedule).observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","aria-pressed","data-ls-view"]});
+ new MutationObserver(schedule).observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","aria-pressed","data-ls-view","data-vb-work-view"]});
  if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(schedule);observer.observe(main);const header=document.querySelector("body>header");if(header)observer.observe(header)}
  window.addEventListener("resize",schedule,{passive:true});window.visualViewport?.addEventListener("resize",schedule,{passive:true});
  schedule();

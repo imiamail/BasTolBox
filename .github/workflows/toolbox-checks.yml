@@ -130,6 +130,12 @@ jobs:
             await vbSwitch.selectOption('1');
             assert.equal(await p.locator('.vb-map').isVisible(),true);
             assert.equal(await p.locator('#vb-open-3d').isVisible(),false);
+            assert.equal(await p.locator('#devices').isVisible(),false);
+            await p.locator('.vb-work-switch [data-vb-work-view=equipment]').click();
+            assert.equal(await p.locator('.vb-map').isVisible(),false);
+            assert.equal(await p.locator('#devices').isVisible(),true);
+            await p.locator('.vb-work-switch [data-vb-work-view=zones]').click();
+            assert.equal(await p.locator('.vb-map').isVisible(),true);
             await vbSwitch.selectOption('0');
             assert.equal(await p.locator('#vb-open-3d').isVisible(),true);
             await p.locator('#language').selectOption('en');
@@ -190,7 +196,8 @@ jobs:
               await lab.locator('[data-build-action=sensor]').click();await lab.locator('[data-point="5"]').click();
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               assert.match(await lab.locator('[data-build-stats]').textContent(),/2.65$/);
-              // Parametric overview must preserve work in the room and stay within the mobile viewport.
+              // Full geometry and model+inspector checks use the desktop split; mobile switching is tested below.
+              await p.setViewportSize({width:960,height:844});
               await lab.locator('[data-build-designer=toggle]').click();
               assert.equal(await lab.getAttribute('data-build-overview'),'true');
               assert.equal(await lab.getAttribute('data-build-floors'),'5');
@@ -1401,17 +1408,33 @@ jobs:
               assert.equal(await lab.locator('[role=status]').textContent(),'Practice items: 4');
               await lab.locator('[data-build-action=start]').click();
               assert.equal(await lab.locator('canvas').isVisible(),false);
+              await p.setViewportSize({width:390,height:844});
               await p.goto('http://localhost:8082/index.html?lang=ru');
               await p.locator('#mb-3d-entry').click();
               await p.waitForFunction(()=>document.querySelector('#build3d')?.dataset.buildOverview==='true',{},{timeout:30000});
               assert.equal(await p.locator('#language').inputValue(),'ru');
               assert.equal(await p.locator('#build3d canvas').isVisible(),true);
+              assert.equal(await p.locator('#build3d .build3d-designer').isVisible(),false);
+              assert.equal(await p.locator('#build3d [data-build-handheld=model]').getAttribute('aria-pressed'),'true');
               await p.locator('#build3d [data-build-handheld=tools]').click();
               assert.equal(await p.locator('#build3d .build3d-designer').isVisible(),true);
               assert.equal(await p.locator('#build3d canvas').isVisible(),false);
+              assert.equal(await p.locator('#build3d .build3d-workspace-tabs').isVisible(),false);
+              assert.equal(await p.locator('#build-workspace-picker option').count(),7);
+              await p.locator('#build-workspace-picker').selectOption('project');
+              assert.equal(await p.locator('#build3d [data-build-workspace-panel=project]').isVisible(),true);
               await p.locator('#build3d [data-build-handheld=model]').click();
               assert.equal(await p.locator('#build3d canvas').isVisible(),true);
               assert.equal(await p.locator('#build3d .build3d-designer').isVisible(),false);
+              await p.locator('#build3d [data-build-handheld=tools]').click();
+              assert.equal(await p.locator('#build-workspace-picker').inputValue(),'project');
+              await p.setViewportSize({width:1280,height:900});
+              assert.equal(await p.locator('#build3d canvas').isVisible(),true);
+              assert.equal(await p.locator('#build3d .build3d-designer').isVisible(),true);
+              assert.equal(await p.locator('#build3d .build3d-workspace-tabs').isVisible(),true);
+              await p.setViewportSize({width:390,height:844});
+              assert.equal(await p.locator('#build3d canvas').isVisible(),false);
+              assert.equal(await p.locator('#build-workspace-picker').inputValue(),'project');
             }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           NODE

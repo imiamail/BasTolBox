@@ -238,3 +238,42 @@ body.mb-dock-active .mb-workspace-switch select{font-weight:650}
 body.mb-dock-active #hv-backup-tools{margin:5px 0 8px;padding:0 10px;background:var(--mb-work-surface);border:1px solid var(--mb-work-line);border-radius:10px;color:var(--mb-work-ink)}
 body.mb-dock-active #hv-backup-tools>summary{min-height:44px;display:list-item;padding:11px 0;box-sizing:border-box;cursor:pointer;font-size:13px;font-weight:650;line-height:1.5}
 body.mb-dock-active #hv-backup-tools[open] .hv-exam-modes{padding:0 0 9px}
+
+/* Simulation workspace: a compact model and tools split on handhelds. */
+body.mb-dock-active .is-main:has(#build3d[data-build-overview=true]:not(.mb-workspace-inactive))>.is-hero{padding:8px 12px;margin-bottom:7px}
+body.mb-dock-active .is-main:has(#build3d[data-build-overview=true]:not(.mb-workspace-inactive))>.is-hero p{display:none}
+body.mb-dock-active #build3d:not(.build3d-focus):not(.build3d-expanded) h2{font-size:clamp(20px,2.5vw,26px);line-height:1.2}
+body.mb-dock-active #build3d .build3d-intro{font-size:12px;line-height:1.45;margin:4px 0 6px}
+body.mb-dock-active #build3d .build3d-launchbar{gap:5px;margin:5px 0}
+body.mb-dock-active #build3d .build3d-launchbar button{min-height:44px;padding:6px 10px;border-radius:9px;font-size:13px}
+body.mb-dock-active #build3d .build3d-status{margin:4px 0 8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+body.mb-dock-active #build3d .build3d-status:empty{display:none}
+@media(min-width:900px) and (min-height:680px){
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) :is(.build3d-viewport,.build3d-designer){max-height:var(--build3d-room,min(680px,calc(100dvh - 185px)))}
+}
+@media(max-width:899px){
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-handheld-nav:not([hidden]){position:sticky;top:0;z-index:12;background:var(--paper);box-shadow:0 2px 8px #132b3c12}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-workspace-nav{display:none!important}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-inspector-head{padding:0 0 7px;border-bottom:1px solid var(--line);gap:4px}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-inspector-head h3{display:none}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-inspector-head select{font-size:16px}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-viewport{display:flex;flex-direction:column;gap:4px}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-viewport-head{order:-2;padding:2px 3px}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-canvas{order:-1;flex:none;height:clamp(185px,calc(var(--build3d-room,52dvh) - 55px),440px);border-radius:9px}
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-viewport,body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) .build3d-designer{max-height:var(--build3d-room,max(280px,calc(100dvh - 245px)));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ body.mb-dock-active #build3d[data-build-overview=true][data-build-handheld-view=tools]:not(.build3d-focus):not(.build3d-expanded) .build3d-viewport{display:none!important}
+}
+@media(max-height:599px) and (max-width:899px){
+ body.mb-dock-active #build3d[data-build-overview=true]:not(.build3d-focus):not(.build3d-expanded) :is(.build3d-viewport,.build3d-designer){max-height:none}
+}
+
+/* Virtual building: mobile map and equipment inspector, desktop side by side. */
+.vb-work-switch{display:none}
+@media(max-width:720px){
+ body.mb-dock-active .vb-work-switch{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--mb-work-surface);border:1px solid var(--mb-work-line);border-radius:11px;padding:4px;position:sticky;top:0;z-index:10}
+ body.mb-dock-active .vb-work-switch button{font:650 13px/1.25 system-ui;min-height:44px;padding:6px;min-width:0;color:var(--mb-work-ink);background:transparent;border:1px solid transparent;border-radius:8px;overflow-wrap:anywhere}
+ body.mb-dock-active .vb-work-switch button[aria-pressed=true]{background:var(--mb-work-accent);color:white;border-color:var(--mb-work-accent)}
+ body.mb-dock-active .vb-work[data-vb-work-view=zones]>[data-vb-work-panel=equipment],body.mb-dock-active .vb-work[data-vb-work-view=equipment]>[data-vb-work-panel=zones]{display:none!important}
+ body.mb-dock-active .vb-work[data-vb-work-view]{grid-template-columns:minmax(0,1fr)}
+}
+@media print{body.mb-dock-active .vb-work-switch{display:none!important}body.mb-dock-active .vb-work>[data-vb-work-panel]{display:block!important}}
