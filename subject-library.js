@@ -317,6 +317,160 @@ if(file==="virtual-building.html"){
  "zh-CN":["导管形状","已完成弯曲","形状为示意；标记间距来自计算结果，并非实际尺寸模板。请核对弯管器标记、方向、水平及回弹。","独立操作：计算器不指定 Kick 弯曲所在的管段或平面。"],
  "zh-TW":["導管形狀","已完成彎曲","形狀為示意；標記間距來自計算結果，並非實際尺寸模板。請核對彎管器標記、方向、水平及回彈。","獨立操作：計算器不指定 Kick 彎曲所在的管段或平面。"]
  };
+ // True 3D teaching geometry rendered locally into the existing Canvas: no engine, CDN or network.
+ // The tool is a generic stylized hand bender, not a manufacturer's calibrated shoe or a cut template.
+ const emtSpatial=(()=>{
+  const PI=Math.PI,EPS=1e-8,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const add=(a,b)=>a.map((n,i)=>n+b[i]),sub=(a,b)=>a.map((n,i)=>n-b[i]),mul=(a,n)=>a.map(v=>v*n);
+  const dot=(a,b)=>a.reduce((s,n,i)=>s+n*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const norm=a=>Math.hypot(...a),unit=a=>{const n=norm(a);return n<EPS?[1,0,0]:mul(a,1/n)};
+  const mix=(a,b,p)=>add(a,mul(sub(b,a),p));
+  function rotate(v,axis,t){return add(add(mul(v,Math.cos(t)),mul(cross(axis,v),Math.sin(t))),mul(axis,dot(axis,v)*(1-Math.cos(t))))}
+  function rotateAbout(v,pivot,axis,t){return add(pivot,rotate(sub(v,pivot),axis,t))}
+  function corner(a,v,b,plane,maxRadius,turnSign=1){
+   const u=unit(sub(v,a)),w=unit(sub(b,v)),theta=Math.acos(clamp(dot(u,w),-1,1));
+   const left=mul(unit(cross(plane,u)),turnSign);
+   const towards=theta>EPS&&theta<PI-EPS?unit(sub(w,mul(u,Math.cos(theta)))):left;
+   const cap=Math.min(norm(sub(v,a)),norm(sub(b,v)))*.38;
+   // Tangent setback is limited by adjacent legs so small spacings never overlap fillets.
+   const radius=theta<EPS?maxRadius:Math.max(EPS,Math.min(maxRadius,cap/Math.max(EPS,Math.tan(theta/2))));
+   const setback=theta<EPS?0:Math.min(cap,radius*Math.tan(theta/2));
+   const start=sub(v,mul(u,setback)),center=add(start,mul(towards,radius));
+   const arc=t=>add(center,add(mul(towards,-radius*Math.cos(t)),mul(u,radius*Math.sin(t))));
+   const tangent=t=>unit(add(mul(towards,Math.sin(t)),mul(u,Math.cos(t))));
+   return {u,w,theta,towards,center,start,end:theta<EPS?v:arc(theta),radius,arc,tangent};
+  }
+  function geometry(shape,active,progress,rollProgress,rollDegrees){
+   const p=shape.world,plane=shape.plane,marks=shape.marks,idx=marks.findIndex(m=>m.step.sequence===active);
+   if(idx<0||p.length<3)return null;
+   const vertex=p[idx+1],axis=unit(sub(vertex,p[idx]));
+   // Start in the previous work orientation; rotate the conduit INTO this step's bend plane.
+   // Final geometry always returns to the calculator's intended orientation.
+   const rotation=-(rollDegrees||0)*PI/180*(1-rollProgress);
+   const turn=v=>Math.abs(rotation)<EPS?v:rotateAbout(v,vertex,axis,rotation);
+   const pipePlane=rotate(plane,axis,rotation),pipePoints=[turn(p[0])],markPoints=[];
+   let toolCorner;
+   for(let i=0;i<marks.length;i++){
+    const c=corner(p[i],p[i+1],p[i+2],plane,.18,marks[i].sign);
+    if(i===idx)toolCorner=c;
+    if(c.theta<EPS)pipePoints.push(turn(p[i+1]));
+    else {const n=Math.max(3,Math.min(9,Math.ceil(c.theta/(PI/18))));for(let k=0;k<=n;k++)pipePoints.push(turn(c.arc(c.theta*k/n)))}
+    markPoints.push({point:turn(c.arc(c.theta/2)),tangent:rotate(c.tangent(c.theta/2),axis,rotation),mark:marks[i].step.mark,symbol:marks[i].step.symbol,active:i===idx,done:marks[i].amount===1});
+   }
+   pipePoints.push(turn(p.at(-1)));
+   // The shoe has a curved cradle under the active bend and a rotating handle in its bend plane.
+   // This is a normalized training tool, not a model of a Klein/Ideal/Greenlee casting.
+   const c=toolCorner,side=c.towards,t=c.u,r=Math.max(.11,c.radius),center=add(c.start,mul(side,r));
+   const shoe=[];for(let i=0;i<=15;i++){const a=-.22+(PI/2+.30)*i/15;shoe.push(add(center,add(mul(side,-(r-.055)*Math.cos(a)),mul(t,(r-.055)*Math.sin(a)))))}
+   const handleAngle=.35+c.theta*.72,handleDir=unit(add(mul(side,Math.cos(handleAngle)),mul(t,-Math.sin(handleAngle))));
+   const handleBase=shoe[7],handleEnd=add(handleBase,mul(handleDir,.87)),gripStart=mix(handleBase,handleEnd,.66);
+   const pedalA=shoe[1],pedalB=add(pedalA,mul(t,-.24));
+   return {pipePoints,markPoints,plane:pipePlane,shoe,shoeCenter:center,shoeRadius:r,shoeSide:side,shoeTangent:t,handleBase,handleEnd,gripStart,pedalA,pedalB,toolPlane:plane,vertex,angle:c.theta,rotation};
+  }
+  function ring(p,t,r,sides,ref){
+   let n=ref?cross(t,ref):cross(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0]);
+   if(norm(n)<EPS)n=cross(t,Math.abs(t[2])<.9?[0,0,1]:[1,0,0]);
+   n=unit(n);const b=unit(cross(t,n));
+   return Array.from({length:sides},(_,i)=>add(p,add(mul(n,r*Math.cos(2*PI*i/sides)),mul(b,r*Math.sin(2*PI*i/sides)))));
+  }
+  // The mesh is made of real rings and shaded quads, not flat 2D painted pipe strokes.
+  function tubeFaces(points,r,sides,palette,ref,ends=true){
+   const clean=points.filter((p,i)=>!i||norm(sub(p,points[i-1]))>EPS);
+   if(clean.length<2)return [];
+   const rings=clean.map((p,i)=>ring(p,unit(sub(clean[Math.min(i+1,clean.length-1)],clean[Math.max(i-1,0)])),r,sides,ref));
+   const faces=[];
+   for(let i=0;i<rings.length-1;i++)for(let j=0;j<sides;j++){const k=(j+1)%sides;faces.push({v:[rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],color:palette})}
+   if(ends)for(const i of [0,rings.length-1])faces.push({v:rings[i],color:palette.map(v=>v*.66)});
+   return faces;
+  }
+  function shoeFaces(g,color){
+   const outer=Math.max(.063,g.shoeRadius-.029),inner=Math.max(.022,outer-.084),half=.071,n=g.toolPlane,rings=[];
+   for(let i=0;i<=16;i++){
+    const a=-.22+(PI/2+.30)*i/16,radial=add(mul(g.shoeSide,-Math.cos(a)),mul(g.shoeTangent,Math.sin(a)));
+    rings.push([add(add(g.shoeCenter,mul(radial,outer)),mul(n,-half)),add(add(g.shoeCenter,mul(radial,outer)),mul(n,half)),add(add(g.shoeCenter,mul(radial,inner)),mul(n,half)),add(add(g.shoeCenter,mul(radial,inner)),mul(n,-half))]);
+   }
+   const faces=[];for(let i=0;i<rings.length-1;i++)for(let j=0;j<4;j++){const k=(j+1)%4;faces.push({v:[rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],color})}
+   faces.push({v:rings[0],color},{v:rings.at(-1),color});return faces;
+  }
+  function blockFaces(a,b,width,depth,normal,color){
+   const t=unit(sub(b,a)),n=unit(normal),v=unit(cross(t,n));
+   const ring=p=>[add(add(p,mul(n,-width/2)),mul(v,-depth/2)),add(add(p,mul(n,width/2)),mul(v,-depth/2)),add(add(p,mul(n,width/2)),mul(v,depth/2)),add(add(p,mul(n,-width/2)),mul(v,depth/2))];
+   const q=ring(a),w=ring(b),faces=[{v:q,color},{v:w,color}];for(let i=0;i<4;i++){const j=(i+1)%4;faces.push({v:[q[i],q[j],w[j],w[i]],color})}return faces;
+  }
+  function openEnds(points,r,sides,plane,color){
+   const faces=[];
+   for(const [i,neighbor] of [[0,1],[points.length-1,points.length-2]]){
+    const p=points[i],t=unit(sub(p,points[neighbor])),outer=ring(p,t,r,sides,plane),inner=ring(p,t,r*.69,sides,plane),back=ring(sub(p,mul(t,r*.7)),t,r*.69,sides,plane);
+    for(let j=0;j<sides;j++){const k=(j+1)%sides;faces.push({v:[outer[j],outer[k],inner[k],inner[j]],color:color.map(v=>Math.min(255,v+31))},{v:[inner[j],inner[k],back[k],back[j]],color:[67,78,85]})}
+    faces.push({v:back,color:[29,39,44]});
+   }
+   return faces;
+  }
+  function frameFor(profile,active,rollDegrees){
+   const [lo,hi]=profile.worldBounds,points=[];
+   for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]])points.push([x,y,z]);
+   const collect=(p,rp)=>{const g=geometry(profile.shape(active,p),active,p,rp,rollDegrees);if(g)points.push(...g.pipePoints,...g.shoe,g.handleBase,g.handleEnd,g.pedalA,g.pedalB)};
+   for(const p of [0,.25,.5,.75,1])collect(p,1);
+   if(rollDegrees)for(const rp of [0,.25,.5,.75])collect(0,rp);
+   return points;
+  }
+  function makeCamera(yaw,pitch,scale,center,origin){
+   const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+   function view(v){const [x,y,z]=sub(v,center),a=x*cy-z*sy,b=x*sy+z*cy;return [a,y*cp-b*sp,y*sp+b*cp]}
+   function project(v){const [x,y,z]=view(v);return [origin[0]+x*scale,origin[1]-y*scale,z]}
+   return {view,project};
+  }
+  function render(ctx,shape,profile,active,p,rp,rollDegrees,camera,colors,framePoints){
+   const g=geometry(shape,active,p,rp,rollDegrees);if(!g)return;
+   const {bg,ink,accent,line}=colors,box=profile.worldBounds;
+   const fullCenter=box[0].map((v,i)=>(v+box[1][i])/2),extent=Math.max(.75,norm(sub(box[1],box[0]))/2);
+   const center=camera.focus?g.vertex:fullCenter;
+   // Fit once to all frames of this bend (including rotation and the tool), not the shape at a single instant.
+   const unscaled=makeCamera(camera.yaw,camera.pitch,1,center,[0,0]),all=(framePoints||frameFor(profile,active,rollDegrees)).map(unscaled.view);
+   const xs=all.map(v=>v[0]),ys=all.map(v=>v[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+   const scale=(camera.focus?112:Math.min(290/Math.max(.4,maxX-minX+.20),182/Math.max(.4,maxY-minY+.20)))*camera.zoom;
+   const origin=camera.focus?[180,222]:[180-(minX+maxX)*scale/2,210+(minY+maxY)*scale/2];
+   const view=makeCamera(camera.yaw,camera.pitch,scale,center,origin),project=view.project;
+   const tubeR=.041,sides=g.pipePoints.length>90?8:16;
+   const pipe=[174,188,196],tool=[77,99,112],steel=[130,151,163],grip=[219,162,45],yellow=[251,190,58];
+   const faces=tubeFaces(g.pipePoints,tubeR,sides,pipe,g.plane,false);
+   faces.push(...openEnds(g.pipePoints,tubeR,sides,g.plane,pipe));
+   faces.push(...shoeFaces(g,tool),...tubeFaces([g.handleBase,g.handleEnd],.035,12,steel,g.toolPlane),
+    ...tubeFaces([g.handleBase,mix(g.handleBase,g.handleEnd,.16)],.062,12,tool,g.toolPlane),...tubeFaces([g.gripStart,g.handleEnd],.051,12,grip,g.toolPlane),...blockFaces(g.pedalA,g.pedalB,.15,.065,g.toolPlane,tool));
+   // Textured foot-rest ridges and a collar are recognizable training details, not model-specific parts.
+   const pedalDir=unit(sub(g.pedalB,g.pedalA)),pedalUp=unit(cross(pedalDir,g.toolPlane));
+   for(let k=1;k<=4;k++){const a=add(mix(g.pedalA,g.pedalB,k/5),mul(pedalUp,.034));faces.push(...blockFaces(sub(a,mul(g.toolPlane,.067)),add(a,mul(g.toolPlane,.067)),.014,.013,pedalDir,[92,115,126]))}
+   for(const m of g.markPoints){const d=m.active?.014:.009;faces.push(...tubeFaces([sub(m.point,mul(m.tangent,d)),add(m.point,mul(m.tangent,d))],tubeR+.004,10,m.active?yellow:m.done?[54,125,116]:[92,105,114],g.plane,false))}
+   ctx.save();ctx.beginPath();ctx.rect(10,96,340,225);ctx.clip();
+   // Sparse ground reference helps reveal true depth without obscuring the technical drawing.
+   const groundY=Math.min(box[0][1],center[1]-.25)-.16,span=camera.focus?1.6:Math.max(1.5,extent*1.1),gridStep=span/4;
+   ctx.strokeStyle=line;ctx.lineWidth=.65;ctx.globalAlpha=.55;ctx.beginPath();
+   for(let i=-4;i<=4;i++){const x=center[0]+i*gridStep,z=center[2]+i*gridStep;
+    const a=project([x,groundY,center[2]-span]),b=project([x,groundY,center[2]+span]),c=project([center[0]-span,groundY,z]),d=project([center[0]+span,groundY,z]);
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);
+   }ctx.stroke();ctx.globalAlpha=1;
+   // Depth-sort mesh polygons and shade in camera coordinates with a fixed upper-left key light.
+   const light=unit([-.35,.75,-.55]),draw=[];
+   for(const f of faces){const q=f.v.map(project),cam=f.v.map(view.view),n=unit(cross(sub(cam[1],cam[0]),sub(cam[2],cam[0]))),shade=.60+.46*Math.max(0,dot(n,light));
+    draw.push({q,z:q.reduce((s,v)=>s+v[2],0)/q.length,color:'rgb('+f.color.map(v=>Math.round(clamp(v*shade,0,255))).join(',')+')'})}
+   draw.sort((a,b)=>b.z-a.z);
+   ctx.lineJoin='round';ctx.lineWidth=.55;
+   for(const f of draw){ctx.beginPath();for(let i=0;i<f.q.length;i++)i?ctx.lineTo(f.q[i][0],f.q[i][1]):ctx.moveTo(f.q[i][0],f.q[i][1]);ctx.closePath();ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.fill();ctx.stroke()}
+   // Pencil-mark positions are highlighted on the metal; labels stay in screen space and legible.
+   for(const m of g.markPoints){if(!m.active&&g.markPoints.length>5)continue;const [x,y]=project(m.point);if(x<20||x>340||y<115||y>306)continue;
+    ctx.fillStyle=m.active?'#fbc13e':bg;ctx.strokeStyle=m.active?'#6f4a04':ink;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,m.active?4.6:3.4,0,2*PI);ctx.fill();ctx.stroke();
+    const text="M"+m.mark+(m.active&&m.symbol?" · "+m.symbol:""),lx=clamp(x+12,32,328),ly=clamp(y-15,117,305);ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=bg;ctx.strokeText(text,lx,ly);ctx.fillStyle=m.active?accent:ink;ctx.fillText(text,lx,ly);
+   }
+   // Camera orientation indicator; axes are the model coordinates, not surveyed site directions.
+   const base=[322,302],orientation=makeCamera(camera.yaw,camera.pitch,14,[0,0,0],base);
+   for(const [axis,name,color] of [[[1,0,0],"X","#b9752d"],[[0,1,0],"Y","#438b71"],[[0,0,1],"Z","#6686ad"]]){
+    const v=orientation.project(axis);ctx.beginPath();ctx.moveTo(...base);ctx.lineTo(v[0],v[1]);ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillStyle=ink;ctx.fillText(name,v[0],v[1]-3);
+   }
+   ctx.restore();return g;
+  }
+  return {geometry,corner,rotateAbout,tubeFaces,shoeFaces,frameFor,makeCamera,render};
+ })();
+
  // Profile order is physical mark order, independent of shop bending order.
  // Parallel offset pipes are separate. A 90° + kick has independent datums and an unspecified plane.
  function makeProfile(steps,active,tool,roll){
@@ -335,50 +489,85 @@ if(file==="virtual-building.html"){
    advance(lead);
    group.forEach((s,i)=>{
     const amount=s.sequence<at?1:s.sequence===at?progress:0;
-    marks.push({point:[x,y],step:s,amount});
+    marks.push({point:[x,y],step:s,amount,sign:signs[i]??1});
     dir+=(signs[i]??1)*s.angle*Math.PI/180*amount;
     advance(gaps[i]??tail);
    });
    const project=([u,v])=>[u+v*Math.sin(pitch)*.62,-v*Math.cos(pitch)+v*Math.sin(pitch)*.34];
-   return {points:points.map(project),marks:marks.map(m=>({...m,point:project(m.point)})),elevation:Math.asin(Math.sin(dir)*Math.cos(pitch))*180/Math.PI,turn:(dir-initial)*180/Math.PI};
+   const world=([u,v])=>[u,v*Math.cos(pitch),v*Math.sin(pitch)];
+   return {points:points.map(project),world:points.map(world),plane:[0,-Math.sin(pitch),Math.cos(pitch)],marks:marks.map(m=>({...m,point:project(m.point)})),elevation:Math.asin(Math.sin(dir)*Math.cos(pitch))*180/Math.PI,turn:(dir-initial)*180/Math.PI};
   }
   // Stable fit across every animation frame and step in this pipe group.
-  const samples=group.flatMap(s=>[0,.25,.5,.75,1].flatMap(p=>shape(s.sequence,p).points));
+  const stages=group.flatMap(s=>[0,.25,.5,.75,1].map(p=>shape(s.sequence,p)));
+  const samples=stages.flatMap(s=>s.points),world=stages.flatMap(s=>s.world);
   const xs=samples.map(p=>p[0]),ys=samples.map(p=>p[1]);
   const bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
-  return {shape,bounds,group};
+  const worldBounds=[[0,1,2].map(i=>Math.min(...world.map(p=>p[i]))),[0,1,2].map(i=>Math.max(...world.map(p=>p[i])))];
+  return {shape,bounds,worldBounds,group};
  }
  const levelCopy={en:"Simulated level · end leg",ru:"Уровень модели · свободный конец",uk:"Рівень моделі · вільний кінець",fr:"Niveau simulé · branche finale",es:"Nivel simulado · tramo final",ar:"مستوى محاكى · الطرف الأخير",hi:"सिम्युलेटेड लेवल · अंतिम भाग",pa:"ਮਾਡਲ ਲੈਵਲ · ਆਖਰੀ ਸਿਰਾ",ur:"نقلی لیول · آخری سرا",tl:"Simulated na level · dulong bahagi","zh-CN":"模拟水平仪 · 末端管段","zh-TW":"模擬水平儀 · 末端管段"};
+ const spatialCopy={
+ en:["Focus bend","Whole pipe","Rotate view left","Rotate view right","Zoom out","Zoom in","Reset view","Rotate conduit","3D training model · generic bender; not a calibrated tool. Drag to orbit, pinch to zoom."],
+ ru:["К метке","Вся труба","Повернуть вид влево","Повернуть вид вправо","Отдалить","Приблизить","Сбросить вид","Поворот трубы","Учебная 3D-модель · условный трубогиб, не калиброванный инструмент. Вращай перетаскиванием, масштабируй двумя пальцами."],
+ uk:["До мітки","Вся труба","Повернути вид ліворуч","Повернути вид праворуч","Віддалити","Наблизити","Скинути вид","Поворот труби","Навчальна 3D-модель · умовний трубогиб, не калібрований інструмент. Обертай перетягуванням, масштабуй двома пальцями."],
+ fr:["Zoom sur le pli","Tube entier","Tourner à gauche","Tourner à droite","Réduire","Agrandir","Réinitialiser la vue","Rotation du tube","Modèle 3D pédagogique · cintreuse générique, non calibrée. Glisser pour tourner, pincer pour zoomer."],
+ es:["Enfocar curva","Tubo completo","Girar vista a izquierda","Girar vista a derecha","Alejar","Acercar","Restablecer vista","Girar tubo","Modelo 3D didáctico · dobladora genérica, no calibrada. Arrastra para girar, pellizca para ampliar."],
+ ar:["تركيز الثنية","الأنبوب كاملًا","تدوير العرض يسارًا","تدوير العرض يمينًا","تصغير","تكبير","إعادة ضبط العرض","تدوير الأنبوب","نموذج تدريبي ثلاثي الأبعاد · أداة عامة غير معايرة. اسحب للدوران، واقرص للتكبير."],
+ hi:["मोड़ पर फ़ोकस","पूरा पाइप","बाएँ घुमाएँ","दाएँ घुमाएँ","ज़ूम घटाएँ","ज़ूम बढ़ाएँ","दृश्य रीसेट","पाइप घुमाएँ","प्रशिक्षण 3D मॉडल · सामान्य बेंडर, कैलिब्रेटेड टूल नहीं। घुमाने के लिए खींचें, ज़ूम के लिए पिंच करें।"],
+ pa:["ਮੋੜ ਉੱਤੇ ਫੋਕਸ","ਪੂਰੀ ਪਾਈਪ","ਖੱਬੇ ਘੁਮਾਓ","ਸੱਜੇ ਘੁਮਾਓ","ਜ਼ੂਮ ਘਟਾਓ","ਜ਼ੂਮ ਵਧਾਓ","ਦ੍ਰਿਸ਼ ਰੀਸੈੱਟ","ਪਾਈਪ ਘੁਮਾਓ","ਸਿਖਲਾਈ 3D ਮਾਡਲ · ਆਮ ਬੈਂਡਰ, ਕੈਲੀਬ੍ਰੇਟਿਡ ਔਜ਼ਾਰ ਨਹੀਂ। ਘੁਮਾਉਣ ਲਈ ਖਿੱਚੋ, ਜ਼ੂਮ ਲਈ ਪਿੰਚ ਕਰੋ।"],
+ ur:["موڑ پر فوکس","پوری نالی","بائیں گھمائیں","دائیں گھمائیں","زوم کم","زوم زیادہ","منظر ری سیٹ","نالی گھمائیں","تربیتی 3D ماڈل · عام بینڈر، کیلیبریٹڈ آلہ نہیں۔ گھمانے کے لیے کھینچیں، زوم کے لیے پنچ کریں۔"],
+ tl:["Tumutok sa liko","Buong tubo","Ikutin pakaliwa","Ikutin pakanan","Liitan","Palakihin","I-reset ang view","Ikutin ang tubo","3D na modelo sa pagsasanay · pangkalahatang bender, hindi calibrated. I-drag para umikot, i-pinch para mag-zoom."],
+ "zh-CN":["聚焦弯曲","整根导管","向左旋转视图","向右旋转视图","缩小","放大","重置视图","旋转导管","3D 教学模型 · 通用弯管器，非校准工具。拖动旋转，双指缩放。"],
+ "zh-TW":["聚焦彎曲","整根導管","向左旋轉視圖","向右旋轉視圖","縮小","放大","重設視圖","旋轉導管","3D 教學模型 · 通用彎管器，非校準工具。拖曳旋轉，雙指縮放。"]
+ };
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
- let panel=null,frame=0,key="",selected=0,queued=false;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastP=0,lastRoll=1;
+ const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
  function mount(){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
-  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
   const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
   const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
   if(panel?.isConnected&&panel.dataset.signature===full)return;
+  const resume=key===sig?{p:lastP,roll:lastRoll}:null;
   stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
   const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
   vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
-  select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=504;canvas.setAttribute("role","img");canvas.setAttribute("aria-label",labels[0]+" · "+profileLabels[0]);
+  select.setAttribute("aria-label",labels[0]);canvas.width=720;canvas.height=684;canvas.setAttribute("role","img");canvas.tabIndex=0;
+  const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]);
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],animate),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
+  const three=btn("3D",()=>setView("3d")),two=btn("2D",()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.zoom=1;syncView();redraw()});
+  three.dataset.emtView="3d";two.dataset.emtView="2d";focus.dataset.emtCamera="focus";modes.append(three,two,focus);
+  const cameraButton=(symbol,name,key,fn)=>{const b=btn(symbol,fn);b.setAttribute("aria-label",name);b.title=name;b.dataset.emtCamera=key;return b};
+  const adjust=(yaw=0,pitch=0,zoom=1)=>{camera.yaw=(camera.yaw+yaw)%(Math.PI*2);camera.pitch=Math.max(-1.25,Math.min(1.25,camera.pitch+pitch));camera.zoom=Math.max(.65,Math.min(2.8,camera.zoom*zoom));redraw()};
+  const reset=()=>{camera=defaultCamera();syncView();redraw()};
+  cameraBar.append(cameraButton("←",spatialLabels[2],"left",()=>adjust(-.28)),cameraButton("→",spatialLabels[3],"right",()=>adjust(.28)),cameraButton("−",spatialLabels[4],"out",()=>adjust(0,0,1/1.2)),cameraButton("+",spatialLabels[5],"in",()=>adjust(0,0,1.2)),cameraButton("↺",spatialLabels[6],"reset",reset));
+  function syncView(){
+   const active=viewMode==="3d";three.setAttribute("aria-pressed",String(active));two.setAttribute("aria-pressed",String(!active));
+   modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active;focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
+   canvas.setAttribute("aria-label",labels[0]+" · "+profileLabels[0]+(active?" · "+spatialLabels[8]:""));
+  }
+  function setView(mode){if(viewMode===mode)return;stop();viewMode=mode;syncView();redraw()}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,canvas,level,facts,buttons,warning);out.prepend(panel);
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,canvas,cameraBar,modelHint,level,facts,buttons,warning);out.prepend(panel);syncView();
   const ctx=canvas.getContext("2d");if(!ctx){panel.remove();panel=null;return}
-  let profile=null;
-  function paint(p){
-   const a=steps[selected],s=a.sheet,angle=a.angle*p;
-   ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,252);
+  let profile=null,spatialFrame=null,currentP=0,currentRoll=1;
+  const redraw=()=>{if(profile)paint(currentP,currentRoll)};
+  function paint(p,rp=1){
+   currentP=p;currentRoll=rp;lastP=p;lastRoll=rp;
+   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",height=in3d?342:252;
+   if(canvas.height!==height*2)canvas.height=height*2;
+   ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
    const css=getComputedStyle(panel),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e",line=css.getPropertyValue("--app-line").trim()||"#d0dce1";
-   ctx.fillStyle=bg;ctx.fillRect(0,0,360,252);ctx.lineCap="round";ctx.lineJoin="round";
+   ctx.fillStyle=bg;ctx.fillRect(0,0,360,height);ctx.lineCap="round";ctx.lineJoin="round";
    const path=(points,color,width,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])};
    const label=(x,y,v,color=ink)=>{ctx.fillStyle=color;ctx.font="600 11px system-ui";ctx.textAlign="center";ctx.fillText(v,x,y)};
    const tube=points=>{path(points.map(([x,y])=>[x+2,y+4]),"#26374745",15);path(points,"#667983",13);path(points,"#aebdc3",9);path(points.map(([x,y])=>[x,y-2]),"#e2ebee",3)};
@@ -387,7 +576,14 @@ if(file==="virtual-building.html"){
    s.a.forEach((v,i)=>{const m=x(v);path([[m,29],[m,53]],i===a.id?accent:"#778c96",i===a.id?4:1.5);if(i===a.id)label(Math.min(333,Math.max(27,m)),21,"M"+a.mark,accent)});
    const mark=x(a.value);path([[origin,62],[mark,62]],accent,1.5);ctx.fillStyle=accent;ctx.beginPath();ctx.arc(mark,62,3,0,Math.PI*2);ctx.fill();
    path([[15,89],[345,89]],line,1);
-   const {points,marks,elevation}=profile.shape(selected,p),[minX,minY,maxX,maxY]=profile.bounds;
+   const shape=profile.shape(selected,p),{points,marks}=shape,[minX,minY,maxX,maxY]=profile.bounds;
+   let elevation=shape.elevation;
+   if(in3d){
+    label(180,106,profileLabels[0]+" · 3D");
+    const g=emtSpatial.render(ctx,shape,profile,selected,p,rp,a.roll,camera,{bg,ink,accent,line},spatialFrame);
+    if(g&&g.pipePoints.length>1){const v=g.pipePoints.at(-1).map((x,i)=>x-g.pipePoints.at(-2)[i]),len=Math.hypot(...v);if(len>1e-8)elevation=Math.asin(Math.max(-1,Math.min(1,v[1]/len)))*180/Math.PI}
+    canvas.dataset.yaw=camera.yaw.toFixed(3);canvas.dataset.pitch=camera.pitch.toFixed(3);canvas.dataset.zoom=camera.zoom.toFixed(2);canvas.dataset.focus=String(camera.focus);
+   }else{
    const scale=Math.min(290/Math.max(.001,maxX-minX),107/Math.max(.001,maxY-minY));
    const fit=([x,y])=>[180+(x-(minX+maxX)/2)*scale,173+(y-(minY+maxY)/2)*scale];
    const screen=points.map(fit);
@@ -408,13 +604,15 @@ if(file==="virtual-building.html"){
     ctx.beginPath();ctx.arc(x,y,active?5:3.4,0,Math.PI*2);ctx.fillStyle=active?accent:done?ink:bg;ctx.fill();ctx.strokeStyle=active?accent:ink;ctx.lineWidth=1.4;ctx.stroke();
     if(active||marks.length<=5)label(Math.max(16,Math.min(344,x)),Math.max(117,y-11),"M"+m.step.mark,active?accent:ink);
    }
+   }
    const finished=marks.filter(m=>m.amount===1).length;
-   label(180,241,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
+   label(180,height-11,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
+   canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.phase=in3d&&a.roll&&rp<1?"roll":p<1?"bend":"complete";
    canvas.dataset.completed=String(finished);canvas.dataset.bends=String(marks.length);
    const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
-   status.value=Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
+   status.value=in3d&&a.roll&&rp<1?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
   }
-  function show(i){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+  function show(i,resumeState=null){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
@@ -423,10 +621,41 @@ if(file==="virtual-building.html"){
    if(a.hook)add(terms[6],a.hook<0?"←":"→");
    if(a.roll)add(terms[7],a.roll+"°");
    if(j===6)add(terms[7],Number((roll*180/Math.PI).toFixed(1))+"° · ↗");
-   paint(0);
+   paint(resumeState?.p??0,resumeState?.roll??(a.roll?0:1));
   }
-  function animate(){stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1);return}const start=performance.now();function loop(now){if(!panel?.isConnected){frame=0;return}const p=Math.min(1,(now-start)/1200);paint(p*p*(3-2*p));frame=p<1?requestAnimationFrame(loop):0}paint(0);frame=requestAnimationFrame(loop)}
-  show(selected);
+  function animate(){
+   stop();if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(1,1);return}
+   const rollMs=viewMode==="3d"&&steps[selected].roll?700:0,bendMs=1200,duration=rollMs+bendMs,start=performance.now(),ease=v=>v*v*(3-2*v);let last=-Infinity;
+   function loop(now){
+    if(!canvas.isConnected){frame=0;return}
+    const t=Math.max(0,Math.min(duration,now-start));
+    // Bound expensive software mesh rendering to ~35 fps on mobile; final frame is never skipped.
+    if(now-last>=28||t===duration){last=now;paint(ease(Math.max(0,(t-rollMs)/bendMs)),rollMs?ease(Math.min(1,t/rollMs)):1)}
+    frame=t<duration?requestAnimationFrame(loop):0;
+   }
+   paint(0,rollMs?0:1);frame=requestAnimationFrame(loop);
+  }
+  // Local pointer capture isolates model gestures from the page. Pinch baseline resets when fingers change.
+  const pointers=new Map();let gesture=null;
+  function baseline(){const a=[...pointers.values()];gesture=a.length===2?{distance:Math.max(12,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),zoom:camera.zoom}:null}
+  canvas.addEventListener("pointerdown",e=>{
+   if(viewMode!=="3d"||pointers.size>=2||e.pointerType==="mouse"&&e.button!==0)return;
+   e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch{}baseline();
+  });
+  canvas.addEventListener("pointermove",e=>{
+   const old=pointers.get(e.pointerId);if(viewMode!=="3d"||!old)return;
+   e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pointers.size===2&&gesture){const a=[...pointers.values()],d=Math.max(12,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));camera.zoom=Math.max(.65,Math.min(2.8,gesture.zoom*d/gesture.distance));redraw()}
+   else adjust((e.clientX-old.x)*.009,(e.clientY-old.y)*.009);
+  });
+  const end=e=>{if(pointers.delete(e.pointerId))baseline()};
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,end);
+  canvas.addEventListener("keydown",e=>{
+   if(viewMode!=="3d")return;
+   const keys={ArrowLeft:()=>adjust(-.2),ArrowRight:()=>adjust(.2),ArrowUp:()=>adjust(0,-.2),ArrowDown:()=>adjust(0,.2),"+":()=>adjust(0,0,1.2),"-":()=>adjust(0,0,1/1.2),Home:reset};
+   if(keys[e.key]){e.preventDefault();keys[e.key]()}
+  });
+  show(selected,resume);
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(mount)}
  new MutationObserver(schedule).observe(out,{childList:true});new MutationObserver(()=>{if(panel?.isConnected)panel.dataset.signature="";schedule()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-mb-theme"]});schedule();
