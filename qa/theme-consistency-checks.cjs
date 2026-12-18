@@ -153,12 +153,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await steps.locator('[data-emt-camera=reset]').click();
  assert.equal(await profile.getAttribute('data-zoom'),'1.00');
  assert.equal(await profile.getAttribute('data-focus'),'false');
- await steps.locator('[data-emt-view=2d]').click();
+ await steps.locator('[data-emt-view="2d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'2d');
  assert.equal(await profile.getAttribute('height'),'504');
  assert.equal(await steps.locator('.mb-emt-camera').isVisible(),false);
  assert.equal(await profile.getAttribute('data-completed'),'1');
- await steps.locator('[data-emt-view=3d]').click();
+ await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  assert.equal(await profile.getAttribute('data-completed'),'1');
 
@@ -210,6 +210,16 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   await play.click();assert.equal(await profile.getAttribute('data-completed'),String(count));
  }
 
+ // A very long segmented sweep opens at its current mark; the full pipe is still one tap away.
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#f2').fill('60');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await p.waitForFunction(()=>document.querySelectorAll('#mb-emt-steps select option').length===60);
+ assert.equal(await profile.getAttribute('data-focus'),'true');
+ await steps.locator('select').selectOption('59');await play.click();
+ assert.equal(await profile.getAttribute('data-completed'),'60');
+ await steps.locator('[data-emt-camera=focus]').click();
+ assert.equal(await profile.getAttribute('data-focus'),'false');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  // All supported locales expose the cumulative animation and model-only reference level.
  await p.setViewportSize({width:320,height:844});

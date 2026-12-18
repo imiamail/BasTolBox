@@ -124,5 +124,5 @@ const frame=spatial.frameFor(rollModel,1,180);assert.ok(frame.length>30&&frame.e
 const camA=spatial.makeCamera(.32,.19,100,[0,0,0],[180,210]),camB=spatial.makeCamera(.92,.19,100,[0,0,0],[180,210]);
 assert.notEqual(JSON.stringify(camA.project([1,0,0])),JSON.stringify(camB.project([1,0,0])));
 const hits=f(Array.from({length:60},(_,i)=>i+1),[2],[...Array(60).keys()]),longModel=makeProfile(hits,59,11,0),longMesh=spatial.geometry(longModel.shape(59,1),59,1,1,0);
-assert.equal(longMesh.markPoints.length,60);assert.ok(longMesh.pipePoints.length<=310);assert.ok(longMesh.pipePoints.every(p=>p.every(Number.isFinite)));
+assert.equal(longMesh.markPoints.length,60);assert.ok(longMesh.pipePoints.length<=210);assert.ok(longMesh.pipePoints.every(p=>p.every(Number.isFinite)));
 console.log('Spatial EMT: circular fillets, rigid roll, attached moving handle, real third-axis meshes, camera orbit and 60-hit limits passed.');

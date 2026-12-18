@@ -354,7 +354,7 @@ if(file==="virtual-building.html"){
     const c=corner(p[i],p[i+1],p[i+2],plane,.18,marks[i].sign);
     if(i===idx)toolCorner=c;
     if(c.theta<EPS)pipePoints.push(turn(p[i+1]));
-    else {const n=Math.max(3,Math.min(9,Math.ceil(c.theta/(PI/18))));for(let k=0;k<=n;k++)pipePoints.push(turn(c.arc(c.theta*k/n)))}
+    else {const n=marks.length>24?Math.max(2,Math.min(6,Math.ceil(c.theta/(PI/9)))):Math.max(3,Math.min(9,Math.ceil(c.theta/(PI/18))));for(let k=0;k<=n;k++)pipePoints.push(turn(c.arc(c.theta*k/n)))}
     markPoints.push({point:turn(c.arc(c.theta/2)),tangent:rotate(c.tangent(c.theta/2),axis,rotation),mark:marks[i].step.mark,symbol:marks[i].step.symbol,active:i===idx,done:marks[i].amount===1});
    }
    pipePoints.push(turn(p.at(-1)));
@@ -431,7 +431,7 @@ if(file==="virtual-building.html"){
    const scale=(camera.focus?112:Math.min(290/Math.max(.4,maxX-minX+.20),182/Math.max(.4,maxY-minY+.20)))*camera.zoom;
    const origin=camera.focus?[180,222]:[180-(minX+maxX)*scale/2,210+(minY+maxY)*scale/2];
    const view=makeCamera(camera.yaw,camera.pitch,scale,center,origin),project=view.project;
-   const tubeR=.041,sides=g.pipePoints.length>90?8:16;
+   const tubeR=camera.focus?.041:Math.max(.041,Math.min(.22,1.15/scale)),sides=g.pipePoints.length>90?(camera.focus?8:6):16;
    const pipe=[174,188,196],tool=[77,99,112],steel=[130,151,163],grip=[219,162,45],yellow=[251,190,58];
    const faces=tubeFaces(g.pipePoints,tubeR,sides,pipe,g.plane,false);
    faces.push(...openEnds(g.pipePoints,tubeR,sides,g.plane,pipe));
@@ -440,7 +440,8 @@ if(file==="virtual-building.html"){
    // Textured foot-rest ridges and a collar are recognizable training details, not model-specific parts.
    const pedalDir=unit(sub(g.pedalB,g.pedalA)),pedalUp=unit(cross(pedalDir,g.toolPlane));
    for(let k=1;k<=4;k++){const a=add(mix(g.pedalA,g.pedalB,k/5),mul(pedalUp,.034));faces.push(...blockFaces(sub(a,mul(g.toolPlane,.067)),add(a,mul(g.toolPlane,.067)),.014,.013,pedalDir,[92,115,126]))}
-   for(const m of g.markPoints){const d=m.active?.014:.009;faces.push(...tubeFaces([sub(m.point,mul(m.tangent,d)),add(m.point,mul(m.tangent,d))],tubeR+.004,10,m.active?yellow:m.done?[54,125,116]:[92,105,114],g.plane,false))}
+   const activeMark=g.markPoints.findIndex(m=>m.active);
+   for(const [i,m] of g.markPoints.entries()){if(g.markPoints.length>20&&Math.abs(i-activeMark)>3)continue;const d=m.active?.014:.009;faces.push(...tubeFaces([sub(m.point,mul(m.tangent,d)),add(m.point,mul(m.tangent,d))],tubeR+.004,10,m.active?yellow:m.done?[54,125,116]:[92,105,114],g.plane,false))}
    ctx.save();ctx.beginPath();ctx.rect(10,96,340,225);ctx.clip();
    // Sparse ground reference helps reveal true depth without obscuring the technical drawing.
    const groundY=Math.min(box[0][1],center[1]-.25)-.16,span=camera.focus?1.6:Math.max(1.5,extent*1.1),gridStep=span/4;
@@ -522,7 +523,7 @@ if(file==="virtual-building.html"){
  };
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
  let panel=null,frame=0,key="",selected=0,queued=false,viewMode="3d",lastP=0,lastRoll=1;
- const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false});let camera=defaultCamera();
+ const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false,manual:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
  function mount(){
@@ -535,6 +536,7 @@ if(file==="virtual-building.html"){
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
   if(panel?.isConnected&&panel.dataset.signature===full)return;
   const resume=key===sig?{p:lastP,roll:lastRoll}:null;
+  if(!resume&&!camera.manual){camera.focus=j===11&&steps.length>20;camera.zoom=1}
   stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
@@ -544,10 +546,10 @@ if(file==="virtual-building.html"){
   const modes=E("div","mb-emt-modes"),cameraBar=E("div","mb-emt-camera"),modelHint=E("p","mb-emt-model-hint",spatialLabels[8]);
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],animate),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
-  const three=btn("3D",()=>setView("3d")),two=btn("2D",()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.zoom=1;syncView();redraw()});
+  const three=btn("3D",()=>setView("3d")),two=btn("2D",()=>setView("2d")),focus=btn(spatialLabels[0],()=>{camera.focus=!camera.focus;camera.manual=true;camera.zoom=1;syncView();redraw()});
   three.dataset.emtView="3d";two.dataset.emtView="2d";focus.dataset.emtCamera="focus";modes.append(three,two,focus);
   const cameraButton=(symbol,name,key,fn)=>{const b=btn(symbol,fn);b.setAttribute("aria-label",name);b.title=name;b.dataset.emtCamera=key;return b};
-  const adjust=(yaw=0,pitch=0,zoom=1)=>{camera.yaw=(camera.yaw+yaw)%(Math.PI*2);camera.pitch=Math.max(-1.25,Math.min(1.25,camera.pitch+pitch));camera.zoom=Math.max(.65,Math.min(2.8,camera.zoom*zoom));redraw()};
+  const adjust=(yaw=0,pitch=0,zoom=1)=>{camera.manual=true;camera.yaw=(camera.yaw+yaw)%(Math.PI*2);camera.pitch=Math.max(-1.25,Math.min(1.25,camera.pitch+pitch));camera.zoom=Math.max(.65,Math.min(2.8,camera.zoom*zoom));redraw()};
   const reset=()=>{camera=defaultCamera();syncView();redraw()};
   cameraBar.append(cameraButton("←",spatialLabels[2],"left",()=>adjust(-.28)),cameraButton("→",spatialLabels[3],"right",()=>adjust(.28)),cameraButton("−",spatialLabels[4],"out",()=>adjust(0,0,1/1.2)),cameraButton("+",spatialLabels[5],"in",()=>adjust(0,0,1.2)),cameraButton("↺",spatialLabels[6],"reset",reset));
   function syncView(){
@@ -645,7 +647,7 @@ if(file==="virtual-building.html"){
   canvas.addEventListener("pointermove",e=>{
    const old=pointers.get(e.pointerId);if(viewMode!=="3d"||!old)return;
    e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(pointers.size===2&&gesture){const a=[...pointers.values()],d=Math.max(12,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));camera.zoom=Math.max(.65,Math.min(2.8,gesture.zoom*d/gesture.distance));redraw()}
+   if(pointers.size===2&&gesture){const a=[...pointers.values()],d=Math.max(12,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));camera.manual=true;camera.zoom=Math.max(.65,Math.min(2.8,gesture.zoom*d/gesture.distance));redraw()}
    else adjust((e.clientX-old.x)*.009,(e.clientY-old.y)*.009);
   });
   const end=e=>{if(pointers.delete(e.pointerId))baseline()};
