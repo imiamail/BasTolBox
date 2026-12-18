@@ -516,6 +516,84 @@ if(file==="virtual-building.html"){
   return {shape,bounds,worldBounds,group};
  }
  const levelCopy={en:"Simulated level · end leg",ru:"Уровень модели · свободный конец",uk:"Рівень моделі · вільний кінець",fr:"Niveau simulé · branche finale",es:"Nivel simulado · tramo final",ar:"مستوى محاكى · الطرف الأخير",hi:"सिम्युलेटेड लेवल · अंतिम भाग",pa:"ਮਾਡਲ ਲੈਵਲ · ਆਖਰੀ ਸਿਰਾ",ur:"نقلی لیول · آخری سرا",tl:"Simulated na level · dulong bahagi","zh-CN":"模拟水平仪 · 末端管段","zh-TW":"模擬水平儀 · 末端管段"};
+ // A compact whole-pipe overview shares the same geometry and timeline as the local lesson.
+ // Its fixed projection and stable frame show earlier bends during the axial roll, not a new straight tube.
+ const overviewCopy={
+ en:["Current shape","Target shape"],ru:["Сейчас","Готовая форма"],uk:["Зараз","Готова форма"],
+ fr:["Forme actuelle","Forme finale"],es:["Forma actual","Forma final"],ar:["الشكل الحالي","الشكل النهائي"],
+ hi:["वर्तमान आकार","अंतिम आकार"],pa:["ਮੌਜੂਦਾ ਆਕਾਰ","ਅੰਤਿਮ ਆਕਾਰ"],ur:["موجودہ شکل","آخری شکل"],
+ tl:["Kasalukuyang hugis","Huling hugis"],"zh-CN":["当前形状","目标形状"],"zh-TW":["目前形狀","目標形狀"]
+ };
+ const emtOverview=(()=>{
+  const extra=124,rect={x:8,y:92,w:344,h:118};
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  // This fixed schematic projection matches makeProfile's design plane, including rolling offsets.
+  const project=([x,y,z])=>[x+.62*z,-y+.34*z];
+  function scene(profile,active,progress,rollProgress=1){
+   const step=profile.group.find(m=>m.sequence===active);
+   const g=emtSpatial.geometry(profile.shape(active,progress),active,progress,rollProgress,step?.roll||0,1);
+   if(!g)return null;
+   // Express every earlier stage in its actual pre-roll orientation. When the
+   // next phase starts, its roll(0) must coincide with the previous phase's end.
+   // Future marks are still straight, so their mark tangent is their axial pivot.
+   let points=g.pipePoints,marks=g.markPoints;
+   const upcoming=profile.group.map((m,i)=>({m,i})).filter(({m})=>m.sequence>active&&m.roll).sort((a,b)=>a.m.sequence-b.m.sequence);
+   for(const {m,i} of upcoming){
+    const pivot=marks[i].point,axis=marks[i].tangent,angle=-m.roll*Math.PI/180;
+    const turn=v=>emtSpatial.rotateAbout(v,pivot,axis,angle);
+    points=points.map(turn);
+    marks=marks.map(mark=>({...mark,point:turn(mark.point),tangent:emtSpatial.rotateAbout(mark.tangent,[0,0,0],axis,angle)}));
+   }
+   return {points:points.map(project),marks:marks.map(m=>({...m,point:project(m.point)}))};
+  }
+  function frameFor(profile){
+   const last=profile.group.reduce((a,b)=>a.sequence>b.sequence?a:b),target=scene(profile,last.sequence,1);
+   let [minX,minY,maxX,maxY]=profile.bounds;
+   const include=g=>{if(g)for(const [x,y] of g.points){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}};
+   include(target);
+   // Include preceding orientations and every roll, so advancing to a new mark
+   // never changes the view scale or clips the already bent leg.
+   if(profile.group.some(m=>m.roll))for(const m of profile.group){
+    for(let i=0;i<=8;i++)include(scene(profile,m.sequence,i/8,1));
+    if(m.roll)for(let i=0;i<=16;i++)include(scene(profile,m.sequence,0,i/16));
+   }
+   return {target,bounds:[minX,minY,maxX,maxY]};
+  }
+  function fit(frame,box=rect){
+   const [x0,y0,x1,y1]=frame.bounds,scale=Math.min((box.w-36)/Math.max(.001,x1-x0),(box.h-36)/Math.max(.001,y1-y0));
+   return ([x,y])=>[box.x+box.w/2+(x-(x0+x1)/2)*scale,box.y+22+(box.h-30)/2+(y-(y0+y1)/2)*scale];
+  }
+  function render(ctx,frame,current,colors,labels){
+   if(!frame?.target||!current)return;
+   const {bg,ink,accent,line}=colors,{x,y,w,h}=rect,screen=fit(frame);
+   const path=(points,color,width,dash=[])=>{if(points.length<2)return;ctx.beginPath();ctx.setLineDash(dash);points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([])};
+   const text=(str,px,py,color=ink,max=128,size=12)=>{ctx.save();ctx.font="600 "+size+"px system-ui,sans-serif";ctx.fillStyle=color;ctx.textAlign="left";const width=ctx.measureText(str).width;ctx.translate(px,py);ctx.scale(Math.min(1,max/Math.max(1,width)),1);ctx.fillText(str,0,0);ctx.restore()};
+   const dot=(px,py,r,fill,edge,width=1.2)=>{ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke()};
+   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.lineCap="round";ctx.lineJoin="round";
+   ctx.fillStyle=line;ctx.globalAlpha=.11;ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;
+   // Solid and dashed styles distinguish current and target without depending on color.
+   path([[x+9,y+11],[x+23,y+11]],accent,4.5);text(labels[0],x+29,y+15,ink,132);
+   path([[x+w/2+4,y+11],[x+w/2+24,y+11]],ink,2,[4,3]);text(labels[1],x+w/2+30,y+15,ink,135);
+   const target=frame.target.points.map(screen),actual=current.points.map(screen);
+   ctx.globalAlpha=.50;path(target,ink,2.6,[5,4]);ctx.globalAlpha=1;
+   path(actual,bg,7.5);path(actual,accent,5);path(actual,ink,1.2);
+   const activeIndex=current.marks.findIndex(m=>m.active);
+   for(const [i,m] of current.marks.entries()){
+    if(m.active||current.marks.length>16&&Math.abs(i-activeIndex)>1)continue;
+    const [px,py]=screen(m.point);dot(px,py,m.done?3.5:2.6,m.done?accent:bg,m.done?bg:ink,.95);
+    if(m.done&&current.marks.length<=12){path([[px-1.8,py],[px-.4,py+1.5],[px+2,py-1.6]],bg,1.05)}
+   }
+   const active=current.marks[activeIndex];
+   if(active){
+    const [px,py]=screen(active.point),gold="#e9b64f";dot(px,py,5,bg,ink,1);dot(px,py,3.5,gold,"#77500b",1);
+    // Keep the active mark label inside the strip, with a leader to the actual pipe point.
+    const label="M"+active.mark,lx=clamp(px+9,x+6,x+w-31),ly=clamp(py<y+39?py+17:py-9,y+29,y+h-5);
+    path([[px,py],[lx-2,ly-3]],ink,.9);ctx.font="700 12px system-ui,sans-serif";ctx.textAlign="left";ctx.lineWidth=3.2;ctx.strokeStyle=bg;ctx.strokeText(label,lx,ly);ctx.fillStyle=ink;ctx.fillText(label,lx,ly);
+   }
+   ctx.restore();path([[x+7,y+h],[x+w-7,y+h]],line,1);
+  }
+  return {extra,rect,scene,frameFor,fit,render};
+ })();
  const spatialCopy={
  en:["Focus bend","Whole pipe","Rotate view left","Rotate view right","Zoom out","Zoom in","Reset view","Rotate conduit","3D training model · generic bender; not a calibrated tool. Drag to orbit, pinch to zoom."],
  ru:["К метке","Вся труба","Повернуть вид влево","Повернуть вид вправо","Отдалить","Приблизить","Сбросить вид","Поворот трубы","Учебная 3D-модель · условный трубогиб, не калиброванный инструмент. Вращай перетаскиванием, масштабируй двумя пальцами."],
@@ -718,7 +796,7 @@ if(file==="virtual-building.html"){
   if(typeof c!=="undefined"&&c===0&&typeof j!=="undefined"){if(lastTool!==j){lastTool=j;viewMode="technique";camera=defaultCamera()}}else lastTool=-1;
   const steps=available?stepsFor(sheets):[];
   if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
-  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,techniqueLabels=techniqueCopy[locale]||techniqueCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
+  const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,techniqueLabels=techniqueCopy[locale]||techniqueCopy.en,overviewLabels=overviewCopy[locale]||overviewCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
   const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
   const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
@@ -756,7 +834,7 @@ if(file==="virtual-building.html"){
    modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active&&!teaching&&!unsupported;phases.hidden=!active&&!teaching;instruction.hidden=!teaching;level.hidden=teaching;
    modelHint.textContent=teaching?techniqueLabels[9]+(!a.hook?" "+techniqueLabels[10]:""):active?spatialLabels[8]:unsupported?techniqueLabels[17]:"";
    focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
-   canvas.setAttribute("aria-label",labels[0]+" · "+(teaching?techniqueLabels[16]:profileLabels[0])+(active?" · "+spatialLabels[8]:""));
+   canvas.setAttribute("aria-label",labels[0]+" · "+(teaching?techniqueLabels[16]:profileLabels[0])+(teaching&&overviewFrame?" · "+overviewLabels.join(" / "):"")+(active?" · "+spatialLabels[8]:""));
   }
   function setView(mode){if(viewMode===mode||mode==="technique"&&steps[selected].angle>90)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);phasePath(steps[selected]);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
@@ -766,7 +844,7 @@ if(file==="virtual-building.html"){
    const fallback={en:"Animation is unavailable in this browser. Open Results for the diagram and marks.",ru:"Анимация недоступна в этом браузере. Откройте «Результат» для схемы и меток.",uk:"Анімація недоступна в цьому браузері. Відкрийте результати для схеми та міток.",fr:"Animation indisponible dans ce navigateur. Consultez les résultats pour le schéma et les repères.",es:"Animación no disponible en este navegador. Consulta los resultados para el dibujo y las marcas.",ar:"الحركة غير متاحة في هذا المتصفح. افتح النتائج لعرض الرسم والعلامات.",hi:"इस ब्राउज़र में एनीमेशन उपलब्ध नहीं है। चित्र और निशान के लिए परिणाम खोलें।",pa:"ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਨੀਮੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ। ਚਿੱਤਰ ਅਤੇ ਨਿਸ਼ਾਨ ਲਈ ਨਤੀਜੇ ਖੋਲ੍ਹੋ।",ur:"اس براؤزر میں اینیمیشن دستیاب نہیں۔ خاکہ اور نشان دیکھنے کے لیے نتائج کھولیں۔",tl:"Hindi available ang animasyon sa browser na ito. Buksan ang resulta para sa guhit at marka.","zh-CN":"此浏览器不支持动画。请打开结果查看图示和标记。","zh-TW":"此瀏覽器不支援動畫。請開啟結果查看圖示及標記。"};
    panel.replaceChildren(head,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
   }
-  let profile=null,spatialFrame=null,timeline=null,currentTime=0;
+  let profile=null,spatialFrame=null,overviewFrame=null,timeline=null,currentTime=0;const overviewCache=new Map();
   const redraw=()=>{if(profile)renderAt(currentTime)};
   function syncTransport(){
    if(!timeline)return;
@@ -791,7 +869,7 @@ if(file==="virtual-building.html"){
    for(const [i,o] of phaseNodes.entries()){const state=i<current?"done":i===current?"active":"pending";if(o.n.dataset.state!==state){o.n.dataset.state=state;if(state==="active")o.n.setAttribute("aria-current","step");else o.n.removeAttribute("aria-current")}}
   }
   function paint(p,rp=1,alignment=1,stance=1,phase="complete",release=1){
-   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",teaching=viewMode==="technique",height=teaching?376:in3d?342:252;
+   const a=steps[selected],s=a.sheet,angle=a.angle*p,in3d=viewMode==="3d",teaching=viewMode==="technique",overview=teaching&&Boolean(overviewFrame),extra=overview?emtOverview.extra:0,height=teaching?376+extra:in3d?342:252;
    if(canvas.height!==height*2)canvas.height=height*2;
    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,height);
    const css=getComputedStyle(panel),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e",line=css.getPropertyValue("--app-line").trim()||"#d0dce1";
@@ -808,8 +886,15 @@ if(file==="virtual-building.html"){
    const shape=profile.shape(selected,p),{points,marks}=shape,[minX,minY,maxX,maxY]=profile.bounds;
    let elevation=shape.elevation;
    if(teaching){
+    if(overview){
+     const whole=emtOverview.scene(profile,selected,p,rp),legend=j===9?[String(a.si?"B":"A")+" · "+overviewLabels[0],overviewLabels[1]]:overviewLabels;
+     emtOverview.render(ctx,overviewFrame,whole,{bg,ink,accent,line},legend);
+     canvas.dataset.overviewMark="M"+a.mark;canvas.dataset.overviewDone=String(whole?.marks.filter(m=>m.done).length??0);canvas.dataset.overviewRoll=String(Math.round(rp*100));
+    }
+    ctx.save();ctx.translate(0,extra);
     label(180,106,techniqueLabels[16]);
     emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels,release);
+    ctx.restore();
     canvas.dataset.techniqueDirection=a.hook<0?"left":a.hook>0?"right":"unspecified";
     canvas.dataset.stanceProgress=String(Math.round(stance*100));
     canvas.dataset.releaseProgress=String(Math.round(release*100));
@@ -843,6 +928,8 @@ if(file==="virtual-building.html"){
     if(active||marks.length<=5)label(Math.max(16,Math.min(344,x)),Math.max(117,y-11),"M"+m.step.mark,active?accent:ink);
    }
    }
+   canvas.dataset.overview=String(overview);
+   if(!overview){delete canvas.dataset.overviewMark;delete canvas.dataset.overviewDone;delete canvas.dataset.overviewRoll;}
    const finished=marks.filter(m=>m.amount===1).length;
    label(180,height-6,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
    canvas.dataset.rollProgress=String(Math.round(rp*100));canvas.dataset.alignmentProgress=String(Math.round(alignment*100));canvas.dataset.phase=phase;phaseState(phase==="release"?"complete":phase);
@@ -850,7 +937,9 @@ if(file==="virtual-building.html"){
    const degrees=Math.round(elevation*10)/10||0;levelValue.textContent=degrees+"°";bubble.style.left=(50+36*Math.max(-1,Math.min(1,degrees/8)))+"%";
    status.value=phase==="roll"?spatialLabels[7]+" "+Math.round(a.roll*rp)+"° / "+a.roll+"°":phase==="align"?phaseLabels[4]+" M"+a.mark+" · "+a.symbol:phase==="stance"?techniqueLabels[2]:Number(angle.toFixed(1))+"° / "+Number(a.angle.toFixed(2))+"°";
   }
-  function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);if(viewMode==="technique"&&a.angle>90)viewMode="2d";timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);syncView();select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+  function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);overviewFrame=null;
+   if(profile.group.length>1){const groupKey=profile.group.map(m=>m.sequence).join(",");if(!overviewCache.has(groupKey))overviewCache.set(groupKey,emtOverview.frameFor(profile));overviewFrame=overviewCache.get(groupKey)}
+   if(viewMode==="technique"&&a.angle>90)viewMode="2d";timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);syncView();select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));

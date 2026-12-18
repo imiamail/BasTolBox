@@ -147,7 +147,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-alignment-progress'),'0');
  assert.equal(await steps.locator('.mb-emt-phase[aria-current=step]').count(),1);
  assert.equal(await profile.getAttribute('data-mode'),'technique');
- assert.equal(await profile.getAttribute('height'),'752');
+ assert.equal(await profile.getAttribute('height'),'1000');
+ assert.equal(await profile.getAttribute('data-overview'),'true');
+ assert.equal(await profile.getAttribute('data-overview-mark'),'M2');
+ assert.equal(await profile.getAttribute('data-overview-done'),'0');
+ const overviewPixels=()=>profile.evaluate(n=>{const d=n.getContext('2d').getImageData(16,184,688,236).data;let h=2166136261;for(const v of d)h=Math.imul(h^v,16777619);return h>>>0;});
+ const overviewStraight=await overviewPixels();
  assert.equal(await profile.getAttribute('data-technique-direction'),'right');
  assert.equal(await steps.locator('.mb-emt-phase').count(),4);
  assert.ok(await steps.locator('.mb-emt-tech-instruction').isVisible());
@@ -168,10 +173,13 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.notEqual(await profile.evaluate(n=>n.toDataURL()),straight);
  assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
  assert.equal(await profile.getAttribute('data-phase'),'complete');
+ assert.equal(await profile.getAttribute('data-overview-done'),'1');
+ assert.notEqual(await overviewPixels(),overviewStraight);
  // 3D remains an optional view; orbit, focus, zoom and 2D profile are preserved.
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  assert.equal(await profile.getAttribute('height'),'684');
+ assert.equal(await profile.getAttribute('data-overview'),'false');
  assert.equal(await profile.evaluate(n=>getComputedStyle(n).touchAction),'none');
  const firstView=await profile.evaluate(n=>n.toDataURL()),yaw=await profile.getAttribute('data-yaw');
  await steps.locator('[data-emt-camera=right]').click();
@@ -221,16 +229,24 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-completed'),'2');
  await steps.locator('[data-emt-view=technique]').click();
  await steps.locator('[data-emt-phase=roll]').click();
+ assert.equal(await profile.getAttribute('data-overview-mark'),'M1');
+ assert.equal(await profile.getAttribute('data-overview-done'),'1');
+ assert.equal(await profile.getAttribute('data-overview-roll'),'0');
+ const overviewUnrolled=await overviewPixels();
  await play.click();
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='stance',{},{timeout:10000});
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='bend',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-stance-progress'),'100');
+ assert.equal(await profile.getAttribute('data-overview-roll'),'100');
+ assert.notEqual(await overviewPixels(),overviewUnrolled);
+ assert.equal(await profile.getAttribute('data-overview-done'),'1');
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='release',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-foot-contact'),'false');
  assert.equal(await profile.getAttribute('data-completed'),'2');
  assert.equal(await steps.locator('[data-emt-phase=complete]').getAttribute('aria-current'),'step');
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.phase==='complete',{},{timeout:10000});
  assert.equal(await profile.getAttribute('data-release-progress'),'100');
+ assert.equal(await profile.getAttribute('data-overview-done'),'2');
  await steps.locator('[data-emt-view="3d"]').click();
  // Manual timeline, explicit stage jumps and pause/resume at any speed.
  const scrub=steps.locator('[data-emt-scrub]'),speed=steps.locator('[data-emt-speed]');
@@ -291,7 +307,10 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await steps.locator('select').selectOption('2');
  assert.equal(await profile.getAttribute('data-completed'),'0');
  assert.equal(await profile.getAttribute('data-bends'),'2');
+ await steps.locator('[data-emt-view=technique]').click();
+ assert.equal(await profile.getAttribute('data-overview-done'),'0');
  await play.click();assert.equal(await profile.getAttribute('data-completed'),'1');
+ assert.equal(await profile.getAttribute('data-overview-done'),'1');
  // Rolling offset and segmented bends retain the same completed-count contract.
  for(const [tool,count] of [[5,4],[6,2],[11,9]]){
   await p.goto(base+'index.html?lang=en&tool=0:'+tool);await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
@@ -327,6 +346,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.locator('#mb-calc-tool').selectOption('0');await p.waitForFunction(()=>document.querySelector('#mb-emt-steps canvas')?.dataset.bends==='1');
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  assert.equal(await profile.getAttribute('data-mode'),'technique');
+ assert.equal(await profile.getAttribute('data-overview'),'false');
+ assert.equal(await profile.getAttribute('height'),'752');
  await p.locator('#mb-calc-tool').selectOption('10');await p.waitForFunction(()=>document.querySelector('#mb-calc-toolbar button[data-mb-calc-view=animation]')?.hidden===true);
  assert.notEqual(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  // All supported locales expose the cumulative animation and model-only reference level.
@@ -345,6 +366,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.ok((await steps.locator('[data-emt-speed]').getAttribute('aria-label')).trim());
   assert.ok(await steps.locator('[data-emt-play]').evaluate(el=>el.getBoundingClientRect().height>=44));
   assert.equal(await profile.getAttribute('data-bends'),'2');
+  assert.equal(await profile.getAttribute('data-overview'),'true');
+  assert.ok((await profile.getAttribute('aria-label')).trim());
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }
  // The legacy global section grid used to split the trainer into two narrow desktop columns.
