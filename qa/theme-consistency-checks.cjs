@@ -49,6 +49,19 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
    assert.ok(contrast(stats.body.ink,stats.body.bg)>=4.5,path+' text contrast');
    assert.ok(contrast(stats.header.ink,stats.header.bg)>=4.5,path+' header contrast');
    assert.equal(stats.overflow,false,path+' horizontal overflow');
+   const sectionTrigger=p.locator('#mb-bottom-dock [data-dock=sections]');
+   await sectionTrigger.click();
+   const directory=p.locator('#mb-section-sheet'),filter=directory.locator('input[type=search]');
+   assert.equal(await directory.locator('.mb-sheet-grid').first().locator('button').count(),19,path);
+   await filter.fill('EMT');
+   assert.equal(await directory.locator('.mb-sheet-grid').first().locator('button:visible').count(),1,path);
+   assert.ok(await directory.locator('[data-sheet-section=emt]').isVisible());
+   await filter.fill('zzzz-no-section');
+   assert.ok(await directory.locator('.mb-directory-empty').isVisible());
+   await filter.fill('');
+   assert.ok(await directory.locator('[data-sheet-section=markup]').isVisible());
+   assert.ok(await directory.evaluate(d=>d.scrollWidth<=d.clientWidth+1),path+' sheet width');
+   await directory.locator('.mb-sheet-head button').click();
   }
   await ctx.close();
  }
