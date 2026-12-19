@@ -118,9 +118,10 @@ noticeInput.onclick=showSizes;
 livePlay.onclick=()=>{if(livePlay.disabled)return;setMode("animation");jump(bar)};
 liveResults.onclick=()=>jump(out.querySelector(".cb-panel")||out);
 function updateNotice(){notice.hidden=bar.hidden||mode!=="animation"||Boolean(out.querySelector("#mb-emt-steps")||document.querySelector("dialog.mb-emt-presentation[open] #mb-emt-steps"));}
+const setFlag=(node,prop,value)=>{if(node[prop]!==value)node[prop]=value};
 function refreshLive(){
- live.hidden=!isEmt||bar.hidden;
- if(live.hidden){liveSource=null;liveMarkSource=null;liveArt.replaceChildren();liveMarks.replaceChildren();delete body.dataset.mbEmtPreview;return}
+ setFlag(live,"hidden",!isEmt||bar.hidden);
+ if(live.hidden){liveSource=null;liveMarkSource=null;if(liveArt.childElementCount)liveArt.replaceChildren();if(liveMarks.childElementCount)liveMarks.replaceChildren();if(body.hasAttribute("data-mb-emt-preview"))delete body.dataset.mbEmtPreview;return}
  const lang=document.documentElement.lang||"en",t=emtFlowCopy[lang]||emtFlowCopy.en;
  const drawing=out.querySelector(":scope > .cb-panel > .cb-drawing");
  const source=drawing?.querySelector("svg"),markTables=out.querySelectorAll(":scope > .cb-panel > .cb-marks table");
@@ -138,9 +139,10 @@ function refreshLive(){
    if(markRows.length&&markRows.length<=4)for(const row of markRows){const cells=row.cells;if(cells.length<2)continue;const item=element("div"),key=element("small"),value=element("strong");key.textContent="0 → "+cells[0].textContent;value.textContent=cells[1].textContent;item.append(key,value);liveMarks.append(item)}
   }
  }
- live.dataset.ready=String(usable);body.dataset.mbEmtPreview=usable?"ready":"invalid";
- liveActions.hidden=!hasAnimation;livePlay.hidden=!hasAnimation;livePlay.disabled=!usable||!out.querySelector("#mb-emt-steps .mb-emt-canvas");
- liveResults.hidden=!usable;liveArt.hidden=!usable;liveMarks.hidden=!usable||!liveMarks.childElementCount;liveStatus.hidden=usable;
+ if(live.dataset.ready!==String(usable))live.dataset.ready=String(usable);
+ const state=usable?"ready":"invalid";if(body.dataset.mbEmtPreview!==state)body.dataset.mbEmtPreview=state;
+ setFlag(liveActions,"hidden",!hasAnimation);setFlag(livePlay,"hidden",!hasAnimation);setFlag(livePlay,"disabled",!usable||!out.querySelector("#mb-emt-steps .mb-emt-canvas"));
+ setFlag(liveResults,"hidden",!usable);setFlag(liveArt,"hidden",!usable);setFlag(liveMarks,"hidden",!usable||!liveMarks.childElementCount);setFlag(liveStatus,"hidden",usable);
 }
 function setMode(next){mode=next;body.dataset.mbCalcView=next;for(const [key,b] of Object.entries(buttons))b.setAttribute("aria-pressed",String(key===next));updateNotice();}
 for(const [k,idx] of [["work",1],["inputs",2],["results",3],["animation",5],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>{const prior=mode;setMode(k);if(isEmt&&k==="work"&&prior!=="work")jump(bar);});buttons[k]=b;views.append(b)}
@@ -149,7 +151,7 @@ select.addEventListener("change",()=>tabs.querySelectorAll("button")[Number(sele
 function sync(){
  const items=[...tabs.querySelectorAll("button")],active=!body.classList.contains("home-active")&&!body.classList.contains("safety-active")&&!tabs.hidden&&items.length>0;
  bar.hidden=!active;body.classList.toggle("mb-calc-active",active);
- if(!active){current="";notice.hidden=true;isEmt=false;hasAnimation=false;delete body.dataset.mbCalcView;body.classList.remove("mb-emt-workspace");refreshLive();return}
+ if(!active){current="";notice.hidden=true;isEmt=false;hasAnimation=false;delete body.dataset.mbCalcView;if(body.classList.contains("mb-emt-workspace"))body.classList.remove("mb-emt-workspace");refreshLive();return}
  const words=copy[document.documentElement.lang]||copy.en;
  labelText.textContent=words[0];views.setAttribute("aria-label",words[0]);
  const animationWords=animationCopy[document.documentElement.lang]||animationCopy.en;
@@ -160,7 +162,7 @@ function sync(){
  const selected=Math.max(0,items.findIndex(b=>b.classList.contains("on")));select.value=String(selected);
  const id=typeof c!=="undefined"&&typeof j!=="undefined"?c+":"+j:items[selected]?.getAttribute("onclick");
  isEmt=typeof id==="string"&&id.startsWith("0:");hasAnimation=emtTools.has(id);buttons.animation.hidden=!hasAnimation;
- body.classList.toggle("mb-emt-workspace",isEmt);buttons.inputs.hidden=isEmt;buttons.results.hidden=isEmt;
+ if(body.classList.contains("mb-emt-workspace")!==isEmt)body.classList.toggle("mb-emt-workspace",isEmt);setFlag(buttons.inputs,"hidden",isEmt);setFlag(buttons.results,"hidden",isEmt);
  const flow=emtFlowCopy[document.documentElement.lang]||emtFlowCopy.en;
  if(isEmt){buttons.work.textContent=flow[0];buttons.animation.textContent=flow[1];noticeInput.textContent=flow[0]}
  if(id!==current||!mode){
