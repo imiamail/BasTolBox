@@ -413,6 +413,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
   assert.ok((await steps.locator('.mb-emt-tech-instruction').innerText()).trim());
   assert.ok((await steps.locator('[data-emt-presentation]').innerText()).trim(),lang+' presentation label');
+  assert.ok((await steps.locator('[data-emt-practice]').innerText()).trim(),lang+' practice label');
   assert.ok((await guided.innerText()).trim(),lang+' playback mode label');
   assert.equal(await profile.getAttribute('data-mode'),'technique');
   assert.ok((await steps.locator('.mb-emt-model-hint').innerText()).trim());
@@ -461,6 +462,30 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.ok(focusedLayout.mainWidth>=270&&focusedLayout.controlTop>=focusedLayout.mainBottom-1&&focusedLayout.wholeTop>=focusedLayout.controlBottom-1,JSON.stringify(focusedLayout));
  assert.ok(focusedLayout.controlBottom<=focusedLayout.dialogHeight&&focusedLayout.wholeBottom<=focusedLayout.dialogHeight+2,JSON.stringify(focusedLayout));
  assert.ok(focusedLayout.closeHeight>=44&&focusedLayout.scrollWidth<=focusedLayout.clientWidth+1,JSON.stringify(focusedLayout));
+ // Practice runs as an independent modal over the same lesson.
+ const practice=steps.locator('[data-emt-practice]'),practiceDialog=p.locator('#mb-emt-practice');
+ await practice.click();await practiceDialog.waitFor();
+ assert.equal(await practiceDialog.evaluate(n=>n.matches(':modal')),true);
+ assert.equal(await practiceDialog.getAttribute('data-completed'),'0');
+ assert.ok(await practiceDialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+ const pf=id=>practiceDialog.locator('[data-practice-field='+id+']'),pc=practiceDialog.locator('[data-practice-check]'),pn=practiceDialog.locator('[data-practice-next]');
+ assert.equal(await pc.isDisabled(),true);
+ // For the default offset, choosing the near mark first must fail.
+ await pf('mark').selectOption('1');await pf('index').selectOption('↑');await pf('angle').selectOption('30');await pf('hook').selectOption('1');
+ await pc.click();assert.equal(await practiceDialog.getAttribute('data-completed'),'0');
+ assert.equal(await practiceDialog.getAttribute('data-incorrect'),'1');
+ assert.equal(await pf('mark').getAttribute('aria-invalid'),'true');
+ await pf('mark').selectOption('2');await pc.click();
+ assert.equal(await practiceDialog.getAttribute('data-completed'),'1');assert.equal(await pn.isVisible(),true);
+ await pn.click();assert.equal(await practiceDialog.getAttribute('data-task'),'1');
+ await pf('mark').selectOption('1');await pf('index').selectOption('↑');await pf('angle').selectOption('30');await pf('hook').selectOption('1');await pf('roll').selectOption('180');
+ await pc.click();assert.equal(await practiceDialog.getAttribute('data-completed'),'2');
+ await pn.click();assert.equal(await practiceDialog.getAttribute('data-task'),'2');
+ assert.match(await practiceDialog.locator('.mb-emt-practice-feedback').innerText(),/Упражнение пройдено/);
+ await pn.click();assert.equal(await practiceDialog.getAttribute('data-completed'),'0');assert.equal(await practiceDialog.getAttribute('data-incorrect'),'0');
+ await practiceDialog.locator('[data-practice-close]').click();await practiceDialog.waitFor({state:'detached'});
+ assert.equal(await focusDialog.isVisible(),true);
+ assert.deepEqual(await profile.evaluate(n=>({time:n.dataset.time,roll:n.dataset.rollProgress,foot:n.dataset.footContact,mark:n.dataset.overviewMark,rate:n.dataset.playbackRate,done:n.dataset.completed})),stateBefore);
  // Seek and change view inside the modal; dismissal restores the same step and time.
  await steps.locator('[data-emt-phase=complete]').click();
  assert.equal(await profile.getAttribute('data-completed'),'2');
@@ -475,6 +500,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.setViewportSize({width:320,height:700});
  await focusTrigger.click();await focusDialog.waitFor();
  assert.ok(await focusDialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+ await practice.click();await practiceDialog.waitFor();assert.ok(await practiceDialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+ await practiceDialog.locator('[data-practice-close]').click();await practiceDialog.waitFor({state:'detached'});
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  assert.equal(await overview.isVisible(),false);
