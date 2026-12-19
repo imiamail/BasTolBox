@@ -148,6 +148,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await steps.isVisible(),false);
  assert.equal(await p.locator('#form').evaluate(n=>getComputedStyle(n).maxHeight),'none');
  assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
+ const shortcut=p.locator('#mb-emt-quick-diagram'),viewer=p.locator('#mb-emt-viewer');
+ const beforeOffset=await shortcut.locator('polyline').first().getAttribute('points');
  const original=await live.locator('.mb-emt-live-art').innerText();
  await p.locator('#f1').fill('8');
  await p.waitForFunction(prev=>document.querySelector('#mb-emt-live-preview .mb-emt-live-art')?.innerText!==prev,original);
@@ -156,6 +158,19 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.deepEqual(await live.locator('.mb-emt-live-marks strong').allTextContents(),await p.locator('#out .cb-marks tbody tr td:nth-child(2)').allTextContents());
  assert.equal(await p.locator('#f1').inputValue(),'8');
  assert.equal(await live.locator('svg').evaluate(n=>n.outerHTML),await p.locator('#out .cb-drawing svg').first().evaluate(n=>n.outerHTML));
+ assert.notEqual(await shortcut.locator('polyline').first().getAttribute('points'),beforeOffset);
+ assert.match(await shortcut.innerText(),/8″/);
+ await shortcut.evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
+ const diagramY=await p.evaluate(()=>scrollY);
+ await shortcut.click();await viewer.waitFor();
+ assert.equal(await viewer.locator('svg').count(),1);
+ await viewer.locator('select').selectOption('200');
+ assert.ok(await viewer.locator('.diagram-frame').evaluate(n=>n.scrollWidth>n.clientWidth*1.9));
+ assert.ok(await viewer.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+ await p.keyboard.press('Escape');await viewer.waitFor({state:'hidden'});
+ const afterDiagram=await p.evaluate(()=>scrollY);
+ assert.ok(Math.abs(afterDiagram-diagramY)<4,JSON.stringify({diagramY,afterDiagram}));
+ assert.equal(await p.locator('#f1').inputValue(),'8');
  const metrics=await live.evaluate(n=>({fields:document.querySelector('#fields').getBoundingClientRect().bottom,card:n.getBoundingClientRect().top,button:n.querySelector('.mb-emt-live-play').getBoundingClientRect().top,body:document.documentElement.scrollWidth,w:innerWidth}));
  assert.ok(metrics.card>=metrics.fields-1&&metrics.card-metrics.fields<=24,JSON.stringify(metrics));
  assert.ok(metrics.button-metrics.card<65&&metrics.body<=metrics.w+1,JSON.stringify(metrics));
@@ -176,6 +191,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='false');
  assert.equal(await livePlay.isEnabled(),false);
  assert.equal(await live.locator('svg').count(),0);
+ assert.equal(await shortcut.isVisible(),false);
+ assert.equal(await shortcut.locator('svg').count(),0);
  await p.locator('#f1').fill('6');
  await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true'&&!document.querySelector('.mb-emt-live-play').disabled);
  await livePlay.click();await steps.waitFor();
@@ -467,6 +484,9 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').count(),2);
   assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').nth(1).isVisible(),true);
   assert.ok(await live.locator('svg').isVisible());
+  await live.locator('#mb-emt-expand').click();await viewer.waitFor();
+  assert.equal(await viewer.locator('svg').count(),2);
+  await viewer.locator('button').click();await viewer.waitFor({state:'hidden'});
  }
  // Switching from EMT to another calculator preserves the legacy mobile tabs.
  await p.goto(base+'index.html?lang=ru&tool=1:0');
@@ -477,6 +497,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.setViewportSize({width:320,height:844});
  for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
   await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await live.waitFor();await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true'&&!document.querySelector('.mb-emt-live-play').disabled);
+  assert.ok(await shortcut.isVisible(),lang);
+  assert.ok(await shortcut.evaluate(n=>n.scrollWidth<=n.clientWidth+1),lang+' diagram width');
   assert.ok((await livePlay.innerText()).trim(),lang+' flow CTA');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' calculator overflow');
   await livePlay.click();await steps.waitFor();

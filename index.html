@@ -2330,9 +2330,13 @@ function clearBendPanel(index,fields,sheets,rows,valid,parse,tr,fmt,esc){
    const saddle=index===4||index===5,three=index===4,a=three?(Number(field("Centre angle")?.v)===1?30:22.5):angle,H=three?q("Rise"):q("Offset height"),side=index===6?Math.max(0,n("Side shift")):0,hh=index===6?Math.hypot(H,side):H,D=three?q("To obstacle centre"):q("To far bend");
    const idealRun=hh/Math.tan(rads(a)),flat=index===5?Math.max(idealRun*.4,hh*.5):0;
    // Keep a legible drawing even for very small offsets or unusually large lead-ins.
-   const scale=Math.min(108/hh,(saddle?204:166)/(idealRun*(saddle?2:1)+flat));
+   // Fit the actual horizontal lead and rise together. Bound extreme lead-ins
+   // to keep angle labels legible in this schematic. Marks stay independent.
+   const lead=Math.max(0,D-idealRun);
+   const scale=saddle?Math.min(108/hh,204/(idealRun*2+flat)):
+     Math.min(108/hh,220/(idealRun+Math.min(lead,idealRun*3)));
    const rise=hh*scale,run=idealRun*scale,plate=flat*scale,y=151,top=y-rise;
-   const left=saddle?180-run-plate/2:75,right=left+run;
+   const left=saddle?180-run-plate/2:25+Math.max(24,Math.min(lead*scale,234-run)),right=left+run;
    const apex=right,far=index===5?right+plate:apex,end=saddle?far+run:right;
    const pts=three?[[27,y],[left,y],[apex,top],[end,y],[333,y]]:index===5?[[25,y],[left,y],[right,top],[far,top],[end,y],[335,y]]:[[25,y],[left,y],[right,top],[300,top]];
    art=line(20,y,340,y,"#81929e","5 4")+tube(pts);
@@ -2341,7 +2345,7 @@ function clearBendPanel(index,fields,sheets,rows,valid,parse,tr,fmt,esc){
    add(index===6?"Hₜ":"H",index===6?t("True diagonal offset","Полное диагональное смещение","Повне діагональне зміщення"):hName,hh);
    if(index!==6){const target=three?apex:right;art+=line(25,28,25,y,"#81929e","4 4")+line(target,28,target,top-4,"#81929e","4 4")+dim(25,25,target,25,"D");add("D",three?t("To obstacle centre","До центра препятствия","До центру перешкоди"):dName,D)}
    const bends=three?[[left,y,a],[apex,top,2*a],[end,y,a]]:index===5?[[left,y,a],[right,top,a],[far,top,a],[end,y,a]]:[[left,y,a],[right,top,a]];
-   bends.forEach(([x,yy,aa],i)=>{art+=dot(x,yy)+label(x,yy===y?yy+20:Math.max(46,yy-12),`${aa}°`,"middle","#ab0734",11)});
+   bends.forEach(([x,yy,aa],i)=>{art+=dot(x,yy)+label(x,yy===y?yy+20:Math.max(34,yy-12),`${aa}°`,"middle","#ab0734",11)});
    if(index===5){add("W",t("Spacing between upper pencil marks (not finished flat)","Между верхними метками (не готовая полка)","Між верхніми мітками (не готова полиця)"),q("Top mark spacing"))}
    if(index===6){
     const s=side,sc=Math.min(95/H,200/Math.max(s,1e-9)),xx=65,yy=150,ex=xx+s*sc,ey=yy-H*sc;
@@ -2580,5 +2584,5 @@ install();
 <script src="field-illustrations.js" defer></script>
 <script src="source-library-ui.js?v=20261214-1" defer></script>
 <link rel="stylesheet" href="premium-ui.css?v=20261214-1">
-<script src="premium-ui.js?v=20261218-interface-37" defer></script>
+<script src="premium-ui.js?v=20261219-diagram-40" defer></script>
 </html>
