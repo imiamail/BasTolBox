@@ -1477,11 +1477,15 @@ jobs:
               await p.locator('#mb-calc-toolbar button[data-mb-calc-view=guide]').click();
               await p.locator('#field-guide > .field-depth').waitFor();
               assert.match(await p.locator('#field-guide > .field-depth').textContent(),/Offset/);
-              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
               assert.equal(await p.locator('#form').isVisible(),true);
-              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();
+              assert.equal(await p.locator('#out').isVisible(),true);
+              await p.locator('#mb-emt-live-preview').waitFor();
+              await p.locator('.mb-emt-live-play').click();
+              await p.locator('#mb-emt-steps').waitFor();
               assert.equal(await p.locator('#form').isVisible(),false);
               assert.equal(await p.locator('#out').isVisible(),true);
+              await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
               await p.locator('#mb-calc-tool').selectOption('0');
               assert.equal(await p.evaluate(()=>c+':'+j),'0:0');
               const checked=await p.evaluate(()=>{let n=0;for(let k=0;k<names.length;k++)for(let i=0;i<names[k].length;i++){selectCat(k,i);if(!document.getElementById('titleTool').textContent.trim())throw Error('Empty title '+k+':'+i);n++}return n});
