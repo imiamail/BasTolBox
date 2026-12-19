@@ -847,3 +847,32 @@ html body.mb-dock-active #mb-section-sheet .mb-directory-empty{margin:14px 0;tex
  @keyframes mb-directory-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 }
 html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) :is(.mb-sheet-grid,.mb-language-grid,.mb-theme-options,.mb-sheet-head,.mb-language-head,.mb-directory-head,.mb-directory-search,button){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+
+/* EMT drawing shortcut and magnifier. Only the drawing frame pans at zoom. */
+html body.mb-dock-active #mb-emt-quick-diagram[hidden],html body.mb-dock-active #mb-emt-expand[hidden]{display:none!important}
+html body.mb-dock-active #mb-emt-quick-diagram{
+ display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:10px;
+ width:100%;box-sizing:border-box;margin:10px 0;padding:8px;text-align:start;border:1px solid var(--app-line);
+ border-radius:14px;background:var(--app-raised)!important;color:var(--app-ink)!important;box-shadow:var(--ui-shadow);white-space:normal
+}
+#mb-emt-quick-diagram svg{width:100%;height:88px;display:block;background:white;border-radius:8px;margin:0;direction:ltr}
+#mb-emt-quick-diagram span{display:grid;gap:4px;font-size:13px;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#mb-emt-quick-diagram strong{color:var(--app-accent)}
+html body.mb-dock-active #mb-emt-expand{margin:0;min-height:44px;white-space:normal}
+html body.mb-dock-active #mb-emt-viewer{
+ width:min(94vw,940px);max-width:none;max-height:92vh;max-height:92dvh;margin:auto;padding:0;box-sizing:border-box;
+ border:1px solid var(--app-line);border-radius:18px;overflow:auto;overscroll-behavior:contain;
+ background:var(--app-surface);color:var(--app-ink);box-shadow:0 18px 70px #05192055
+}
+#mb-emt-viewer::backdrop{background:#061820ad}
+html:has(#mb-emt-viewer[open]){overflow:hidden}
+#mb-emt-viewer .diagram-head{display:flex;justify-content:space-between;position:sticky;top:0;z-index:1;padding:10px;gap:8px;background:var(--app-surface);border-bottom:1px solid var(--app-line)}
+#mb-emt-viewer .diagram-head :is(select,button){min-height:44px;width:auto;max-width:60%;margin:0;font-size:16px;border-radius:10px;white-space:normal}
+#mb-emt-viewer .diagram-content{display:block;padding:0 14px 12px;overflow-wrap:anywhere}
+#mb-emt-viewer section{display:block;padding:0;margin:16px 0;background:none;border:0;box-shadow:none}
+#mb-emt-viewer h3{display:block;margin:0 0 10px;font-size:17px;color:inherit}
+#mb-emt-viewer .diagram-frame{overflow:auto;max-height:58vh;max-height:58dvh;background:#fff;border-radius:10px;border:1px solid var(--app-line);overscroll-behavior-x:contain}
+#mb-emt-viewer .diagram-frame svg{display:block;width:100%;max-width:none;max-height:none;height:auto;margin:0}
+#mb-emt-viewer .cb-legend>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:9px 0;border-bottom:1px solid var(--app-line)}
+#mb-emt-viewer dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+#mb-emt-viewer p{color:var(--app-muted);font-size:14px;line-height:1.5}
