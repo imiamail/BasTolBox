@@ -151,6 +151,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await livePlay.click();await steps.waitFor();
  await p.waitForFunction(()=>{const header=document.querySelector('body>header'),bar=document.querySelector('#mb-calc-toolbar');return bar.getBoundingClientRect().top>=header.getBoundingClientRect().bottom-1});
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M2/);
+ assert.equal(await steps.locator('.mb-emt-active-distance').innerText(),'0 → M2 = 26″');
+ assert.match(await steps.locator('.mb-emt-active-index').innerText(),/↑ · 30°/);
+ await steps.locator('[data-emt-neighbor=next]').click();
+ assert.equal(await steps.locator('.mb-emt-active-distance').innerText(),'0 → M1 = 10″');
+ await steps.locator('[data-emt-neighbor=previous]').click();
+ assert.equal(await steps.locator('.mb-emt-active-distance').innerText(),'0 → M2 = 26″');
  await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  assert.equal(await p.locator('#f1').inputValue(),'8');
  await p.locator('#f1').fill('0');
@@ -484,6 +490,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   });
   assert.ok(mobileDesk.controlTop>=mobileDesk.mainBottom-1&&mobileDesk.summaryTop>=mobileDesk.controlBottom-1,JSON.stringify(mobileDesk));
   assert.ok(mobileDesk.mainWidth>=240&&mobileDesk.summaryWidth>=240,JSON.stringify(mobileDesk));
+  const operation=await steps.evaluate(n=>{
+   const r=x=>n.querySelector(x).getBoundingClientRect();
+   return {markBottom:r('.mb-emt-active-mark').bottom,playTop:r('[data-emt-play]').top,playBottom:r('[data-emt-play]').bottom,canvasTop:r('.mb-emt-canvas').top,canvasBottom:r('.mb-emt-canvas').bottom,modesTop:r('.mb-emt-modes').top};
+  });
+  assert.ok(operation.markBottom<=operation.playTop+1&&operation.playBottom<=operation.canvasTop+1&&operation.modesTop>=operation.canvasBottom-1,lang+' operation-first layout '+JSON.stringify(operation));
+  assert.equal(await steps.locator('.mb-emt-active-mark').getAttribute('data-mark'),'M2');
   assert.ok((await profile.getAttribute('aria-label')).trim());
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }

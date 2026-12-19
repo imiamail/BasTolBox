@@ -898,6 +898,8 @@ if(file==="virtual-building.html"){
   stop();closePresentation(false,false);panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
+  const markSummary=E("div","mb-emt-active-mark"),markDistance=E("strong","mb-emt-active-distance"),markIndex=E("span","mb-emt-active-index");
+  markSummary.append(markDistance,markIndex);
   const heading=E("div","mb-emt-heading"),presentationLabels=presentationCopy[locale]||presentationCopy.en,guideLabels=guidedCopy[locale]||guidedCopy.en;
   head.id="mb-emt-lesson-heading";heading.append(head);
   const overviewCanvas=E("canvas","mb-emt-overview");overviewCanvas.width=720;overviewCanvas.height=248;overviewCanvas.hidden=true;overviewCanvas.setAttribute("role","img");
@@ -909,7 +911,7 @@ if(file==="virtual-building.html"){
   const transport=E("div","mb-emt-transport"),timelineRow=E("div","mb-emt-timeline"),timelineField=E("div","mb-emt-timeline-field"),timelineHead=E("div","mb-emt-timeline-head"),timelineText=E("span","",playbackLabels[0]),timeText=E("span","mb-emt-time","0%"),scrub=E("input","mb-emt-scrub");
   scrub.type="range";scrub.min="0";scrub.max="1000";scrub.step="10";scrub.value="0";scrub.setAttribute("aria-label",playbackLabels[0]);scrub.dataset.emtScrub="";
   timelineHead.append(timelineText,timeText);timelineField.append(timelineHead,scrub);timelineRow.append(timelineField);
-  transport.append(timelineRow,buttons);
+  transport.append(timelineRow);
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
   const presentationButton=btn(presentationLabels[0],()=>activePresentation?closePresentation():openPresentation());
   presentationButton.className="mb-emt-presentation-toggle";presentationButton.dataset.emtPresentation="";
@@ -1034,7 +1036,7 @@ if(file==="virtual-building.html"){
   }
   function setView(mode){if(viewMode===mode||mode==="technique"&&steps[selected].angle>90)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);phasePath(steps[selected]);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(heading,controls,modes,phases,instruction,canvas,transport,overviewCanvas,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
+  select.onchange=()=>show(Number(select.value));controls.append(select,status,markSummary);buttons.append(prev,play,next);panel.append(heading,controls,instruction,buttons,canvas,transport,overviewCanvas,phases,modes,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
   let ctx=null,overviewCtx=null;try{ctx=canvas.getContext("2d")}catch{}
   try{overviewCtx=overviewCanvas.getContext("2d")}catch{}
   if(!ctx){
@@ -1155,6 +1157,9 @@ if(file==="virtual-building.html"){
   function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);overviewFrame=null;
    if(profile.group.length>1){const groupKey=profile.group.map(m=>m.sequence).join(",");if(!overviewCache.has(groupKey))overviewCache.set(groupKey,emtOverview.frameFor(profile));overviewFrame=overviewCache.get(groupKey)}
    if(viewMode==="technique"&&a.angle>90)viewMode="2d";timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);syncView();select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+   markDistance.textContent=(j===9?(a.si?"B · ":"A · "):"")+"0 → M"+a.mark+" = "+frac(a.value);
+   markIndex.textContent=terms[5]+" "+a.symbol+" · "+Number(a.angle.toFixed(2))+"°";
+   markSummary.dataset.mark="M"+a.mark;
    // Bend order is not always M1 → M2; use the actual sequence (and pipe for
    // parallel offsets), including the real target mark on the navigation buttons.
    for(const [button,index,label] of [[prev,i-1,labels[2]],[next,i+1,labels[3]]]){
