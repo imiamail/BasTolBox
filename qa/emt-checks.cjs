@@ -222,6 +222,17 @@ for(const dir of [-1,1]){
  approx(details[2].index[0],details[2].mark[0]);approx(details[2].index[1],details[2].mark[1]-8);
 }
 console.log('Alignment magnifier: fixed pencil mark, converging index, mirrored directions, seated hold passed.');
+for(const deg of [10,30,45,90,180,270,360])for(const dir of [-1,1]){
+ const a=technique.rollDetail(deg,0,dir),b=technique.rollDetail(deg,1,dir),mid=technique.rollDetail(deg,.5,dir);
+ approx(length(a.tip,a.start),0);approx(length(b.tip,b.goal),0);
+ for(const q of [a.start,b.goal,mid.tip])approx(length(q,b.center),b.rad);
+ for(const q of a.path)approx(length(q,b.center),b.rad+8);
+ const angle=deg*Math.PI/180;
+ approx(b.goal[0],b.center[0]+dir*b.rad*Math.sin(angle));
+ approx(b.goal[1],b.center[1]-b.rad*Math.cos(angle));
+}
+console.log('End-on rotation: start, target and swept arc match calculated roll for both mirrored views.');
+
 console.log('Floor technique: rigid shoe and handle, mirrored hooks, mark seating, pedal contact, invariant tube length, foot trajectory and release-to-check passed.');
 
 // Whole-pipe overview uses one stable design projection for every selected mark and phase.

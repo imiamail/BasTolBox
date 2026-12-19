@@ -203,6 +203,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-technique-direction'),'right');
  assert.equal(await steps.locator('.mb-emt-phase').count(),4);
  assert.ok(await steps.locator('.mb-emt-tech-instruction').isVisible());
+ assert.match(await steps.locator('.mb-emt-tech-instruction').innerText(),/^M2 · ↑/);
  await steps.locator('[data-emt-phase=stance]').click();
  assert.equal(await profile.getAttribute('data-phase'),'stance');
  assert.equal(await profile.getAttribute('data-alignment-detail'),'false');
@@ -213,6 +214,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-stance-progress'),'100');
  assert.equal(await profile.getAttribute('data-foot-contact'),'true');
  assert.equal(await profile.getAttribute('data-phase'),'bend');
+ assert.match(await steps.locator('.mb-emt-tech-instruction').innerText(),/^30°/);
  assert.notEqual(await profile.evaluate(n=>n.toDataURL()),raisedFoot);
  await steps.locator('[data-emt-phase=align]').click();
  const straight=await profile.evaluate(n=>n.toDataURL());
