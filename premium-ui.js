@@ -141,7 +141,15 @@ function openDiagram(trigger){
  if(!drawings.length)return;
  const [open,close,zoom]=diagramWords(),head=element("div","diagram-head"),done=element("button"),scale=element("select"),content=element("div","diagram-content");
  viewer.setAttribute("aria-label",select.selectedOptions[0]?.textContent||open);
- done.type="button";done.textContent=close;done.onclick=()=>viewer.close();
+ done.type="button";done.textContent=close;const origin=window.scrollY;
+ const restore=()=>{
+  if(!trigger.isConnected||trigger.hidden||mode!=="work")return;
+  trigger.focus({preventScroll:true});
+  window.scrollTo({top:origin,behavior:"instant"});
+ };
+ const dismiss=()=>{viewer.close();restore()};
+ done.onclick=dismiss;
+ viewer.oncancel=e=>{e.preventDefault();dismiss()};
  scale.setAttribute("aria-label",zoom);
  for(const n of [100,150,200,300])scale.add(new Option(n+"%",String(n)));
  head.append(scale,done);
@@ -161,7 +169,7 @@ function openDiagram(trigger){
   frame.scrollLeft=frame.clientWidth*(centre*ratio-.5);
  }};
  viewer.replaceChildren(head,content);
- viewer.onclose=()=>{viewer.replaceChildren();if(trigger.isConnected&&!trigger.hidden)trigger.focus({preventScroll:true})};
+ viewer.onclose=()=>{if(!viewer.open)viewer.replaceChildren()};
  viewer.showModal();viewer.scrollTop=0;done.focus({preventScroll:true});
 }
 let liveSource=null,liveMarkSource=null,liveLang="";
