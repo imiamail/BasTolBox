@@ -145,6 +145,10 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-completed'),'0');
  assert.equal(await profile.getAttribute('data-phase'),'align');
  assert.equal(await profile.getAttribute('data-alignment-progress'),'0');
+ assert.equal(await profile.getAttribute('data-alignment-detail'),'true');
+ assert.equal(await steps.locator('[data-emt-neighbor=next]').getAttribute('data-target-mark'),'M1');
+ assert.match(await steps.locator('[data-emt-neighbor=next]').innerText(),/M1/);
+ assert.equal(await steps.locator('[data-emt-neighbor=previous]').isDisabled(),true);
  assert.equal(await steps.locator('.mb-emt-phase[aria-current=step]').count(),1);
  assert.equal(await profile.getAttribute('data-mode'),'technique');
  assert.equal(await profile.getAttribute('height'),'752');
@@ -161,6 +165,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.ok(await steps.locator('.mb-emt-tech-instruction').isVisible());
  await steps.locator('[data-emt-phase=stance]').click();
  assert.equal(await profile.getAttribute('data-phase'),'stance');
+ assert.equal(await profile.getAttribute('data-alignment-detail'),'false');
  assert.equal(await profile.getAttribute('data-stance-progress'),'0');
  assert.equal(await profile.getAttribute('data-foot-contact'),'false');
  const raisedFoot=await profile.evaluate(n=>n.toDataURL());
@@ -182,6 +187,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // 3D remains an optional view; orbit, focus, zoom and 2D profile are preserved.
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
+ assert.equal(await profile.getAttribute('data-alignment-detail'),null);
  assert.equal(await profile.getAttribute('height'),'684');
  assert.equal(await profile.getAttribute('data-overview'),'false');
  assert.equal(await overview.isVisible(),false);
@@ -312,7 +318,11 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // Parallel offset: second pipe begins independently.
  await p.goto(base+'index.html?lang=en&tool=0:9');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
  assert.equal(await steps.locator('select option').count(),4);
- await steps.locator('select').selectOption('2');
+ await steps.locator('select').selectOption('1');
+ assert.match(await steps.locator('[data-emt-neighbor=next]').getAttribute('data-target-mark'),/^B · M/);
+ await steps.locator('[data-emt-neighbor=next]').click();
+ assert.equal(await steps.locator('select').inputValue(),'2');
+ assert.match(await steps.locator('[data-emt-neighbor=previous]').getAttribute('data-target-mark'),/^A · M/);
  assert.equal(await profile.getAttribute('data-completed'),'0');
  assert.equal(await profile.getAttribute('data-bends'),'2');
  await steps.locator('[data-emt-view=technique]').click();

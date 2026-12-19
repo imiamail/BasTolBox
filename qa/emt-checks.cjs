@@ -165,6 +165,10 @@ assert.equal(tt.duration,6500);assert.equal(tn.duration,5500);
 assert.deepEqual(Object.keys(tt.starts),['roll','align','stance','bend','complete']);
 for(const [name,time] of Object.entries(tt.starts))assert.equal(tt.sample(time).phase,name);
 assert.equal(tt.sample(tt.starts.stance).stance,0);
+ // Hold the seated index at the end of the alignment stage so it is readable.
+ assert.equal(tt.sample(tt.starts.align+tt.align*.8).alignment,1);
+ assert.equal(tt.sample(tt.starts.align+tt.align*.8).phase,'align');
+ assert.equal(tt.sample(tt.starts.align+tt.align*.8).stance,0);
 assert.equal(tt.sample(tt.starts.bend).stance,1);
 assert.equal(tt.sample(tt.starts.bend).p,0);
 assert.equal(tt.sample(tt.endBend).phase,'release');assert.equal(tt.sample(tt.endBend).p,1);
@@ -194,6 +198,17 @@ for(const angle of [10,22.5,30,45,60,90])for(const progress of [0,.1,.5,.9,1]){
  assert.deepEqual(JSON.stringify(before.points),JSON.stringify(a.points));
  approx(length(before.foot,before.footStart),0);approx(before.foot[1],before.ground-2);
 }
+for(const dir of [-1,1]){
+ const details=[0,.5,1].map(t=>technique.alignmentDetail(technique.pose(30,0,t,0,dir)));
+ for(const d of details){
+  assert.ok(d.x>=6&&d.x+d.w<=354&&d.index[0]>=d.x+10&&d.index[0]<=d.x+d.w-10);
+  assert.ok(d.index[1]>=d.y+20&&d.index[1]<=d.y+d.h-10);
+  approx(d.mark[0],details[0].mark[0]);approx(d.mark[1],details[0].mark[1]);
+ }
+ assert.ok(length(details[0].index,details[0].mark)>length(details[1].index,details[1].mark));
+ approx(details[2].index[0],details[2].mark[0]);approx(details[2].index[1],details[2].mark[1]-8);
+}
+console.log('Alignment magnifier: fixed pencil mark, converging index, mirrored directions, seated hold passed.');
 console.log('Floor technique: rigid shoe and handle, mirrored hooks, mark seating, pedal contact, invariant tube length, foot trajectory and release-to-check passed.');
 
 // Whole-pipe overview uses one stable design projection for every selected mark and phase.

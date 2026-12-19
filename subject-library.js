@@ -652,7 +652,13 @@ if(file==="virtual-building.html"){
    const foot=[footStart[0]+(contact[0]-footStart[0])*step,footStart[1]+(contact[1]-footStart[1])*step-30*Math.sin(PI*step)];
    return {dir,theta,r,ground,points:points.map(mirror),mark:mirror(mark),end:mirror(end),tangent:mirror(tangent),index:tool([0,r]),pedal,contact,footStart,foot,grip:tool([0,-106]),handleBase:tool([0,-13]),tool,mirror};
   }
-  function render(ctx,a,p,rp,alignment,stance,phase,colors,L,release=0){
+  // Magnified, schematic seat/index view uses the exact same displacement as the
+  // main model. It does not imply a specific manufacturer shoe or physical scale.
+  function alignmentDetail(g){
+   const x=g.dir>0?12:200,y=119,w=148,h=96,mx=x+w/2,my=y+67;
+   return {x,y,w,h,mark:[mx,my],index:[mx+(g.index[0]-g.mark[0])*1.2,my-8+(g.index[1]-g.mark[1])*.72]};
+  }
+  function render(ctx,a,p,rp,alignment,stance,phase,colors,L,release=0,alignLabel="Align mark"){
    const g=pose(a.angle,p,alignment,stance,a.hook),{ink,bg,line,accent}=colors,orange=/^#[0-9a-f]{6}$/i.test(bg)&&parseInt(bg.slice(1,3),16)<110?'#f4bc63':'#93590c',dark='#243843',gold='#e8b14e',steel='#8a9ca4';
    const {tool,mirror,dir,theta,r}=g;
    ctx.save();ctx.beginPath();ctx.rect(6,94,348,272);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
@@ -709,6 +715,27 @@ if(file==="virtual-building.html"){
     const spot=tool([15,r-4]),cx=clamp(spot[0]+dir*40,48,312);
     callout(L[3],spot,cx,clamp(spot[1]-33,112,305),accent,92);
     text('M'+a.mark+' · '+a.symbol,clamp(m[0]+dir*22,57,303),m[1]-14,accent,100,12);
+    // A local detail at the empty side of the floor view: the moving tool index
+    // approaches the pencil stripe; neither the mark nor the pipe slides.
+    const d=alignmentDetail(g),[mx,my]=d.mark,[ix,iy]=d.index;
+    ctx.save();
+    ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1.3;ctx.beginPath();
+    if(typeof ctx.roundRect==="function")ctx.roundRect(d.x,d.y,d.w,d.h,9);else ctx.rect(d.x,d.y,d.w,d.h);
+    ctx.fill();ctx.stroke();
+    text(alignLabel+" · "+a.symbol,d.x+d.w/2,d.y+14,ink,d.w-14,11);
+    stroke([[d.x+12,my],[d.x+d.w-12,my]],dark,16);
+    stroke([[d.x+12,my],[d.x+d.w-12,my]],steel,12);
+    stroke([[d.x+12,my-3],[d.x+d.w-12,my-3]],'#dce6eb',3);
+    stroke([[mx,my-7],[mx,my+7]],gold,3.5);
+    // The pointer is an illustrative index location, not a branded shoe engraving.
+    fill([[ix-10,iy-9],[ix+10,iy-9],[ix,iy]],accent,ink,.7);
+    if(alignment<.995){
+     stroke([[ix,iy],[mx,my-8]],accent,1.5,[3,3]);
+    }else{
+     ctx.beginPath();ctx.arc(mx,my-8,9,0,2*PI);ctx.strokeStyle=accent;ctx.lineWidth=1.7;ctx.stroke();
+    }
+    text('M'+a.mark,mx,my+22,orange,60,12);
+    ctx.restore();
    }
    // Workwear illustrations are schematic lower limbs; keep the pressure sole centered on the tread.
    function boot(at,tilt,alpha=1,muted=false){
@@ -774,13 +801,13 @@ if(file==="virtual-building.html"){
    }
    ctx.restore();return g;
   }
-  return {pose,render};
+  return {pose,alignmentDetail,render};
  })();
  // Timeline time is independent of rendering, playback speed and zoom.
  function emtTimeline(hasRoll,mode){
   const tech=mode==="technique",rotate=hasRoll?(tech?1000:mode==="3d"?700:0):0,align=tech?1200:mode==="3d"?800:0,stance=tech?1100:0,bend=tech?2200:1400,release=tech?1000:0,pre=rotate+align+stance,endBend=pre+bend,duration=endBend+release;
   const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
-  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/align):1,stance:stance?ease((t-rotate-align)/stance):1,release:release?ease((t-endBend)/release):1,phase:t<rotate?"roll":t<rotate+align?"align":t<pre?"stance":t<endBend?"bend":t<duration?"release":"complete"}};
+  const sample=t=>{t=Math.max(0,Math.min(duration,Number.isFinite(t)?t:0));return {t,p:ease((t-pre)/bend),rp:rotate?ease(t/rotate):1,alignment:align?ease((t-rotate)/(tech?align*.70:align)):1,stance:stance?ease((t-rotate-align)/stance):1,release:release?ease((t-endBend)/release):1,phase:t<rotate?"roll":t<rotate+align?"align":t<pre?"stance":t<endBend?"bend":t<duration?"release":"complete"}};
   const starts={roll:0,align:rotate,stance:rotate+align,bend:pre,complete:duration};
   // Completed/released bends stay complete on a view switch; setup phases restart.
   const from=(t,other)=>{const old=other.sample(t);return old.t===0||old.t<other.pre?0:old.p===1?duration:pre+Math.min(bend,(old.t-other.pre)/other.bend*bend)};
@@ -857,6 +884,7 @@ if(file==="virtual-building.html"){
    try{dialog.showModal();presentationButton.focus({preventScroll:true})}catch{closePresentation()}
   }
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],togglePlayback),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
+  prev.dataset.emtNeighbor="previous";next.dataset.emtNeighbor="next";
   const speed=btn("",cycleSpeed),speedLabel=E("span","mb-emt-speed-label",playbackLabels[1]),speedValue=E("strong","mb-emt-speed-value");speed.dataset.emtSpeed="";speed.append(speedLabel,speedValue);timelineRow.append(speed);
   scrub.oninput=()=>seek(Number(scrub.value)/1000*timeline.duration);
   // Start moving the slider by stopping playback; native touch/keyboard controls remain available.
@@ -945,8 +973,9 @@ if(file==="virtual-building.html"){
     }
     ctx.save();ctx.translate(0,extra);
     label(180,106,techniqueLabels[16]);
-    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels,release);
+    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels,release,phaseLabels[4]);
     ctx.restore();
+    canvas.dataset.alignmentDetail=String(phase==="align");
     canvas.dataset.techniqueDirection=a.hook<0?"left":a.hook>0?"right":"unspecified";
     canvas.dataset.stanceProgress=String(Math.round(stance*100));
     canvas.dataset.releaseProgress=String(Math.round(release*100));
@@ -981,6 +1010,7 @@ if(file==="virtual-building.html"){
    }
    }
    canvas.dataset.overview=String(overview);
+   if(!teaching)delete canvas.dataset.alignmentDetail;
    if(!overview){delete canvas.dataset.overviewMark;delete canvas.dataset.overviewDone;delete canvas.dataset.overviewRoll;delete overviewCanvas.dataset.mark;delete overviewCanvas.dataset.completed;delete overviewCanvas.dataset.roll;}
    const finished=marks.filter(m=>m.amount===1).length;
    label(180,height-6,profileLabels[1]+" · "+finished+" / "+marks.length,accent);
@@ -992,6 +1022,12 @@ if(file==="virtual-building.html"){
   function show(i,resumeTime=0){if(!steps[i])return;stop();selected=i;const a=steps[i],s=a.sheet;profile=makeProfile(steps,selected,j,roll);spatialFrame=emtSpatial.frameFor(profile,selected,a.roll);overviewFrame=null;
    if(profile.group.length>1){const groupKey=profile.group.map(m=>m.sequence).join(",");if(!overviewCache.has(groupKey))overviewCache.set(groupKey,emtOverview.frameFor(profile));overviewFrame=overviewCache.get(groupKey)}
    if(viewMode==="technique"&&a.angle>90)viewMode="2d";timeline=emtTimeline(Boolean(a.roll),viewMode);phasePath(a);syncView();select.value=i;prev.disabled=i===0;next.disabled=i===steps.length-1;facts.replaceChildren();
+   // Bend order is not always M1 → M2; use the actual sequence (and pipe for
+   // parallel offsets), including the real target mark on the navigation buttons.
+   for(const [button,index,label] of [[prev,i-1,labels[2]],[next,i+1,labels[3]]]){
+    const target=steps[index],mark=target?(j===9?(target.si?"B · ":"A · "):"")+"M"+target.mark:"";
+    button.textContent=label+(mark?" · "+mark:"");button.dataset.targetMark=mark;
+   }
    const add=(label,value)=>{const row=E("div","");row.append(E("small","",label),E("strong","",value));facts.append(row)};
    add(terms[s.base],"0 → M"+a.mark+" = "+frac(a.value)+" · "+Number((a.value*25.4).toFixed(1))+" mm");
    if(a.id>0)add("M"+(a.mark-1)+" → M"+a.mark,frac(a.value-s.a[a.id-1]));
