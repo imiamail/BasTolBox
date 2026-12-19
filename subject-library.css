@@ -738,3 +738,28 @@ html body.mb-dock-active.mb-emt-workspace :is(#mb-calc-toolbar,#form,#out,#mb-em
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out{display:flex!important;flex-direction:column}
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out>.cb-panel{order:-1}
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out>.validation-report{order:-2}
+
+/* EMT V35: operation first, auxiliary view controls after the working drawing.
+   The active mark is calculated from the very same ordered bend as the animation. */
+html body.mb-dock-active .mb-emt-active-mark{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 9px;min-width:0;padding:6px 9px;border:1px solid var(--app-selected-line);border-radius:8px;background:var(--app-selected);color:var(--app-selected-ink)}
+html body.mb-dock-active .mb-emt-active-distance{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr}
+html body.mb-dock-active .mb-emt-active-index{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-steps>.mb-emt-step-buttons{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:5px;margin:5px 0 0}
+html body.mb-dock-active .mb-emt-steps>.mb-emt-step-buttons>button{width:100%;box-sizing:border-box;min-width:0;min-height:44px;margin:0;line-height:1.25;white-space:normal}
+html body.mb-dock-active .mb-emt-steps>.mb-emt-step-buttons>button[data-emt-play]{font-weight:800}
+html body.mb-dock-active .mb-emt-steps .mb-emt-step-controls select{margin:0;box-sizing:border-box;min-width:0}
+html body.mb-dock-active .mb-emt-steps .mb-emt-tech-instruction{min-height:0}
+html body.mb-dock-active .mb-emt-steps .mb-emt-phases{margin:4px 0 6px}
+html body.mb-dock-active .mb-emt-steps .mb-emt-modes{margin:0 0 6px}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-canvas{max-width:min(100%,clamp(270px,calc((100dvh - 500px)*.95),340px))}
+@media(min-width:820px){
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps{grid-template-areas:"head head" "canvas controls" "canvas instruction" "canvas primary" "canvas transport" "canvas phases" "canvas modes" "canvas camera" "hint hint" "level level" "facts facts" "warning warning"}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps:has(.mb-emt-overview:not([hidden])){grid-template-areas:"head head" "canvas controls" "canvas instruction" "canvas primary" "canvas overview" "canvas transport" "canvas phases" "canvas modes" "hint hint" "facts facts" "warning warning"}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps>.mb-emt-step-buttons{grid-area:primary;margin:0}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-canvas{max-width:min(100%,clamp(260px,calc((100dvh - 140px)*.95),520px))}
+}
+@media(min-width:1150px){
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-canvas){grid-template-areas:"head head" "canvas controls" "canvas instruction" "canvas primary" "canvas transport" "canvas phases" "canvas modes" "canvas camera" "hint hint" "level level" "facts facts" "warning warning"}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-overview:not([hidden])){grid-template-areas:"head head" "canvas controls" "canvas instruction" "canvas primary" "canvas overview" "canvas transport" "canvas phases" "canvas modes" "hint hint" "facts facts" "warning warning"}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps>.mb-emt-step-buttons{grid-area:primary;margin:0}
+}
