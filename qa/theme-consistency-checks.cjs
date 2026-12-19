@@ -140,6 +140,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.waitForFunction(prev=>document.querySelector('#mb-emt-live-preview .mb-emt-live-art')?.innerText!==prev,original);
  assert.match(await live.locator('.mb-emt-live-art').innerText(),/8″/);
  assert.equal(await live.locator('.mb-emt-live-marks strong').count(),2);
+ assert.deepEqual(await live.locator('.mb-emt-live-marks strong').allTextContents(),await p.locator('#out .cb-marks tbody tr td:nth-child(2)').allTextContents());
  assert.equal(await p.locator('#f1').inputValue(),'8');
  assert.equal(await live.locator('svg').evaluate(n=>n.outerHTML),await p.locator('#out .cb-drawing svg').first().evaluate(n=>n.outerHTML));
  const metrics=await live.evaluate(n=>({fields:document.querySelector('#fields').getBoundingClientRect().bottom,card:n.getBoundingClientRect().top,button:n.querySelector('.mb-emt-live-play').getBoundingClientRect().top,body:document.documentElement.scrollWidth,w:innerWidth}));
@@ -436,6 +437,19 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('height'),'752');
  await p.locator('#mb-calc-tool').selectOption('10');await p.waitForFunction(()=>document.querySelector('#mb-calc-toolbar button[data-mb-calc-view=animation]')?.hidden===true);
  assert.notEqual(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ // Multi-view calculators retain the additional end/initial-bend drawing in the results.
+ for(const tool of ['6','8']){
+  await p.goto(base+'index.html?lang=ru&tool=0:'+tool);await live.waitFor();
+  await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true');
+  assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').count(),2);
+  assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').nth(1).isVisible(),true);
+  assert.ok(await live.locator('svg').isVisible());
+ }
+ // Switching from EMT to another calculator preserves the legacy mobile tabs.
+ await p.goto(base+'index.html?lang=ru&tool=1:0');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').waitFor();
+ assert.equal(await live.isVisible(),false);
+ assert.equal(await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').isVisible(),true);
  // All supported locales expose the cumulative animation and model-only reference level.
  await p.setViewportSize({width:320,height:844});
  for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){

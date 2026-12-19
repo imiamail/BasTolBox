@@ -707,7 +707,7 @@ html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #quick{di
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #form,
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out{display:block!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto}
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out>.mb-emt-steps{display:none!important}
-html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work][data-mb-emt-preview=ready] #out>.cb-panel>.cb-drawing,
+html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work][data-mb-emt-preview=ready] #out>.cb-panel>.cb-drawing:nth-child(2),
 html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work][data-mb-emt-preview=ready] #out>.cb-panel>h4:first-child{display:none!important}
 html body.mb-dock-active #mb-emt-live-preview{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;margin:14px 0 12px;padding:11px;background:var(--app-raised);border:1px solid var(--app-line);border-radius:12px;min-width:0;color:var(--app-ink);overflow-wrap:anywhere}
 html body.mb-dock-active #mb-emt-live-preview h3{font-size:16px;line-height:1.35;margin:0;color:var(--app-ink)}
@@ -715,7 +715,7 @@ html body.mb-dock-active .mb-emt-live-actions{display:flex;flex-wrap:wrap;gap:7p
 html body.mb-dock-active .mb-emt-live-actions button{flex:1 1 100%;min-width:0;min-height:44px;white-space:normal;line-height:1.25;font-size:14px;margin:0;border-radius:9px}
 html body.mb-dock-active .mb-emt-live-actions .mb-emt-live-play{background:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important;font-weight:750}
 html body.mb-dock-active .mb-emt-live-actions .mb-emt-live-play:disabled{opacity:.55}
-html body.mb-dock-active .mb-emt-live-actions .mb-emt-live-results{background:var(--app-surface)!important;color:var(--app-accent)!important;border:1px solid var(--app-line)!important}
+html body.mb-dock-active #mb-emt-live-preview .mb-emt-live-results{min-height:44px;white-space:normal;line-height:1.25;font-size:14px;margin:0;border-radius:9px;background:var(--app-surface)!important;color:var(--app-accent)!important;border:1px solid var(--app-line)!important}
 html body.mb-dock-active .mb-emt-live-art{min-width:0}
 html body.mb-dock-active .mb-emt-live-art svg{display:block;width:100%;height:auto;max-height:230px;background:#fff;border:1px solid var(--app-line);border-radius:9px;box-sizing:border-box;margin:0}
 html body.mb-dock-active .mb-emt-live-art .cb-legend{margin:5px 0 0}
@@ -728,9 +728,13 @@ html body.mb-dock-active .mb-emt-live-marks>div{display:flex;flex-direction:colu
 html body.mb-dock-active .mb-emt-live-marks small{font-size:12px;color:var(--app-muted)}
 html body.mb-dock-active .mb-emt-live-marks strong{font-size:17px;color:var(--app-ink);font-variant-numeric:tabular-nums}
 html body.mb-dock-active .mb-emt-live-status{font-size:13px;line-height:1.45;margin:0;color:var(--app-ink)}
-html body.mb-dock-active.mb-emt-workspace :is(#form,#out,#mb-emt-steps,.cb-marks,.cb-panel){scroll-margin-top:12px;scroll-margin-bottom:100px}
+html body.mb-dock-active.mb-emt-workspace :is(#mb-calc-toolbar,#form,#out,#mb-emt-steps,.cb-marks,.cb-panel){scroll-margin-top:12px;scroll-margin-bottom:100px}
 @media(max-width:720px){
  html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main section:has(>#out){display:flex;flex-direction:column;gap:12px}
  html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #form{width:100%;box-sizing:border-box;margin:0}
  html body.mb-dock-active #mb-emt-live-preview{padding:9px}
 }
+
+html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out{display:flex!important;flex-direction:column}
+html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out>.cb-panel{order:-1}
+html body.mb-dock-active.mb-emt-workspace[data-mb-calc-view=work]>main #out>.validation-report{order:-2}

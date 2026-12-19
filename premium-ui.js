@@ -105,7 +105,7 @@ notice.id="mb-emt-animation-notice";notice.hidden=true;noticeInput.type="button"
 const element=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el};
 const live=element("div","mb-emt-live-card"),liveTitle=element("h3"),liveActions=element("div","mb-emt-live-actions"),livePlay=element("button","mb-emt-live-play"),liveResults=element("button","mb-emt-live-results"),liveArt=element("div","mb-emt-live-art"),liveMarks=element("div","mb-emt-live-marks"),liveStatus=element("p","mb-emt-live-status");
 live.id="mb-emt-live-preview";live.hidden=true;liveTitle.id="mb-emt-live-title";live.setAttribute("aria-labelledby",liveTitle.id);
-livePlay.type=liveResults.type="button";liveStatus.setAttribute("role","status");liveActions.append(livePlay,liveResults);live.append(liveTitle,liveActions,liveArt,liveMarks,liveStatus);document.getElementById("fields")?.after(live);
+livePlay.type=liveResults.type="button";liveStatus.setAttribute("role","status");liveActions.append(livePlay);live.append(liveTitle,liveActions,liveArt,liveMarks,liveResults,liveStatus);document.getElementById("fields")?.after(live);
 let liveSource=null,liveMarkSource=null,liveLang="";
 function jump(target){
  if(!target)return;
@@ -115,8 +115,8 @@ function jump(target){
 }
 function showSizes(){setMode(isEmt?"work":media.matches?"inputs":"work");jump(form)}
 noticeInput.onclick=showSizes;
-livePlay.onclick=()=>{if(livePlay.disabled)return;setMode("animation");jump(out.querySelector("#mb-emt-steps")||bar)};
-liveResults.onclick=()=>jump(out.querySelector(".cb-marks")||out.querySelector(".cb-panel")||out);
+livePlay.onclick=()=>{if(livePlay.disabled)return;setMode("animation");jump(bar)};
+liveResults.onclick=()=>jump(out.querySelector(".cb-panel")||out);
 function updateNotice(){notice.hidden=bar.hidden||mode!=="animation"||Boolean(out.querySelector("#mb-emt-steps")||document.querySelector("dialog.mb-emt-presentation[open] #mb-emt-steps"));}
 function refreshLive(){
  live.hidden=!isEmt||bar.hidden;
@@ -139,11 +139,11 @@ function refreshLive(){
   }
  }
  live.dataset.ready=String(usable);body.dataset.mbEmtPreview=usable?"ready":"invalid";
- livePlay.hidden=!hasAnimation;livePlay.disabled=!usable||!out.querySelector("#mb-emt-steps .mb-emt-canvas");
+ liveActions.hidden=!hasAnimation;livePlay.hidden=!hasAnimation;livePlay.disabled=!usable||!out.querySelector("#mb-emt-steps .mb-emt-canvas");
  liveResults.hidden=!usable;liveArt.hidden=!usable;liveMarks.hidden=!usable||!liveMarks.childElementCount;liveStatus.hidden=usable;
 }
 function setMode(next){mode=next;body.dataset.mbCalcView=next;for(const [key,b] of Object.entries(buttons))b.setAttribute("aria-pressed",String(key===next));updateNotice();}
-for(const [k,idx] of [["work",1],["inputs",2],["results",3],["animation",5],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>{const prior=mode;setMode(k);if(isEmt&&k==="work"&&prior!=="work")jump(form);});buttons[k]=b;views.append(b)}
+for(const [k,idx] of [["work",1],["inputs",2],["results",3],["animation",5],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>{const prior=mode;setMode(k);if(isEmt&&k==="work"&&prior!=="work")jump(bar);});buttons[k]=b;views.append(b)}
 bar.append(label,views);
 select.addEventListener("change",()=>tabs.querySelectorAll("button")[Number(select.value)]?.click());
 function sync(){
