@@ -66,7 +66,7 @@ refresh();
 })();
 
 /* Shared subject library and persistent dock. */
-(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-interface-37";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-interface-37";document.body.append(js)})();
+(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261219-diagram-40";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261219-diagram-40";document.body.append(js)})();
 
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
@@ -106,6 +106,64 @@ const element=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.classNa
 const live=element("div","mb-emt-live-card"),liveTitle=element("h3"),liveActions=element("div","mb-emt-live-actions"),livePlay=element("button","mb-emt-live-play"),liveResults=element("button","mb-emt-live-results"),liveArt=element("div","mb-emt-live-art"),liveMarks=element("div","mb-emt-live-marks"),liveStatus=element("p","mb-emt-live-status");
 live.id="mb-emt-live-preview";live.hidden=true;liveTitle.id="mb-emt-live-title";live.setAttribute("aria-labelledby",liveTitle.id);
 livePlay.type=liveResults.type="button";liveStatus.setAttribute("role","status");liveActions.append(livePlay);live.append(liveTitle,liveActions,liveArt,liveMarks,liveResults,liveStatus);document.getElementById("fields")?.after(live);
+// Both previews use the exact rendered calculation, including its units and rounding.
+const diagramCopy={
+ en:["Expand diagram","Close","Zoom"],ru:["Увеличить схему","Закрыть","Масштаб"],uk:["Збільшити схему","Закрити","Масштаб"],
+ fr:["Agrandir le schéma","Fermer","Zoom"],es:["Ampliar dibujo","Cerrar","Zoom"],ar:["تكبير الرسم","إغلاق","التكبير"],
+ hi:["आरेख बड़ा करें","बंद करें","ज़ूम"],pa:["ਚਿੱਤਰ ਵੱਡਾ ਕਰੋ","ਬੰਦ ਕਰੋ","ਜ਼ੂਮ"],ur:["خاکہ بڑا کریں","بند کریں","زوم"],
+ tl:["Palakihin ang guhit","Isara","Zoom"],"zh-CN":["放大图示","关闭","缩放"],"zh-TW":["放大圖示","關閉","縮放"]
+};
+const quickDiagram=element("button"),expandDiagram=element("button"),viewer=element("dialog");
+quickDiagram.id="mb-emt-quick-diagram";viewer.id="mb-emt-viewer";expandDiagram.id="mb-emt-expand";
+quickDiagram.hidden=expandDiagram.hidden=true;
+document.getElementById("fields")?.before(quickDiagram);liveArt.after(expandDiagram);body.append(viewer);
+for(const trigger of [quickDiagram,expandDiagram]){
+ trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-controls",viewer.id);
+ trigger.onclick=()=>openDiagram(trigger);
+}
+function diagramWords(){return diagramCopy[document.documentElement.lang]||diagramCopy.en}
+function updateDiagramShortcut(source,drawing){
+ const [open]=diagramWords();
+ quickDiagram.replaceChildren();quickDiagram.hidden=expandDiagram.hidden=!source;
+ if(viewer.open)viewer.close();
+ if(!source)return;
+ const thumb=source.cloneNode(true),info=element("span"),title=element("strong");
+ thumb.setAttribute("aria-hidden","true");title.textContent=open+" ↗";info.append(title);
+ for(const row of [...drawing.querySelectorAll(".cb-legend > div")].slice(0,2)){
+  const value=element("bdi");value.dir="ltr";
+  value.textContent=row.querySelector("b").textContent+" = "+row.querySelector("dd").textContent;info.append(value);
+ }
+ quickDiagram.append(thumb,info);expandDiagram.textContent=open+" ↗";
+}
+function openDiagram(trigger){
+ if(live.dataset.ready!=="true"||viewer.open)return;
+ const drawings=[...out.querySelectorAll(":scope > .cb-panel > .cb-drawing")];
+ if(!drawings.length)return;
+ const [open,close,zoom]=diagramWords(),head=element("div","diagram-head"),done=element("button"),scale=element("select"),content=element("div","diagram-content");
+ viewer.setAttribute("aria-label",select.selectedOptions[0]?.textContent||open);
+ done.type="button";done.textContent=close;done.onclick=()=>viewer.close();
+ scale.setAttribute("aria-label",zoom);
+ for(const n of [100,150,200,300])scale.add(new Option(n+"%",String(n)));
+ head.append(scale,done);
+ for(const drawing of drawings){
+  const frame=element("div","diagram-frame"),art=drawing.querySelector("svg").cloneNode(true);
+  frame.dir="ltr";frame.tabIndex=0;frame.append(art);
+  const section=element("section"),title=element("h3");
+  title.textContent=drawing.querySelector("h5")?.textContent||liveTitle.textContent;
+  section.append(title,frame);
+  for(const n of drawing.querySelectorAll(".cb-legend,p"))section.append(n.cloneNode(true));
+  content.append(section);
+ }
+ scale.onchange=()=>{for(const frame of content.querySelectorAll(".diagram-frame")){
+  const ratio=Number(scale.value)/100,old=frame.scrollWidth||1;
+  const centre=(frame.scrollLeft+frame.clientWidth/2)/old;
+  frame.firstChild.style.width=scale.value+"%";
+  frame.scrollLeft=frame.clientWidth*(centre*ratio-.5);
+ }};
+ viewer.replaceChildren(head,content);
+ viewer.onclose=()=>{viewer.replaceChildren();if(trigger.isConnected&&!trigger.hidden)trigger.focus({preventScroll:true})};
+ viewer.showModal();viewer.scrollTop=0;done.focus({preventScroll:true});
+}
 let liveSource=null,liveMarkSource=null,liveLang="";
 function jump(target){
  if(!target)return;
@@ -127,14 +185,15 @@ function updateNotice(){notice.hidden=bar.hidden||mode!=="animation"||Boolean(ou
 const setFlag=(node,prop,value)=>{if(node[prop]!==value)node[prop]=value};
 function refreshLive(){
  setFlag(live,"hidden",!isEmt||bar.hidden);
- if(live.hidden){liveSource=null;liveMarkSource=null;if(liveArt.childElementCount)liveArt.replaceChildren();if(liveMarks.childElementCount)liveMarks.replaceChildren();if(body.hasAttribute("data-mb-emt-preview"))delete body.dataset.mbEmtPreview;return}
+ if(live.hidden){if(!quickDiagram.hidden)updateDiagramShortcut(null);liveSource=null;liveMarkSource=null;if(liveArt.childElementCount)liveArt.replaceChildren();if(liveMarks.childElementCount)liveMarks.replaceChildren();if(body.hasAttribute("data-mb-emt-preview"))delete body.dataset.mbEmtPreview;return}
  const lang=document.documentElement.lang||"en",t=emtFlowCopy[lang]||emtFlowCopy.en;
  const drawing=out.querySelector(":scope > .cb-panel > .cb-drawing");
  const source=drawing?.querySelector("svg"),markTables=out.querySelectorAll(":scope > .cb-panel > .cb-marks table");
  const usable=Boolean(source&&typeof valid!=="undefined"&&valid&&!out.querySelector(".validation-report"));
  const markTable=markTables.length===1?markTables[0]:null;
- if(liveLang!==lang){liveLang=lang;liveTitle.textContent=t[2];livePlay.textContent=t[3];liveResults.textContent=t[4];liveStatus.textContent=t[5]}
+ if(liveLang!==lang){liveSource=null;liveLang=lang;liveTitle.textContent=t[2];livePlay.textContent=t[3];liveResults.textContent=t[4];liveStatus.textContent=t[5]}
  if(liveSource!==source||liveMarkSource!==markTable||live.dataset.ready!==String(usable)){
+  updateDiagramShortcut(usable?source:null,drawing);
   liveSource=source;liveMarkSource=markTable;liveArt.replaceChildren();liveMarks.replaceChildren();
   if(usable){
    // The same calculator drawing, not a new approximation or duplicate calculation.
