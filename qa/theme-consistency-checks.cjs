@@ -160,7 +160,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await live.locator('svg').evaluate(n=>n.outerHTML),await p.locator('#out .cb-drawing svg').first().evaluate(n=>n.outerHTML));
  assert.notEqual(await shortcut.locator('polyline').first().getAttribute('points'),beforeOffset);
  assert.match(await shortcut.innerText(),/8″/);
- await shortcut.scrollIntoViewIfNeeded();
+ await shortcut.evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
  const diagramY=await p.evaluate(()=>scrollY);
  await shortcut.click();await viewer.waitFor();
  assert.equal(await viewer.locator('svg').count(),1);
@@ -168,7 +168,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.ok(await viewer.locator('.diagram-frame').evaluate(n=>n.scrollWidth>n.clientWidth*1.9));
  assert.ok(await viewer.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
  await p.keyboard.press('Escape');await viewer.waitFor({state:'hidden'});
- assert.ok(Math.abs(await p.evaluate(()=>scrollY)-diagramY)<4);
+ const afterDiagram=await p.evaluate(()=>scrollY);
+ assert.ok(Math.abs(afterDiagram-diagramY)<4,JSON.stringify({diagramY,afterDiagram}));
  assert.equal(await p.locator('#f1').inputValue(),'8');
  const metrics=await live.evaluate(n=>({fields:document.querySelector('#fields').getBoundingClientRect().bottom,card:n.getBoundingClientRect().top,button:n.querySelector('.mb-emt-live-play').getBoundingClientRect().top,body:document.documentElement.scrollWidth,w:innerWidth}));
  assert.ok(metrics.card>=metrics.fields-1&&metrics.card-metrics.fields<=24,JSON.stringify(metrics));
