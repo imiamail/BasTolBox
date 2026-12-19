@@ -149,6 +149,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await liveResults.click();
  assert.ok(await p.locator('#out .cb-marks').first().isVisible());
  await livePlay.click();await steps.waitFor();
+ await p.waitForFunction(()=>{const header=document.querySelector('body>header'),bar=document.querySelector('#mb-calc-toolbar');return bar.getBoundingClientRect().top>=header.getBoundingClientRect().bottom-1});
  assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M2/);
  await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  assert.equal(await p.locator('#f1').inputValue(),'8');

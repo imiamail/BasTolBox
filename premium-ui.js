@@ -66,7 +66,7 @@ refresh();
 })();
 
 /* Shared subject library and persistent dock. */
-(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-emt-workflow-34";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-emt-workflow-34";document.body.append(js)})();
+(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-emt-workflow-34-1";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-emt-workflow-34-1";document.body.append(js)})();
 
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
@@ -111,7 +111,13 @@ function jump(target){
  if(!target)return;
  if(document.activeElement?.matches("input,select"))document.activeElement.blur();
  // A deliberate navigation, never an automatic scroll while typing.
- requestAnimationFrame(()=>{target.scrollIntoView({block:"start",behavior:"auto"});});
+ requestAnimationFrame(()=>{
+  if(!target.isConnected)return;
+  const header=document.querySelector("body>header");
+  const fixed=header&&["sticky","fixed"].includes(getComputedStyle(header).position);
+  const offset=(fixed?header.getBoundingClientRect().height:0)+12;
+  window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset),left:0,behavior:"auto"});
+ });
 }
 function showSizes(){setMode(isEmt?"work":media.matches?"inputs":"work");jump(form)}
 noticeInput.onclick=showSizes;
