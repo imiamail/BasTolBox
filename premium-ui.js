@@ -66,7 +66,7 @@ refresh();
 })();
 
 /* Shared subject library and persistent dock. */
-(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-emt-practice-33";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-emt-practice-33";document.body.append(js)})();
+(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-emt-workflow-34";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-emt-workflow-34";document.body.append(js)})();
 
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
@@ -79,25 +79,77 @@ if(!tabs||!guide||!form||!out)return;
 const media=matchMedia("(max-width:720px)");
 const copy={en:["Tool","Calculation","Inputs","Results","Instructions"],ru:["Инструмент","Расчёт","Ввод","Результат","Инструкция"],uk:["Інструмент","Розрахунок","Ввід","Результат","Інструкція"],fr:["Outil","Calcul","Saisie","Résultats","Instructions"],es:["Herramienta","Cálculo","Datos","Resultados","Instrucciones"],ar:["الأداة","الحساب","الإدخال","النتائج","التعليمات"],hi:["उपकरण","गणना","इनपुट","परिणाम","निर्देश"],pa:["ਟੂਲ","ਗਣਨਾ","ਇਨਪੁੱਟ","ਨਤੀਜੇ","ਹਦਾਇਤਾਂ"],ur:["ٹول","حساب","ان پٹ","نتائج","ہدایات"],tl:["Tool","Kalkulasyon","Input","Resulta","Gabay"],"zh-CN":["工具","计算","输入","结果","说明"],"zh-TW":["工具","計算","輸入","結果","說明"]};
 const animationCopy={en:["Animation","Enter valid dimensions to display the bending animation."],ru:["Анимация","Введите допустимые размеры, чтобы увидеть анимацию гибки."],uk:["Анімація","Введіть допустимі розміри, щоб побачити анімацію згинання."],fr:["Animation","Saisissez des dimensions valides pour afficher le cintrage."],es:["Animación","Introduce dimensiones válidas para ver el doblado."],ar:["الحركة","أدخل أبعادًا صحيحة لعرض حركة الثني."],hi:["एनीमेशन","मोड़ का एनीमेशन देखने के लिए सही माप दर्ज करें।"],pa:["ਐਨੀਮੇਸ਼ਨ","ਮੋੜ ਦੀ ਐਨੀਮੇਸ਼ਨ ਵੇਖਣ ਲਈ ਸਹੀ ਮਾਪ ਭਰੋ।"],ur:["اینیمیشن","موڑ کی اینیمیشن کے لیے درست پیمائشیں درج کریں۔"],tl:["Animasyon","Maglagay ng wastong sukat para makita ang pagbaluktot."],"zh-CN":["动画","请输入有效尺寸以显示弯管动画。"],"zh-TW":["動畫","請輸入有效尺寸以顯示彎管動畫。"]};
+// EMT keeps dimensions, live geometry and working marks in one view.
+const emtFlowCopy={
+ en:["Sizes & diagram","How to bend","Live diagram","Show how to bend","All marks & results","Correct the highlighted dimensions to see the diagram."],
+ ru:["Размеры и схема","Как гнуть","Схема по твоим размерам","Показать, как гнуть","Все метки и результаты","Исправь выделенные размеры, чтобы увидеть схему."],
+ uk:["Розміри й схема","Як гнути","Схема за твоїми розмірами","Показати, як гнути","Усі мітки й результати","Виправ виділені розміри, щоб побачити схему."],
+ fr:["Mesures et schéma","Comment cintrer","Schéma actualisé","Voir le cintrage","Tous les repères et résultats","Corrigez les mesures signalées pour afficher le schéma."],
+ es:["Medidas y dibujo","Cómo doblar","Dibujo con tus medidas","Ver cómo doblar","Todas las marcas y resultados","Corrige las medidas señaladas para ver el dibujo."],
+ ar:["الأبعاد والرسم","طريقة الثني","رسم حسب أبعادك","عرض طريقة الثني","كل العلامات والنتائج","صحح الأبعاد المحددة لعرض الرسم."],
+ hi:["माप और आरेख","कैसे मोड़ें","आपके माप का आरेख","मोड़ने का तरीका देखें","सभी निशान और परिणाम","आरेख देखने के लिए चिह्नित माप ठीक करें।"],
+ pa:["ਮਾਪ ਅਤੇ ਚਿੱਤਰ","ਕਿਵੇਂ ਮੋੜੀਏ","ਤੁਹਾਡੇ ਮਾਪਾਂ ਦਾ ਚਿੱਤਰ","ਮੋੜਨ ਦਾ ਤਰੀਕਾ ਵੇਖੋ","ਸਾਰੇ ਨਿਸ਼ਾਨ ਅਤੇ ਨਤੀਜੇ","ਚਿੱਤਰ ਵੇਖਣ ਲਈ ਦਰਸਾਏ ਮਾਪ ਠੀਕ ਕਰੋ।"],
+ ur:["پیمائش اور خاکہ","موڑنے کا طریقہ","آپ کی پیمائش کا خاکہ","موڑنے کا طریقہ دیکھیں","تمام نشانات اور نتائج","خاکہ دیکھنے کے لیے نشان زدہ پیمائش درست کریں۔"],
+ tl:["Sukat at guhit","Paano baluktutin","Guhit ng iyong mga sukat","Tingnan kung paano baluktutin","Lahat ng marka at resulta","Ayusin ang mga sukat na minarkahan para makita ang guhit."],
+ "zh-CN":["尺寸与图示","如何弯管","按你的尺寸生成图示","查看弯管步骤","全部标记与结果","修正标出的尺寸以查看图示。"],
+ "zh-TW":["尺寸與圖示","如何彎管","依你的尺寸產生圖示","查看彎管步驟","全部標記與結果","修正標出的尺寸以查看圖示。"]
+};
 const emtTools=new Set(["0:0","0:1","0:2","0:3","0:4","0:5","0:6","0:7","0:8","0:9","0:11"]);
 let initialAnimation=new URLSearchParams(location.search).get("view")==="animation";
 const bar=document.createElement("div");bar.id="mb-calc-toolbar";bar.hidden=true;guide.before(bar);
 const label=document.createElement("label"),select=document.createElement("select"),labelText=document.createElement("span");select.id="mb-calc-tool";label.htmlFor=select.id;label.append(labelText,select);
 const views=document.createElement("div");views.className="mb-calc-views";views.setAttribute("role","group");
-const buttons={};let mode="",current="",lastOptions="";
+const buttons={};let mode="",current="",lastOptions="",isEmt=false,hasAnimation=false;
 const notice=document.createElement("aside"),noticeText=document.createElement("p"),noticeInput=document.createElement("button");
 notice.id="mb-emt-animation-notice";notice.hidden=true;noticeInput.type="button";notice.append(noticeText,noticeInput);bar.after(notice);
-noticeInput.onclick=()=>setMode(media.matches?"inputs":"work");
+const element=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el};
+const live=element("div","mb-emt-live-card"),liveTitle=element("h3"),liveActions=element("div","mb-emt-live-actions"),livePlay=element("button","mb-emt-live-play"),liveResults=element("button","mb-emt-live-results"),liveArt=element("div","mb-emt-live-art"),liveMarks=element("div","mb-emt-live-marks"),liveStatus=element("p","mb-emt-live-status");
+live.id="mb-emt-live-preview";live.hidden=true;liveTitle.id="mb-emt-live-title";live.setAttribute("aria-labelledby",liveTitle.id);
+livePlay.type=liveResults.type="button";liveStatus.setAttribute("role","status");liveActions.append(livePlay,liveResults);live.append(liveTitle,liveActions,liveArt,liveMarks,liveStatus);document.getElementById("fields")?.after(live);
+let liveSource=null,liveMarkSource=null,liveLang="";
+function jump(target){
+ if(!target)return;
+ if(document.activeElement?.matches("input,select"))document.activeElement.blur();
+ // A deliberate navigation, never an automatic scroll while typing.
+ requestAnimationFrame(()=>{target.scrollIntoView({block:"start",behavior:"auto"});});
+}
+function showSizes(){setMode(isEmt?"work":media.matches?"inputs":"work");jump(form)}
+noticeInput.onclick=showSizes;
+livePlay.onclick=()=>{if(livePlay.disabled)return;setMode("animation");jump(out.querySelector("#mb-emt-steps")||bar)};
+liveResults.onclick=()=>jump(out.querySelector(".cb-marks")||out.querySelector(".cb-panel")||out);
 function updateNotice(){notice.hidden=bar.hidden||mode!=="animation"||Boolean(out.querySelector("#mb-emt-steps")||document.querySelector("dialog.mb-emt-presentation[open] #mb-emt-steps"));}
-
+function refreshLive(){
+ live.hidden=!isEmt||bar.hidden;
+ if(live.hidden){liveSource=null;liveMarkSource=null;liveArt.replaceChildren();liveMarks.replaceChildren();delete body.dataset.mbEmtPreview;return}
+ const lang=document.documentElement.lang||"en",t=emtFlowCopy[lang]||emtFlowCopy.en;
+ const drawing=out.querySelector(":scope > .cb-panel > .cb-drawing");
+ const source=drawing?.querySelector("svg"),markTables=out.querySelectorAll(":scope > .cb-panel > .cb-marks table");
+ const usable=Boolean(source&&typeof valid!=="undefined"&&valid&&!out.querySelector(".validation-report"));
+ const markTable=markTables.length===1?markTables[0]:null;
+ if(liveLang!==lang){liveLang=lang;liveTitle.textContent=t[2];livePlay.textContent=t[3];liveResults.textContent=t[4];liveStatus.textContent=t[5]}
+ if(liveSource!==source||liveMarkSource!==markTable||live.dataset.ready!==String(usable)){
+  liveSource=source;liveMarkSource=markTable;liveArt.replaceChildren();liveMarks.replaceChildren();
+  if(usable){
+   // The same calculator drawing, not a new approximation or duplicate calculation.
+   liveArt.append(source.cloneNode(true));
+   const legend=drawing.querySelector(".cb-legend");if(legend)liveArt.append(legend.cloneNode(true));
+   const caption=drawing.querySelector("p:last-child");if(caption)liveArt.append(caption.cloneNode(true));
+   const markRows=markTable?[...markTable.querySelectorAll("tbody tr")]:[];
+   if(markRows.length&&markRows.length<=4)for(const row of markRows){const cells=row.cells;if(cells.length<2)continue;const item=element("div"),key=element("small"),value=element("strong");key.textContent="0 → "+cells[0].textContent;value.textContent=cells[1].textContent;item.append(key,value);liveMarks.append(item)}
+  }
+ }
+ live.dataset.ready=String(usable);body.dataset.mbEmtPreview=usable?"ready":"invalid";
+ livePlay.hidden=!hasAnimation;livePlay.disabled=!usable||!out.querySelector("#mb-emt-steps .mb-emt-canvas");
+ liveResults.hidden=!usable;liveArt.hidden=!usable;liveMarks.hidden=!usable||!liveMarks.childElementCount;liveStatus.hidden=usable;
+}
 function setMode(next){mode=next;body.dataset.mbCalcView=next;for(const [key,b] of Object.entries(buttons))b.setAttribute("aria-pressed",String(key===next));updateNotice();}
-for(const [k,idx] of [["work",1],["inputs",2],["results",3],["animation",5],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>setMode(k));buttons[k]=b;views.append(b)}
+for(const [k,idx] of [["work",1],["inputs",2],["results",3],["animation",5],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>{const prior=mode;setMode(k);if(isEmt&&k==="work"&&prior!=="work")jump(form);});buttons[k]=b;views.append(b)}
 bar.append(label,views);
 select.addEventListener("change",()=>tabs.querySelectorAll("button")[Number(select.value)]?.click());
 function sync(){
  const items=[...tabs.querySelectorAll("button")],active=!body.classList.contains("home-active")&&!body.classList.contains("safety-active")&&!tabs.hidden&&items.length>0;
  bar.hidden=!active;body.classList.toggle("mb-calc-active",active);
- if(!active){current="";notice.hidden=true;delete body.dataset.mbCalcView;return}
+ if(!active){current="";notice.hidden=true;isEmt=false;hasAnimation=false;delete body.dataset.mbCalcView;body.classList.remove("mb-emt-workspace");refreshLive();return}
  const words=copy[document.documentElement.lang]||copy.en;
  labelText.textContent=words[0];views.setAttribute("aria-label",words[0]);
  const animationWords=animationCopy[document.documentElement.lang]||animationCopy.en;
@@ -107,19 +159,24 @@ function sync(){
  if(signature!==lastOptions){select.replaceChildren(...labels.map((text,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=text;return o}));lastOptions=signature}
  const selected=Math.max(0,items.findIndex(b=>b.classList.contains("on")));select.value=String(selected);
  const id=typeof c!=="undefined"&&typeof j!=="undefined"?c+":"+j:items[selected]?.getAttribute("onclick");
- const hasAnimation=emtTools.has(id);buttons.animation.hidden=!hasAnimation;
+ isEmt=typeof id==="string"&&id.startsWith("0:");hasAnimation=emtTools.has(id);buttons.animation.hidden=!hasAnimation;
+ body.classList.toggle("mb-emt-workspace",isEmt);buttons.inputs.hidden=isEmt;buttons.results.hidden=isEmt;
+ const flow=emtFlowCopy[document.documentElement.lang]||emtFlowCopy.en;
+ if(isEmt){buttons.work.textContent=flow[0];buttons.animation.textContent=flow[1];noticeInput.textContent=flow[0]}
  if(id!==current||!mode){
   const keep=(initialAnimation||mode==="animation"&&current!=="")&&hasAnimation;
   current=id;initialAnimation=false;
-  setMode(keep?"animation":id==="5:4"?"guide":media.matches?(document.getElementById("fields")?.childElementCount?"inputs":"results"):"work")
+  setMode(keep?"animation":id==="5:4"?"guide":isEmt?"work":media.matches?(document.getElementById("fields")?.childElementCount?"inputs":"results"):"work")
  }
- else if(media.matches&&mode==="work")setMode("inputs");
- else if(!media.matches&&(mode==="inputs"||mode==="results"))setMode("work");
+ else if(isEmt&&(mode==="inputs"||mode==="results"))setMode("work");
+ else if(!isEmt&&media.matches&&mode==="work")setMode("inputs");
+ else if(!isEmt&&!media.matches&&(mode==="inputs"||mode==="results"))setMode("work");
  else setMode(mode);
+ refreshLive();
 }
-out.addEventListener("click",e=>{if(e.target.closest?.(".validation-report button"))setMode(media.matches?"inputs":"work")},true);
+out.addEventListener("click",e=>{if(e.target.closest?.(".validation-report button"))setMode(isEmt?"work":media.matches?"inputs":"work")},true);
 let queued=false;function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync()})}
-new MutationObserver(updateNotice).observe(out,{childList:true});
+new MutationObserver(()=>{updateNotice();refreshLive()}).observe(out,{childList:true});
 new MutationObserver(schedule).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
 new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:["class"]});
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
