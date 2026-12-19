@@ -630,3 +630,15 @@ html body.mb-dock-active .mb-emt-presentation .mb-emt-timeline-head{line-height:
  html body.mb-dock-active .mb-emt-presentation .mb-emt-facts{grid-area:facts}
  html body.mb-dock-active .mb-emt-presentation .mb-emt-caption{grid-area:warning}
 }
+/* The legacy settings dialogs give every button vertical margins and full width.
+   The full-screen trainer uses the same compact grid and 44 px targets instead. */
+html body.mb-dock-active dialog.mb-emt-presentation button{box-sizing:border-box;width:auto;margin:0!important;text-align:center;min-width:0}
+html body.mb-dock-active dialog.mb-emt-presentation .mb-emt-step-controls select{box-sizing:border-box;margin:0!important}
+html body.mb-dock-active dialog.mb-emt-presentation .mb-emt-tech-instruction{line-height:1.32}
+@media(min-width:1150px){
+ html body.mb-dock-active #out>.mb-emt-steps>.mb-emt-heading .mb-emt-presentation-toggle{min-height:36px;padding-block:5px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-overview{max-width:420px}
+}
+@media(max-width:819px){
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps{gap:4px}
+}
