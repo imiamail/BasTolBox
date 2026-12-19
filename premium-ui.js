@@ -66,7 +66,7 @@ refresh();
 })();
 
 /* Shared subject library and persistent dock. */
-(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-emt-workbench-29";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-emt-workbench-29";document.body.append(js)})();
+(()=>{if(document.getElementById("mb-library-script"))return;const css=document.createElement("link");css.rel="stylesheet";css.href="subject-library.css?v=20261218-emt-focus-30";document.head.append(css);const js=document.createElement("script");js.id="mb-library-script";js.src="subject-library.js?v=20261218-emt-focus-30";document.body.append(js)})();
 
 (()=>{if(document.getElementById("mb-academy-style"))return;const c=document.createElement("link");c.id="mb-academy-style";c.rel="stylesheet";c.href="academy-theme.css";document.head.append(c);const s=document.createElement("script");s.src="academy-hub.js";document.body.append(s)})();
 
@@ -88,7 +88,7 @@ const buttons={};let mode="",current="",lastOptions="";
 const notice=document.createElement("aside"),noticeText=document.createElement("p"),noticeInput=document.createElement("button");
 notice.id="mb-emt-animation-notice";notice.hidden=true;noticeInput.type="button";notice.append(noticeText,noticeInput);bar.after(notice);
 noticeInput.onclick=()=>setMode(media.matches?"inputs":"work");
-function updateNotice(){notice.hidden=bar.hidden||mode!=="animation"||Boolean(out.querySelector("#mb-emt-steps"));}
+function updateNotice(){notice.hidden=bar.hidden||mode!=="animation"||Boolean(out.querySelector("#mb-emt-steps")||document.querySelector("dialog.mb-emt-presentation[open] #mb-emt-steps"));}
 
 function setMode(next){mode=next;body.dataset.mbCalcView=next;for(const [key,b] of Object.entries(buttons))b.setAttribute("aria-pressed",String(key===next));updateNotice();}
 for(const [k,idx] of [["work",1],["inputs",2],["results",3],["animation",5],["guide",4]]){const b=document.createElement("button");b.type="button";b.dataset.mbCalcView=k;b.dataset.copy=String(idx);b.addEventListener("click",()=>setMode(k));buttons[k]=b;views.append(b)}

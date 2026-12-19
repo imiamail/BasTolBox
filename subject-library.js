@@ -27,7 +27,7 @@ function goBack(){if(!mainApp){try{if(document.referrer&&new URL(document.referr
  const now=snapshot();let prev;while(stack.length){const v=stack.pop();if(!same(v,now)){prev=v;break}}
  if(!prev){if(inLesson()){q("#home-pane [data-v11-back]")?.click();return}if(activeNav()&&pane.hidden){findNav(activeNav())?.click();return}goHome();return}
  restoring=true;try{if(prev.nav)findNav(prev.nav)?.click();else goHome();if(prev.sub&&activeSub()!==prev.sub)findSub(prev.sub)?.click();if(prev.lesson){const l=qa("#home-pane [data-v11-lesson]").find(b=>b.dataset.v11Lesson===prev.lesson);if(l){lessonId=prev.lesson;l.click()}}if(prev.tool){try{selectCat(...prev.tool)}catch{}}}finally{restoring=false}
- requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:prev.scroll,behavior:"instant"}))));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:prev.scroll,behavior:"auto"}))));
 }
 const dock=el("nav");dock.id="mb-bottom-dock";dock.setAttribute("aria-label","Site navigation");const dockRow=el("div");dock.append(dockRow);
 const dialog=el("dialog");dialog.id="mb-section-sheet";dialog.setAttribute("aria-labelledby","mb-sheet-title");
@@ -79,8 +79,8 @@ function restoreReading(saved){
  restorePanelOffsets(saved);
  const n=saved.selector&&q(saved.selector);
  const panel=n?.closest(scrollPanelSelector);
- if(n&&n.getClientRects().length&&!(panel&&panel.scrollHeight>panel.clientHeight+2))scrollTo({top:scrollY+n.getBoundingClientRect().top-saved.offset,behavior:"instant"});
- else scrollTo({top:saved.y,behavior:"instant"})
+ if(n&&n.getClientRects().length&&!(panel&&panel.scrollHeight>panel.clientHeight+2))scrollTo({top:scrollY+n.getBoundingClientRect().top-saved.offset,behavior:"auto"});
+ else scrollTo({top:saved.y,behavior:"auto"})
 }
 function afterLanguage(saved){requestAnimationFrame(()=>requestAnimationFrame(()=>restoreReading(saved)))}
 function selectLocale(code){
@@ -122,7 +122,7 @@ function showLanguageSheet(){
  if(!languageSheet.open)languageSheet.showModal();
 }
 languageSheet.addEventListener("click",e=>{if(e.target!==languageSheet)return;const r=languageSheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)languageSheet.close()});
-function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["language",languageLabel(),showLanguageSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"instant"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
+function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["language",languageLabel(),showLanguageSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"auto"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 document.body.classList.add("mb-dock-active");document.body.append(dock,dialog,languageSheet);
 const systemTheme=matchMedia("(prefers-color-scheme: dark)");
@@ -213,8 +213,8 @@ function navigator(groups,root,initial,keepPosition=false){
  function labels(){label.textContent=tr(1);for(let i=0;i<groups.length;i++)select.options[i].textContent=groups[i].label();count.textContent=(active+1)+" / "+groups.length}
  groups.forEach((g,i)=>{const o=document.createElement("option");o.value=i;select.append(o);for(const n of g.nodes)n.classList.add("mb-workspace-content")});
  function show(i){if(!Number.isInteger(i)||!groups[i])return;active=i;for(const [j,g] of groups.entries())for(const n of g.nodes)n.classList.toggle("mb-workspace-inactive",j!==i);select.value=String(i);labels();requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))}
- select.addEventListener("change",()=>{show(Number(select.value));requestAnimationFrame(()=>{const r=nav.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)nav.scrollIntoView({block:"nearest",behavior:"instant"})})});
- function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true;requestAnimationFrame(()=>{if(groups[i].nodes.includes(target))window.scrollTo({top:0,left:0,behavior:"instant"});else target.scrollIntoView({block:"nearest",behavior:"instant"})})}}
+ select.addEventListener("change",()=>{show(Number(select.value));requestAnimationFrame(()=>{const r=nav.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)nav.scrollIntoView({block:"nearest",behavior:"auto"})})});
+ function reveal(){let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true;requestAnimationFrame(()=>{if(groups[i].nodes.includes(target))window.scrollTo({top:0,left:0,behavior:"auto"});else target.scrollIntoView({block:"nearest",behavior:"auto"})})}}
  window.addEventListener("hashchange",reveal);
  document.addEventListener("click",e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;let target;try{target=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch{}if(!target)return;const i=groups.findIndex(g=>contains(g,target));if(i>=0){show(i);const archive=target.closest("details");if(archive)archive.open=true}});
  new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
@@ -787,7 +787,26 @@ if(file==="virtual-building.html"){
   return {rotate,align,stance,bend,release,pre,endBend,duration,starts,sample,from};
  }
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1;
+ const presentationCopy={
+ en:["Full screen","Close full screen"],ru:["На весь экран","Закрыть"],uk:["На весь екран","Закрити"],
+ fr:["Plein écran","Fermer"],es:["Pantalla completa","Cerrar"],ar:["ملء الشاشة","إغلاق"],
+ hi:["पूर्ण स्क्रीन","बंद करें"],pa:["ਪੂਰੀ ਸਕ੍ਰੀਨ","ਬੰਦ ਕਰੋ"],ur:["پوری اسکرین","بند کریں"],
+ tl:["Buong screen","Isara"],"zh-CN":["全屏","关闭"],"zh-TW":["全螢幕","關閉"]
+ };
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1,activePresentation=null;
+ // Reparent the same trainer rather than cloning or reinitializing its timeline.
+ // A native modal isolates the rest of the site and handles focus on mobile Safari.
+ function closePresentation(restore=true,returnFocus=true){
+  const current=activePresentation;if(!current)return;activePresentation=null;
+  const {dialog,anchor,node,button,labels,scroll}=current;
+  if(dialog.open)dialog.close();
+  if(restore&&anchor.isConnected)anchor.replaceWith(node);
+  else if(restore&&node===panel&&out.isConnected)out.prepend(node);
+  else anchor.remove();
+  node.removeAttribute("data-presentation");button.textContent=labels[0];button.setAttribute("aria-expanded","false");button.setAttribute("aria-haspopup","dialog");
+  dialog.remove();document.documentElement.classList.remove("mb-emt-presentation-open");
+  if(restore&&returnFocus){window.scrollTo({left:scroll.x,top:scroll.y,behavior:"auto"});button.focus({preventScroll:true})}
+ }
  const defaultCamera=()=>({yaw:.32,pitch:.19,zoom:1,focus:false,manual:false});let camera=defaultCamera();
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
  function stepsFor(all){return all.flatMap((sheet,si)=>(sheet.order||sheet.a.map((_,i)=>i)).map(id=>({sheet,si,id,mark:(sheet.start||1)+id,value:sheet.a[id],angle:sheet.angle[id]??sheet.angle[0],symbol:sheet.sym[id]||sheet.sym[0],hook:sheet.hook?.[id],roll:sheet.roll?.[id]||0})))}
@@ -795,17 +814,19 @@ if(file==="virtual-building.html"){
   queued=false;const available=typeof c!=="undefined"&&c===0&&typeof valid!=="undefined"&&valid&&typeof homeActive!=="undefined"&&!homeActive&&Array.isArray(sheets)&&sheets.length;
   if(typeof c!=="undefined"&&c===0&&typeof j!=="undefined"){if(lastTool!==j){lastTool=j;viewMode="technique";camera=defaultCamera()}}else lastTool=-1;
   const steps=available?stepsFor(sheets):[];
-  if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();panel?.remove();panel=null;key="";return}
+  if(!steps.length||steps.some(x=>!Number.isFinite(x.value)||x.value<0||!Number.isFinite(x.angle)||x.angle<=0||x.angle>180)){stop();closePresentation(false,false);panel?.remove();panel=null;key="";return}
   const locale=document.documentElement.lang||"en",labels=copy[locale]||copy.en,profileLabels=profileCopy[locale]||profileCopy.en,spatialLabels=spatialCopy[locale]||spatialCopy.en,phaseLabels=phaseCopy[locale]||phaseCopy.en,playbackLabels=playbackCopy[locale]||playbackCopy.en,techniqueLabels=techniqueCopy[locale]||techniqueCopy.en,overviewLabels=overviewCopy[locale]||overviewCopy.en,terms=dimensionWords[locale]||dimensionWords.en;
   const fieldValue=name=>{const f=inputs.find(o=>o.l.startsWith(name));return f?parse(f.v,f.mode):0};
   const roll=j===6?Math.atan2(fieldValue("Side shift"),fieldValue("Offset height")):0;
   const sig=JSON.stringify([j,sheets,roll]),full=sig+locale;
   if(panel?.isConnected&&panel.dataset.signature===full)return;
-  const resume=key===sig?lastTime:0,unchanged=key===sig;
+  const resume=key===sig?lastTime:0,unchanged=key===sig,reopen=unchanged&&activePresentation?activePresentation.scroll:null;
   if(!unchanged&&!camera.manual){camera.focus=j===11&&steps.length>20;camera.zoom=1}
-  stop();panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
+  stop();closePresentation(false,false);panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
+  const heading=E("div","mb-emt-heading"),presentationLabels=presentationCopy[locale]||presentationCopy.en;
+  head.id="mb-emt-lesson-heading";heading.append(head);
   const overviewCanvas=E("canvas","mb-emt-overview");overviewCanvas.width=720;overviewCanvas.height=248;overviewCanvas.hidden=true;overviewCanvas.setAttribute("role","img");
   const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
   vial.setAttribute("aria-hidden","true");vial.append(bubble);level.append(levelLabel,vial,levelValue);
@@ -817,6 +838,24 @@ if(file==="virtual-building.html"){
   timelineHead.append(timelineText,timeText);timelineField.append(timelineHead,scrub);timelineRow.append(timelineField);
   transport.append(timelineRow,buttons);
   const btn=(t,fn)=>{const b=E("button","",t);b.type="button";b.onclick=fn;return b};
+  const presentationButton=btn(presentationLabels[0],()=>activePresentation?closePresentation():openPresentation());
+  presentationButton.className="mb-emt-presentation-toggle";presentationButton.dataset.emtPresentation="";
+  presentationButton.setAttribute("aria-haspopup","dialog");presentationButton.setAttribute("aria-expanded","false");
+  const presentationSupported=typeof HTMLDialogElement!=="undefined"&&typeof HTMLDialogElement.prototype.showModal==="function";
+  presentationButton.hidden=!presentationSupported;heading.append(presentationButton);
+  function openPresentation(previousScroll){
+   if(!presentationSupported||activePresentation||!panel?.isConnected||panel.parentNode!==out)return;
+   const node=panel,dialog=E("dialog","mb-emt-presentation"),anchor=document.createComment("emt presentation anchor");
+   dialog.id="mb-emt-presentation";dialog.setAttribute("aria-labelledby",head.id);dialog.setAttribute("aria-modal","true");
+   const scroll=previousScroll||{x:window.scrollX,y:window.scrollY};
+   out.insertBefore(anchor,node);document.body.append(dialog);dialog.append(node);
+   activePresentation={dialog,anchor,node,button:presentationButton,labels:presentationLabels,scroll};
+   node.dataset.presentation="true";presentationButton.textContent=presentationLabels[1];presentationButton.setAttribute("aria-expanded","true");presentationButton.removeAttribute("aria-haspopup");
+   document.documentElement.classList.add("mb-emt-presentation-open");
+   dialog.addEventListener("cancel",event=>{event.preventDefault();if(activePresentation?.dialog===dialog)closePresentation()});
+   dialog.addEventListener("close",()=>{if(activePresentation?.dialog===dialog)closePresentation()});
+   try{dialog.showModal();presentationButton.focus({preventScroll:true})}catch{closePresentation()}
+  }
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],togglePlayback),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
   const speed=btn("",cycleSpeed),speedLabel=E("span","mb-emt-speed-label",playbackLabels[1]),speedValue=E("strong","mb-emt-speed-value");speed.dataset.emtSpeed="";speed.append(speedLabel,speedValue);timelineRow.append(speed);
   scrub.oninput=()=>seek(Number(scrub.value)/1000*timeline.duration);
@@ -840,12 +879,12 @@ if(file==="virtual-building.html"){
   }
   function setView(mode){if(viewMode===mode||mode==="technique"&&steps[selected].angle>90)return;stop();const old=timeline;viewMode=mode;timeline=emtTimeline(Boolean(steps[selected].roll),viewMode);phasePath(steps[selected]);syncView();seek(timeline.from(currentTime,old))}
   steps.forEach((step,i)=>{const label=(j===9?(step.si?"B · ":"A · "):"")+terms[4]+" "+(i+1)+" · M"+step.mark+" · "+Number(step.angle.toFixed(2))+"°";const o=E("option","",label);o.value=i;select.append(o)});
-  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(head,controls,modes,phases,instruction,canvas,transport,overviewCanvas,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
+  select.onchange=()=>show(Number(select.value));controls.append(select,status);buttons.append(prev,play,next);panel.append(heading,controls,modes,phases,instruction,canvas,transport,overviewCanvas,cameraBar,modelHint,level,facts,warning);out.prepend(panel);
   let ctx=null,overviewCtx=null;try{ctx=canvas.getContext("2d")}catch{}
   try{overviewCtx=overviewCanvas.getContext("2d")}catch{}
   if(!ctx){
    const fallback={en:"Animation is unavailable in this browser. Open Results for the diagram and marks.",ru:"Анимация недоступна в этом браузере. Откройте «Результат» для схемы и меток.",uk:"Анімація недоступна в цьому браузері. Відкрийте результати для схеми та міток.",fr:"Animation indisponible dans ce navigateur. Consultez les résultats pour le schéma et les repères.",es:"Animación no disponible en este navegador. Consulta los resultados para el dibujo y las marcas.",ar:"الحركة غير متاحة في هذا المتصفح. افتح النتائج لعرض الرسم والعلامات.",hi:"इस ब्राउज़र में एनीमेशन उपलब्ध नहीं है। चित्र और निशान के लिए परिणाम खोलें।",pa:"ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਨੀਮੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ। ਚਿੱਤਰ ਅਤੇ ਨਿਸ਼ਾਨ ਲਈ ਨਤੀਜੇ ਖੋਲ੍ਹੋ।",ur:"اس براؤزر میں اینیمیشن دستیاب نہیں۔ خاکہ اور نشان دیکھنے کے لیے نتائج کھولیں۔",tl:"Hindi available ang animasyon sa browser na ito. Buksan ang resulta para sa guhit at marka.","zh-CN":"此浏览器不支持动画。请打开结果查看图示和标记。","zh-TW":"此瀏覽器不支援動畫。請開啟結果查看圖示及標記。"};
-   panel.replaceChildren(head,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
+   presentationButton.hidden=true;panel.replaceChildren(heading,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
   }
   let profile=null,spatialFrame=null,overviewFrame=null,timeline=null,currentTime=0;const overviewCache=new Map();
   const redraw=()=>{if(profile)renderAt(currentTime)};
@@ -1002,7 +1041,7 @@ if(file==="virtual-building.html"){
    const keys={ArrowLeft:()=>adjust(-.2),ArrowRight:()=>adjust(.2),ArrowUp:()=>adjust(0,-.2),ArrowDown:()=>adjust(0,.2),"+":()=>adjust(0,0,1.2),"-":()=>adjust(0,0,1/1.2),Home:reset};
    if(keys[e.key]){e.preventDefault();keys[e.key]()}
   });
-  show(selected,resume);
+  show(selected,resume);if(reopen)openPresentation(reopen);
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(mount)}
  new MutationObserver(schedule).observe(out,{childList:true});new MutationObserver(()=>{if(panel?.isConnected)panel.dataset.signature="";schedule()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-mb-theme"]});schedule();

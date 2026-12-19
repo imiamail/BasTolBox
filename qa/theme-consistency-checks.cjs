@@ -367,6 +367,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
   assert.ok((await steps.locator('.mb-emt-tech-instruction').innerText()).trim());
+  assert.ok((await steps.locator('[data-emt-presentation]').innerText()).trim(),lang+' presentation label');
   assert.equal(await profile.getAttribute('data-mode'),'technique');
   assert.ok((await steps.locator('.mb-emt-model-hint').innerText()).trim());
  assert.equal(await steps.locator('.mb-emt-phase').count(),4);
@@ -388,6 +389,52 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.ok((await profile.getAttribute('aria-label')).trim());
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' EMT overflow');
  }
+ // Focus mode moves the same live lesson into a modal; no cloned IDs, lost phase,
+ // recalculated markings, document jump or stranded scroll lock on close.
+ await p.setViewportSize({width:390,height:844});
+ await p.goto(base+'index.html?lang=ru&tool=0:1&view=animation');await steps.waitFor();
+ await steps.locator('select').selectOption('1');
+ await steps.locator('[data-emt-phase=bend]').click();
+ await steps.locator('[data-emt-speed]').click();
+ const focusTrigger=steps.locator('[data-emt-presentation]'),focusDialog=p.locator('#mb-emt-presentation');
+ const stateBefore=await profile.evaluate(n=>({time:n.dataset.time,roll:n.dataset.rollProgress,foot:n.dataset.footContact,mark:n.dataset.overviewMark,rate:n.dataset.playbackRate,done:n.dataset.completed}));
+ await focusTrigger.scrollIntoViewIfNeeded();
+ const scrollBefore=await p.evaluate(()=>window.scrollY);
+ await focusTrigger.click();await focusDialog.waitFor();
+ assert.equal(await focusDialog.evaluate(n=>n.matches(':modal')),true);
+ assert.equal(await focusTrigger.getAttribute('aria-expanded'),'true');
+ assert.equal(await p.locator('#out>#mb-emt-steps').count(),0);
+ assert.equal(await p.locator('#mb-emt-steps').count(),1);
+ assert.equal(await p.locator('#mb-emt-animation-notice').isVisible(),false);
+ assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('mb-emt-presentation-open')),true);
+ assert.deepEqual(await profile.evaluate(n=>({time:n.dataset.time,roll:n.dataset.rollProgress,foot:n.dataset.footContact,mark:n.dataset.overviewMark,rate:n.dataset.playbackRate,done:n.dataset.completed})),stateBefore);
+ const focusedLayout=await focusDialog.evaluate(n=>{
+  const main=n.querySelector('.mb-emt-canvas').getBoundingClientRect(),whole=n.querySelector('.mb-emt-overview').getBoundingClientRect(),controls=n.querySelector('.mb-emt-transport').getBoundingClientRect(),close=n.querySelector('[data-emt-presentation]').getBoundingClientRect(),rect=n.getBoundingClientRect();
+  return {mainWidth:main.width,mainBottom:main.bottom,controlTop:controls.top,controlBottom:controls.bottom,wholeTop:whole.top,wholeBottom:whole.bottom,closeHeight:close.height,dialogHeight:rect.height,clientWidth:n.clientWidth,scrollWidth:n.scrollWidth};
+ });
+ assert.ok(focusedLayout.mainWidth>=270&&focusedLayout.controlTop>=focusedLayout.mainBottom-1&&focusedLayout.wholeTop>=focusedLayout.controlBottom-1,JSON.stringify(focusedLayout));
+ assert.ok(focusedLayout.controlBottom<=focusedLayout.dialogHeight&&focusedLayout.wholeBottom<=focusedLayout.dialogHeight+2,JSON.stringify(focusedLayout));
+ assert.ok(focusedLayout.closeHeight>=44&&focusedLayout.scrollWidth<=focusedLayout.clientWidth+1,JSON.stringify(focusedLayout));
+ // Seek and change view inside the modal; dismissal restores the same step and time.
+ await steps.locator('[data-emt-phase=complete]').click();
+ assert.equal(await profile.getAttribute('data-completed'),'2');
+ assert.equal(await overview.getAttribute('data-completed'),'2');
+ await p.keyboard.press('Escape');await focusDialog.waitFor({state:'detached'});
+ assert.equal(await p.locator('#out>#mb-emt-steps').count(),1);
+ assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('mb-emt-presentation-open')),false);
+ assert.equal(await profile.getAttribute('data-completed'),'2');
+ assert.equal(await focusTrigger.getAttribute('aria-expanded'),'false');
+ assert.ok(Math.abs(await p.evaluate(()=>window.scrollY)-scrollBefore)<=3,'Focus exit restores page scroll');
+ // Reopen on a smaller phone: no horizontal scroll, all controls remain reachable.
+ await p.setViewportSize({width:320,height:700});
+ await focusTrigger.click();await focusDialog.waitFor();
+ assert.ok(await focusDialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+ await steps.locator('[data-emt-view="3d"]').click();
+ assert.equal(await profile.getAttribute('data-mode'),'3d');
+ assert.equal(await overview.isVisible(),false);
+ await focusTrigger.click();await focusDialog.waitFor({state:'detached'});
+ assert.equal(await profile.getAttribute('data-mode'),'3d');
+ assert.equal(await p.locator('#out>#mb-emt-steps').count(),1);
  // The legacy global section grid used to split the trainer into two narrow desktop columns.
  await p.setViewportSize({width:1440,height:900});
  await p.goto(base+'index.html?lang=ru&tool=0:1&view=animation');await steps.waitFor();
@@ -408,6 +455,10 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.ok(toolbarButtons.every(b=>b.width>=100&&b.wrap==='normal'),JSON.stringify(toolbarButtons));
  assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ await focusTrigger.click();await focusDialog.waitFor();
+ const focusWide=await steps.evaluate(n=>({main:n.querySelector('.mb-emt-canvas').getBoundingClientRect().right,overview:n.querySelector('.mb-emt-overview').getBoundingClientRect().left,view:getComputedStyle(n).display}));
+ assert.equal(focusWide.view,'grid');assert.ok(focusWide.main<=focusWide.overview+1,JSON.stringify(focusWide));
+ await focusTrigger.click();await focusDialog.waitFor({state:'detached'});
  await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  const layout=await steps.evaluate(n=>{
   const box=n.getBoundingClientRect(),canvas=n.querySelector('.mb-emt-canvas').getBoundingClientRect(),transport=n.querySelector('.mb-emt-transport').getBoundingClientRect();

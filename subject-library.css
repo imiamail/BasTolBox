@@ -549,7 +549,7 @@ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-em
 }
 @media(min-width:1150px){
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-canvas){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"head head" "canvas controls" "canvas modes" "canvas phases" "canvas instruction" "canvas transport" "canvas camera" "hint hint" "level level" "facts facts" "warning warning";align-items:start;gap:8px 14px}
- html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps>h3{grid-area:head;margin:0}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps>.mb-emt-heading{grid-area:head;margin:0}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-canvas{grid-area:canvas;margin:0;justify-self:center;align-self:start!important}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-step-controls{grid-area:controls}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] .mb-emt-modes{grid-area:modes;margin:0}
@@ -589,4 +589,56 @@ html body.mb-dock-active #mb-calc-toolbar:has(button[data-mb-calc-view=animation
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-overview:not([hidden])){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"head head" "canvas controls" "canvas modes" "canvas overview" "canvas phases" "canvas instruction" "canvas transport" "hint hint" "facts facts" "warning warning"}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-overview{grid-area:overview;justify-self:center;align-self:start;margin:0;max-width:440px}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-canvas[data-mode="technique"]{max-width:min(456px,max(340px,calc((100dvh - 375px)*.93)))}
+}
+
+/* Distraction-free lesson: a native modal keeps the live drawing and controller
+   together, with no duplicate animation or lost selection; background scrolling is locked. */
+html body.mb-dock-active .mb-emt-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:0 0 6px}
+html body.mb-dock-active .mb-emt-heading h3{margin:0;min-width:0;font-size:17px;line-height:1.25}
+html body.mb-dock-active .mb-emt-presentation-toggle{flex:0 0 auto;min-height:44px;padding:7px 10px;font-size:12px;font-weight:700;line-height:1.2;background:var(--app-surface)!important;color:var(--app-accent)!important;border:1px solid var(--app-selected-line)!important;border-radius:8px;max-width:55%;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-presentation-toggle[hidden]{display:none!important}
+html.mb-emt-presentation-open,html.mb-emt-presentation-open body{overflow:hidden!important;overscroll-behavior:none}
+html body.mb-dock-active dialog.mb-emt-presentation{box-sizing:border-box;position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--app-bg);color:var(--app-ink);border:0;overflow:auto;overscroll-behavior:contain;font:inherit}
+html body.mb-dock-active dialog.mb-emt-presentation:not([open]){display:none!important}
+html body.mb-dock-active dialog.mb-emt-presentation::backdrop{background:var(--app-bg)}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-steps{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;max-width:1120px;margin:0 auto;padding:8px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-surface)}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-heading{position:sticky;top:0;z-index:2;padding:0 0 4px;margin:0;background:var(--app-surface)}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-heading h3{font-size:16px}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-presentation-toggle{background:var(--app-action)!important;color:var(--app-on-action)!important;border-color:var(--app-action)!important}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-canvas{display:block;box-sizing:border-box;width:100%;max-width:min(100%,clamp(240px,calc((100dvh - 525px)*.95),360px));height:auto;max-height:none;align-self:center;margin:0}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-overview{display:block;box-sizing:border-box;width:100%;max-width:min(100%,330px);height:auto;align-self:center;margin:0;background:var(--app-raised);border:1px solid var(--app-line);border-radius:9px}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-overview[hidden]{display:none!important}
+html body.mb-dock-active .mb-emt-presentation :is(.mb-emt-modes,.mb-emt-phases,.mb-emt-transport,.mb-emt-camera,.mb-emt-level,.mb-emt-model-hint,.mb-emt-caption){margin:0}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-tech-instruction{margin:0;padding:6px 8px;min-height:0;font-size:12px}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-transport{padding:6px 8px}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-transport .mb-emt-step-buttons{margin-top:0}
+html body.mb-dock-active .mb-emt-presentation .mb-emt-timeline-head{line-height:1.2}
+@media(min-width:820px){
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "canvas controls" "canvas modes" "canvas phases" "canvas instruction" "canvas transport" "canvas camera" "hint hint" "level level" "facts facts" "warning warning";gap:8px 14px;align-items:start;padding:12px}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps:has(.mb-emt-overview:not([hidden])){grid-template-areas:"head head" "canvas controls" "canvas modes" "canvas overview" "canvas phases" "canvas instruction" "canvas transport" "hint hint" "facts facts" "warning warning"}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-heading{grid-area:head}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-canvas{grid-area:canvas;justify-self:center;align-self:start!important;max-width:min(100%,clamp(260px,calc((100dvh - 140px)*.95),520px))}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-overview{grid-area:overview;justify-self:center;max-width:440px}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-step-controls{grid-area:controls}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-modes{grid-area:modes}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-phases{grid-area:phases}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-tech-instruction{grid-area:instruction}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-transport{grid-area:transport}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-camera{grid-area:camera}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-model-hint{grid-area:hint}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-level{grid-area:level}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-facts{grid-area:facts}
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-caption{grid-area:warning}
+}
+/* The legacy settings dialogs give every button vertical margins and full width.
+   The full-screen trainer uses the same compact grid and 44 px targets instead. */
+html body.mb-dock-active dialog.mb-emt-presentation button{box-sizing:border-box;width:auto;margin:0!important;text-align:center;min-width:0}
+html body.mb-dock-active dialog.mb-emt-presentation .mb-emt-step-controls select{box-sizing:border-box;margin:0!important}
+html body.mb-dock-active dialog.mb-emt-presentation .mb-emt-tech-instruction{line-height:1.32}
+@media(min-width:1150px){
+ html body.mb-dock-active #out>.mb-emt-steps>.mb-emt-heading .mb-emt-presentation-toggle{min-height:36px;padding-block:5px}
+ html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps .mb-emt-overview{max-width:420px}
+}
+@media(max-width:819px){
+ html body.mb-dock-active .mb-emt-presentation .mb-emt-steps{gap:4px}
 }
