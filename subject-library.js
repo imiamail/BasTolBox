@@ -658,7 +658,15 @@ if(file==="virtual-building.html"){
    const x=g.dir>0?12:200,y=119,w=148,h=96,mx=x+w/2,my=y+67;
    return {x,y,w,h,mark:[mx,my],index:[mx+(g.index[0]-g.mark[0])*1.2,my-8+(g.index[1]-g.mark[1])*.72]};
   }
-  function render(ctx,a,p,rp,alignment,stance,phase,colors,L,release=0,alignLabel="Align mark"){
+  // Exact end-on rotation projected from the calculated roll. The indicated
+  // side is schematic: the physical bend plane still has to be checked.
+  function rollDetail(roll,progress,dir){
+   const target=clamp(Math.abs(roll),0,360)*PI/180,rad=24,center=[dir>0?300:60,164];
+   const point=(v,r=rad)=>[center[0]+dir*r*Math.sin(v),center[1]-r*Math.cos(v)];
+   const path=Array.from({length:25},(_,i)=>point(target*i/24,rad+8));
+   return {center,rad,path,start:point(0),tip:point(target*clamp(progress,0,1)),goal:point(target)};
+  }
+  function render(ctx,a,p,rp,alignment,stance,phase,colors,L,release=0,alignLabel="Align mark",checkLabel="Check"){
    const g=pose(a.angle,p,alignment,stance,a.hook),{ink,bg,line,accent}=colors,orange=/^#[0-9a-f]{6}$/i.test(bg)&&parseInt(bg.slice(1,3),16)<110?'#f4bc63':'#93590c',dark='#243843',gold='#e8b14e',steel='#8a9ca4';
    const {tool,mirror,dir,theta,r}=g;
    ctx.save();ctx.beginPath();ctx.rect(6,94,348,272);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
@@ -709,7 +717,13 @@ if(file==="virtual-building.html"){
    if(a.symbol==='↑')stroke([tool([-4,r-13]),tool([0,r-4]),tool([4,r-13])],gold,2.7);else{const q=tool([0,r-9]);text(a.symbol,q[0],q[1]+3,gold,15,12)}
    ctx.restore();
    }
-   const m=g.mark;ctx.fillStyle=gold;ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(m[0],m[1],4.5,0,2*PI);ctx.fill();ctx.stroke();
+   const m=g.mark;
+   // A real pencil stripe follows the moving pipe cross-section instead of a
+   // floating dot. Keep the high-contrast ends visible above the shoe.
+   const normal=[dir*Math.sin(theta),Math.cos(theta)];
+   stroke([[m[0]-normal[0]*6.5,m[1]-normal[1]*6.5],[m[0]+normal[0]*6.5,m[1]+normal[1]*6.5]],dark,5);
+   stroke([[m[0]-normal[0]*6.5,m[1]-normal[1]*6.5],[m[0]+normal[0]*6.5,m[1]+normal[1]*6.5]],gold,3);
+   if(phase==='bend'||phase==='stance')text('M'+a.mark,clamp(m[0]+dir*25,36,324),m[1]+17,orange,38,12);
    if(phase==='align'){
     if(Math.hypot(g.index[0]-m[0],g.index[1]-m[1])>3)arrow(g.index,m,accent,1.5);
     const spot=tool([15,r-4]),cx=clamp(spot[0]+dir*40,48,312);
@@ -755,7 +769,7 @@ if(file==="virtual-building.html"){
     if(working){ctx.save();ctx.globalAlpha=.78;ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(...g.pedal,15,0,2*PI);ctx.stroke();ctx.restore();}
     boot(foot,-theta*(1-withdraw),releasing?1-withdraw:1);
     if(working){
-     const q=[g.pedal[0],g.pedal[1]-30],px=clamp(q[0]-dir*56,60,300),py=clamp(q[1]-42,116,290);
+     const q=[g.pedal[0],g.pedal[1]-30],px=clamp(q[0]-dir*56,60,300),py=clamp(q[1]-42,phase==="stance"?235:116,290);
      if(planted){arrow([q[0],q[1]-31],[g.pedal[0],g.pedal[1]-7],accent,2.7);text(L[6],px,py,accent,106,11);}
      else callout(L[4],g.pedal,px,py,accent,100);
      // Gloved hand wraps the handle; the cuff shows the direction of the guiding arm.
@@ -767,17 +781,33 @@ if(file==="virtual-building.html"){
      callout(L[5],g.grip,hx,hy,accent,102);
     }
    }
+   if(phase==='stance'){
+    // Clear close-up on the open side of the upright handle. The boot follows
+    // the very same stance fraction as the main scene; no second simulation.
+    const x=dir>0?10:208,y=113,w=142,h=106,cx=x+w/2,py=y+82,step=clamp(stance,0,1);
+    ctx.save();ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1.3;ctx.beginPath();
+    if(typeof ctx.roundRect==='function')ctx.roundRect(x,y,w,h,9);else ctx.rect(x,y,w,h);
+    ctx.fill();ctx.stroke();
+    text(L[2],cx,y+14,ink,w-12,11);
+    const left=cx-37,right=cx+37;
+    fill([[left,py],[right,py],[right-5,py+9],[left+5,py+9]],grad([left,py],[left,py+9],[[0,'#a5b6be'],[1,'#405b69']]),dark,1.4);
+    for(let i=left+5;i<right-4;i+=7)stroke([[i,py+2],[i+3,py+2]],dark,1.7);
+    if(planted){stroke([[cx-24,py-2],[cx+24,py-2]],accent,3);ctx.beginPath();ctx.arc(cx+37,py-15,9,0,2*PI);ctx.fillStyle=accent;ctx.fill();stroke([[cx+32,py-15],[cx+36,py-11],[cx+42,py-19]],bg,2)}
+    const sole=[cx-dir*(1-step)*19,py-2-(1-step)*13-10*Math.sin(PI*step)];
+    boot(sole,0,1);if(!planted)arrow([cx+dir*35,py-42],[cx+dir*35,py-5],accent,2);
+    ctx.restore();
+   }
    if(phase==='bend'&&p<.98){
     const next=pose(a.angle,Math.min(1,p+.18),1,1,a.hook);
     arrow(g.end,next.end,orange,2.5);text(L[7],clamp(g.end[0]-dir*18,52,308),clamp(g.end[1]-24,115,310),orange,94,11);
    }
    // Clear end-on view for axial rotation; no attempt to turn the side view into 3D.
    if(phase==='roll'){
-    const center=mirror([300,164]),rad=24,v=a.roll*PI/180*rp;
+    const {center,rad,path,start,tip,goal}=rollDetail(a.roll,rp,dir);
     ctx.fillStyle=bg;ctx.strokeStyle=line;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(...center,rad+14,0,2*PI);ctx.fill();ctx.stroke();
     ctx.strokeStyle=steel;ctx.lineWidth=5;ctx.beginPath();ctx.arc(...center,rad,0,2*PI);ctx.stroke();
-    const tip=[center[0]+dir*rad*Math.sin(v),center[1]-rad*Math.cos(v)];stroke([center,tip],orange,3);ctx.beginPath();ctx.arc(...tip,4.5,0,2*PI);ctx.fillStyle=gold;ctx.fill();
-    const path=[];for(let i=0;i<=22;i++){const v=-PI/2+i*PI/22;path.push([center[0]+dir*(rad+8)*Math.cos(v),center[1]+(rad+8)*Math.sin(v)])}
+    stroke([center,start],line,1.7,[3,3]);stroke([center,goal],accent,1.8,[3,3]);
+    stroke([center,tip],orange,3);ctx.beginPath();ctx.arc(...tip,4.5,0,2*PI);ctx.fillStyle=gold;ctx.fill();
     stroke(path,accent,1.5);arrow(path.at(-2),path.at(-1),accent,1.5);text(Math.round(a.roll*rp)+'° / '+a.roll+'°',center[0],center[1]+51,accent,110,12);
    }else if(phase==='bend'||releasing||finished){
     // Angle gauge is explicitly a model reading, not a measured or compensated field angle.
@@ -797,11 +827,14 @@ if(file==="virtual-building.html"){
      if(Math.abs(a.angle-90)<1e-6){ctx.fillStyle='#d9edb0';ctx.fillRect(-9,-2,18,4);ctx.fillStyle='#f5ffe5';ctx.beginPath();ctx.ellipse(0,0,3.6,1.8,0,0,2*PI);ctx.fill();stroke([[-5,-2],[-5,2]],'#537245',.7);stroke([[5,-2],[5,2]],'#537245',.7);}
      else{ctx.fillStyle='#d5efea';ctx.fillRect(-8,-2,16,4);stroke([[-6,0],[6,0]],'#276b62',1);}
      ctx.restore();
+     // The check instrument is attached to the final straight leg, with a
+     // localized callout separate from the modeled angle readout.
+     callout(checkLabel,base,base[0]-dir*65,clamp(base[1]-43,145,291),accent,98);
     }
    }
    ctx.restore();return g;
   }
-  return {pose,alignmentDetail,render};
+  return {pose,alignmentDetail,rollDetail,render};
  })();
  // Timeline time is independent of rendering, playback speed and zoom.
  function emtTimeline(hasRoll,mode){
@@ -1108,14 +1141,15 @@ if(file==="virtual-building.html"){
     }
     ctx.save();ctx.translate(0,extra);
     label(180,106,techniqueLabels[16]);
-    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels,release,phaseLabels[4]);
+    emtTechnique.render(ctx,a,p,rp,alignment,stance,phase,{bg,ink,accent,line},techniqueLabels,release,phaseLabels[4],Math.abs(a.angle-90)<1e-6?labels[6]:labels[5]);
     ctx.restore();
     canvas.dataset.alignmentDetail=String(phase==="align");
     canvas.dataset.techniqueDirection=a.hook<0?"left":a.hook>0?"right":"unspecified";
     canvas.dataset.stanceProgress=String(Math.round(stance*100));
     canvas.dataset.releaseProgress=String(Math.round(release*100));
     canvas.dataset.footContact=String((phase==="stance"&&stance>=.97)||phase==="bend");
-    const stageText=techniqueLabels[{roll:15,align:12,stance:11,bend:13,release:14,complete:14}[phase]];
+    const stageValue=phase==="roll"?a.roll+"°":phase==="align"?"M"+a.mark+" · "+a.symbol:phase==="bend"||phase==="release"||phase==="complete"?Number(a.angle.toFixed(2))+"°":"";
+    const stageText=(stageValue?stageValue+" — ":"")+techniqueLabels[{roll:15,align:12,stance:11,bend:13,release:14,complete:14}[phase]];
     if(instruction.textContent!==stageText)instruction.textContent=stageText;
    }else if(in3d){
     label(180,106,profileLabels[0]+" · 3D");
