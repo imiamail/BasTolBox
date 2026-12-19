@@ -184,10 +184,31 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-overview-done'),'1');
  assert.equal(await overview.getAttribute('data-completed'),'1');
  assert.notEqual(await overviewPixels(),overviewStraight);
+ // Stepwise mode pauses with the completed action still visible, including
+ // under reduced-motion settings, and does not change the selected bend.
+ const guided=steps.locator('[data-emt-guided]');
+ assert.equal(await guided.getAttribute('aria-pressed'),'false');
+ await guided.click();assert.equal(await guided.getAttribute('aria-pressed'),'true');
+ await play.click();assert.equal(await profile.getAttribute('data-time'),'1199');
+ assert.equal(await profile.getAttribute('data-phase'),'align');
+ assert.equal(await profile.getAttribute('data-alignment-detail'),'true');
+ assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
+ assert.equal(await profile.getAttribute('data-stage-stop'),'true');
+ assert.equal(await play.innerText(),'След. этап');
+ await play.click();assert.equal(await profile.getAttribute('data-time'),'2299');
+ assert.equal(await profile.getAttribute('data-foot-contact'),'true');
+ await play.click();assert.equal(await profile.getAttribute('data-time'),'4499');
+ assert.equal(await profile.getAttribute('data-phase'),'bend');
+ assert.equal(await play.getAttribute('data-state'),'paused');
+ await play.click();assert.equal(await profile.getAttribute('data-time'),'5500');
+ assert.equal(await play.getAttribute('data-state'),'complete');
+ await guided.click();assert.equal(await guided.getAttribute('aria-pressed'),'false');
+ assert.equal(await profile.getAttribute('data-time'),'5500');
  // 3D remains an optional view; orbit, focus, zoom and 2D profile are preserved.
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-mode'),'3d');
  assert.equal(await profile.getAttribute('data-alignment-detail'),null);
+ assert.equal(await guided.isVisible(),false);
  assert.equal(await profile.getAttribute('height'),'684');
  assert.equal(await profile.getAttribute('data-overview'),'false');
  assert.equal(await overview.isVisible(),false);
@@ -246,6 +267,20 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-overview-done'),'1');
  assert.equal(await profile.getAttribute('data-overview-roll'),'0');
  const overviewUnrolled=await overviewPixels();
+ // Real playback (not reduced motion) stops at rotation while remaining on
+ // the exact same visual step; continue to the seated alignment close-up.
+ await guided.click();await play.click();
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.stageStop==='true',{},{timeout:10000});
+ assert.equal(await profile.getAttribute('data-time'),'999');
+ assert.equal(await profile.getAttribute('data-phase'),'roll');
+ await p.waitForTimeout(180);assert.equal(await profile.getAttribute('data-time'),'999');
+ await play.click();
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.stageStop==='true',{},{timeout:10000});
+ assert.equal(await profile.getAttribute('data-time'),'2199');
+ assert.equal(await profile.getAttribute('data-phase'),'align');
+ assert.equal(await profile.getAttribute('data-alignment-progress'),'100');
+ await guided.click();assert.equal(await profile.getAttribute('data-time'),'2199');
+ await steps.locator('[data-emt-phase=roll]').click();
  await play.click();
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='stance',{},{timeout:10000});
  await p.waitForFunction(()=>document.querySelector('#mb-emt-steps .mb-emt-canvas')?.dataset.phase==='bend',{},{timeout:10000});
@@ -378,6 +413,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
   assert.ok((await steps.locator('.mb-emt-tech-instruction').innerText()).trim());
   assert.ok((await steps.locator('[data-emt-presentation]').innerText()).trim(),lang+' presentation label');
+  assert.ok((await guided.innerText()).trim(),lang+' playback mode label');
   assert.equal(await profile.getAttribute('data-mode'),'technique');
   assert.ok((await steps.locator('.mb-emt-model-hint').innerText()).trim());
  assert.equal(await steps.locator('.mb-emt-phase').count(),4);

@@ -642,3 +642,15 @@ html body.mb-dock-active dialog.mb-emt-presentation .mb-emt-tech-instruction{lin
 @media(max-width:819px){
  html body.mb-dock-active .mb-emt-presentation .mb-emt-steps{gap:4px}
 }
+
+/* Independent playback mode, beside speed rather than mixed with the views.
+   Remains compact in both the embedded and full-screen lesson. */
+html body.mb-dock-active .mb-emt-timeline[data-guided-available=true]{grid-template-columns:minmax(0,1fr) minmax(54px,74px) minmax(76px,100px);gap:5px}
+html body.mb-dock-active .mb-emt-timeline button[data-emt-guided]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;padding:5px 4px;line-height:1.15;overflow-wrap:anywhere}
+html body.mb-dock-active .mb-emt-timeline button[data-emt-guided][hidden]{display:none!important}
+html body.mb-dock-active .mb-emt-guide-value{font-size:12px;font-weight:750;max-width:100%}
+html body.mb-dock-active .mb-emt-timeline button[data-emt-guided][aria-pressed=true]{background:var(--app-selected)!important;color:var(--app-selected-ink)!important;border-color:var(--app-selected-line)!important}
+@media(max-width:380px){
+ html body.mb-dock-active .mb-emt-timeline[data-guided-available=true]{grid-template-columns:minmax(0,1fr) minmax(50px,62px) minmax(68px,86px);gap:4px}
+ html body.mb-dock-active .mb-emt-timeline-head{gap:3px;font-size:11px;flex-wrap:wrap}
+}
