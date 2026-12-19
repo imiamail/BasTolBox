@@ -763,3 +763,86 @@ html body.mb-dock-active .mb-emt-presentation .mb-emt-canvas{max-width:min(100%,
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps:has(.mb-emt-overview:not([hidden])){grid-template-areas:"head head" "canvas controls" "canvas instruction" "canvas primary" "canvas overview" "canvas transport" "canvas phases" "canvas modes" "hint hint" "facts facts" "warning warning"}
  html body.mb-dock-active.mb-calc-active[data-mb-calc-view=animation] #out>.mb-emt-steps>.mb-emt-step-buttons{grid-area:primary;margin:0}
 }
+
+/* Shared navigation and reading surfaces. Keep drawing tools, status colors and
+   simulation controls independent of the standard content components. */
+html body.mb-dock-active{
+ --ui-card:16px;--ui-control:11px;--ui-gap:clamp(10px,1.3vw,16px);
+ --ui-shadow:0 1px 2px #1029340a,0 5px 16px #10293408;
+ --ui-font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ font-family:var(--ui-font)!important;
+}
+html body.mb-dock-active :is(button,input,textarea,select){font-family:inherit}
+html body.mb-dock-active>header{box-shadow:0 1px 5px #1029340a!important}
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero){
+ border-radius:var(--ui-card)!important;isolation:isolate
+}
+html body.mb-dock-active main :is(.hero,.pro-hero,.ls-hero,.hv-hero,.is-hero,.vb-hero,.v11-hero,.home-hero,.fg-hero,.welcome-hero) h1{
+ font-size:clamp(1.42rem,1.1rem + 1.25vw,2.1rem)!important;line-height:1.17;letter-spacing:-.024em;text-wrap:balance;overflow-wrap:anywhere
+}
+html body.mb-dock-active main :is(.ls-card,.vb-card,.is-card,.v11-section,.v11-article,.v11-lesson-card,.welcome-bottom,.mb-path-card,.pane>.grid>.card,#mb-subject-library,#academy-start,.panel.project),
+html body.mb-dock-active main#top>section:not(.hero),html body.mb-dock-active main#app>section:not(.hero),html body.mb-dock-active #grid>article{
+ border-radius:var(--ui-card)!important;box-shadow:var(--ui-shadow)!important;min-inline-size:0
+}
+html body.mb-dock-active main :is(.ls-card,.vb-card,.is-card,.v11-section,.v11-article,.mb-path-card,.card,.panel.project,#grid>article) :is(h2,h3){
+ line-height:1.25;font-weight:700;letter-spacing:-.012em;overflow-wrap:anywhere
+}
+html body.mb-dock-active :is(#nav,#tabs,.ls-tabs,.ls-study-switch,#mb-home-switch,.mb-calc-views,.markupJump,.vb-work-switch,.mb-topic-grid,.is-tabs) button,
+html body.mb-dock-active main :is(button.primary,a.primary,.ls-primary,#menu,.catalog-entry,#vb-open-3d,.v11-btnlink.primary){
+ border-radius:var(--ui-control)!important;min-height:44px;line-height:1.3
+}
+html body.mb-dock-active :is(.mb-workspace-switch,#mb-calc-toolbar,#form,.ls-card,.panel.project,header) :is(select,textarea,input:is([type=text],[type=number],[type=search],:not([type]))){
+ border-radius:var(--ui-control);box-sizing:border-box;min-width:0;max-width:100%
+}
+html body.mb-dock-active :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+html body.mb-dock-active #mb-bottom-dock{padding:5px;border-radius:20px;box-shadow:0 6px 24px #071b2926,inset 0 1px 0 #ffffff4d;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%)}
+html body.mb-dock-active #mb-bottom-dock button{border-radius:14px;box-shadow:inset 0 1px 0 #ffffff24,0 1px 3px #1029340c!important;gap:3px}
+html body.mb-dock-active #mb-bottom-dock button span{font-weight:650;font-size:clamp(10px,2.65vw,12px);line-height:1.12}
+html body.mb-dock-active #mb-bottom-dock button:focus-visible{outline-offset:-3px}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet){
+ box-sizing:border-box;width:min(calc(100% - 20px),680px);padding:0 14px 14px;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));border-radius:20px;box-shadow:0 18px 60px #071b2940;background:var(--app-surface)!important;overscroll-behavior:contain;scroll-padding-top:128px;overflow:auto
+}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet)::backdrop{background:rgba(8,24,32,.45)}
+html body.mb-dock-active :is(#mb-section-sheet .mb-directory-head,#mb-language-sheet .mb-language-head){
+ position:sticky;top:0;background:var(--app-surface);padding:12px 0 10px;z-index:2;margin:0
+}
+html body.mb-dock-active #mb-section-sheet .mb-sheet-head{margin:0 0 9px}
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) h2{font:740 20px/1.2 var(--ui-font);letter-spacing:-.02em;overflow-wrap:anywhere}
+html body.mb-dock-active :is(#mb-section-sheet .mb-sheet-head,#mb-language-sheet .mb-language-head) button{
+ width:auto;flex:none;margin:0;padding:8px 12px;border-radius:var(--ui-control);min-height:44px;font:650 13px/1.25 var(--ui-font)
+}
+html body.mb-dock-active #mb-section-sheet .mb-directory-search{position:relative;display:block;margin:0}
+html body.mb-dock-active #mb-section-sheet .mb-directory-search svg{position:absolute;inset-inline-start:13px;top:13px;pointer-events:none;color:var(--app-muted)}
+html body.mb-dock-active #mb-section-sheet input[type=search]{display:block;width:100%;height:46px;margin:0;padding:8px 12px;padding-inline-start:40px;box-sizing:border-box;border:1px solid var(--app-line);border-radius:var(--ui-control);font:400 16px/1.3 var(--ui-font);background:var(--app-raised)!important}
+html body.mb-dock-active #mb-section-sheet input::placeholder{color:var(--app-muted);opacity:1}
+html body.mb-dock-active #mb-section-sheet [hidden]{display:none!important}
+html body.mb-dock-active #mb-section-sheet .mb-sheet-grid,html body.mb-dock-active #mb-language-sheet .mb-language-grid{gap:8px}
+html body.mb-dock-active #mb-section-sheet .mb-sheet-grid button,html body.mb-dock-active #mb-language-sheet .mb-language-option{
+ display:flex;align-items:center;gap:9px;margin:0;padding:10px;min-width:0;min-height:54px;box-sizing:border-box;border-radius:12px;font:620 14px/1.32 var(--ui-font);white-space:normal;text-align:start;overflow-wrap:anywhere
+}
+html body.mb-dock-active #mb-section-sheet .mb-sheet-grid button svg{flex:none;display:block;width:20px;height:20px;margin:0;color:var(--app-accent)}
+html body.mb-dock-active #mb-section-sheet .mb-sheet-grid button span{min-width:0}
+html body.mb-dock-active #mb-section-sheet .mb-sheet-grid button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--app-accent)}
+html body.mb-dock-active #mb-section-sheet .mb-theme-settings{margin:14px 0 0;background:var(--app-surface);border:0;border-top:1px solid var(--app-line);border-radius:0;padding:12px 0 0}
+html body.mb-dock-active #mb-section-sheet .mb-theme-options button{margin:0;font-size:13px}
+html body.mb-dock-active #mb-language-sheet .mb-language-mark{color:var(--app-accent)}
+html body.mb-dock-active #mb-section-sheet .mb-directory-empty{margin:14px 0;text-align:center;color:var(--app-muted)}
+@media(max-width:720px){
+ html body.mb-dock-active :is(#form,.mb-workspace-switch,#mb-calc-toolbar,.ls-card,.panel.project) :is(select,textarea,input:is([type=text],[type=number],[type=search],:not([type]))){font-size:16px!important;min-height:44px}
+}
+@media(max-width:480px){
+ html body.mb-dock-active #mb-section-sheet .mb-sheet-grid{grid-template-columns:minmax(0,1fr);gap:5px}
+ html body.mb-dock-active #mb-section-sheet .mb-sheet-grid button{min-height:48px;padding:9px 12px;gap:12px}
+ html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet){padding-inline:10px}
+ html body.mb-dock-active #mb-language-sheet .mb-language-option{font-size:13px;padding:8px 5px;gap:5px}
+}
+@media(max-height:520px){
+ html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet){bottom:8px;max-height:calc(100dvh - 16px)}
+}
+@media(hover:hover){
+ html body.mb-dock-active :is(#mb-language-sheet,#mb-section-sheet,#mb-bottom-dock) button:hover{border-color:var(--app-accent)!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body.mb-dock-active :is(#mb-language-sheet,#mb-section-sheet)[open]{animation:mb-directory-in .16s ease-out}
+ @keyframes mb-directory-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
