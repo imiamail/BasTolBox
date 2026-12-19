@@ -124,8 +124,41 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  await p.goto(base+'index.html?lang=ru&tool=0:1');
  const animationTab=p.locator('#mb-calc-toolbar button[data-mb-calc-view=animation]');
  const steps=p.locator('#mb-emt-steps');
- await animationTab.waitFor();assert.equal(await animationTab.innerText(),'Анимация');
- await animationTab.click();await steps.waitFor();
+ await animationTab.waitFor();assert.equal(await animationTab.innerText(),'Как гнуть');
+ const live=p.locator('#mb-emt-live-preview'),livePlay=live.locator('.mb-emt-live-play'),liveResults=live.locator('.mb-emt-live-results');
+ await live.waitFor();await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true'&&!document.querySelector('.mb-emt-live-play').disabled);
+ assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'work');
+ assert.equal(await p.locator('#form').isVisible(),true);
+ assert.equal(await p.locator('#out .cb-marks').first().isVisible(),true);
+ assert.equal(await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').isVisible(),false);
+ assert.equal(await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').isVisible(),false);
+ assert.equal(await steps.isVisible(),false);
+ assert.equal(await p.locator('#form').evaluate(n=>getComputedStyle(n).maxHeight),'none');
+ assert.equal(await p.locator('#out').evaluate(n=>getComputedStyle(n).maxHeight),'none');
+ const original=await live.locator('.mb-emt-live-art').innerText();
+ await p.locator('#f1').fill('8');
+ await p.waitForFunction(prev=>document.querySelector('#mb-emt-live-preview .mb-emt-live-art')?.innerText!==prev,original);
+ assert.match(await live.locator('.mb-emt-live-art').innerText(),/8″/);
+ assert.equal(await live.locator('.mb-emt-live-marks strong').count(),2);
+ assert.deepEqual(await live.locator('.mb-emt-live-marks strong').allTextContents(),await p.locator('#out .cb-marks tbody tr td:nth-child(2)').allTextContents());
+ assert.equal(await p.locator('#f1').inputValue(),'8');
+ assert.equal(await live.locator('svg').evaluate(n=>n.outerHTML),await p.locator('#out .cb-drawing svg').first().evaluate(n=>n.outerHTML));
+ const metrics=await live.evaluate(n=>({fields:document.querySelector('#fields').getBoundingClientRect().bottom,card:n.getBoundingClientRect().top,button:n.querySelector('.mb-emt-live-play').getBoundingClientRect().top,body:document.documentElement.scrollWidth,w:innerWidth}));
+ assert.ok(metrics.card>=metrics.fields-1&&metrics.card-metrics.fields<=24,JSON.stringify(metrics));
+ assert.ok(metrics.button-metrics.card<65&&metrics.body<=metrics.w+1,JSON.stringify(metrics));
+ await liveResults.click();
+ assert.ok(await p.locator('#out .cb-marks').first().isVisible());
+ await livePlay.click();await steps.waitFor();
+ assert.match(await steps.locator('.mb-emt-facts').innerText(),/0 → M2/);
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
+ assert.equal(await p.locator('#f1').inputValue(),'8');
+ await p.locator('#f1').fill('0');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='false');
+ assert.equal(await livePlay.isEnabled(),false);
+ assert.equal(await live.locator('svg').count(),0);
+ await p.locator('#f1').fill('6');
+ await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true'&&!document.querySelector('.mb-emt-live-play').disabled);
+ await livePlay.click();await steps.waitFor();
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
  assert.equal(await p.locator('#form').isVisible(),false);
  assert.equal(await p.locator('#quick').isVisible(),false);
@@ -134,9 +167,9 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await p.locator('#mb-emt-animation-notice').isVisible(),false);
  assert.equal(await p.locator('#out').evaluate(n=>[...n.children].filter(el=>!el.matches('.mb-emt-steps,.validation-report')&&getComputedStyle(el).display!=='none').length),0);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
- await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  assert.equal(await p.locator('#form').isVisible(),true);
- await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await animationTab.click();await steps.waitFor();
  
  assert.equal(await steps.locator('select option').count(),2);
  // The calculator's corrected Klein sequence starts at the FAR mark, M2.
@@ -339,7 +372,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // Replay starts from the accumulated previous stage, not a new straight tube.
  await steps.locator('select').selectOption('0');
  assert.equal(await profile.getAttribute('data-completed'),'0');
- await p.goto(base+'index.html?lang=ru&tool=0:4');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await p.goto(base+'index.html?lang=ru&tool=0:4');await animationTab.click();await steps.waitFor();
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await steps.locator('select option').count(),3);
  assert.match(await steps.locator('select option').first().innerText(),/M2/);
@@ -351,7 +384,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  }
  assert.equal(await steps.locator('.mb-emt-level-value').innerText(),'0°');
  // Parallel offset: second pipe begins independently.
- await p.goto(base+'index.html?lang=en&tool=0:9');await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await p.goto(base+'index.html?lang=en&tool=0:9');await animationTab.click();await steps.waitFor();
  assert.equal(await steps.locator('select option').count(),4);
  await steps.locator('select').selectOption('1');
  assert.match(await steps.locator('[data-emt-neighbor=next]').getAttribute('data-target-mark'),/^B · M/);
@@ -366,7 +399,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('data-overview-done'),'1');
  // Rolling offset and segmented bends retain the same completed-count contract.
  for(const [tool,count] of [[5,4],[6,2],[11,9]]){
-  await p.goto(base+'index.html?lang=en&tool=0:'+tool);await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+  await p.goto(base+'index.html?lang=en&tool=0:'+tool);await animationTab.click();await steps.waitFor();
   assert.equal(await steps.locator('select option').count(),count);
   await steps.locator('select').selectOption(String(count-1));
   assert.equal(await profile.getAttribute('data-completed'),String(count-1));
@@ -374,9 +407,9 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  }
 
  // A very long segmented sweep opens at its current mark; the full pipe is still one tap away.
- await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  await p.locator('#f2').fill('60');
- await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').click();await steps.waitFor();
+ await animationTab.click();await steps.waitFor();
  await p.waitForFunction(()=>document.querySelectorAll('#mb-emt-steps select option').length===60);
  await steps.locator('[data-emt-view="3d"]').click();
  assert.equal(await profile.getAttribute('data-focus'),'true');
@@ -388,7 +421,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // Direct lesson links, switching to another bend, and returning from invalid dimensions.
  await p.goto(base+'index.html?lang=ru&tool=0:1&view=animation');await steps.waitFor();
  assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
- await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').click();
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
  await p.locator('#f1').fill('0');
  await animationTab.click();
  await p.locator('#mb-emt-animation-notice').waitFor();assert.equal(await steps.count(),0);
@@ -404,10 +437,27 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(await profile.getAttribute('height'),'752');
  await p.locator('#mb-calc-tool').selectOption('10');await p.waitForFunction(()=>document.querySelector('#mb-calc-toolbar button[data-mb-calc-view=animation]')?.hidden===true);
  assert.notEqual(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
+ // Multi-view calculators retain the additional end/initial-bend drawing in the results.
+ for(const tool of ['6','8']){
+  await p.goto(base+'index.html?lang=ru&tool=0:'+tool);await live.waitFor();
+  if(tool==='8')await p.locator('#f4').fill('5'); // Kicked 90 requires the measured shoe radius.
+  await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true');
+  assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').count(),2);
+  assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').nth(1).isVisible(),true);
+  assert.ok(await live.locator('svg').isVisible());
+ }
+ // Switching from EMT to another calculator preserves the legacy mobile tabs.
+ await p.goto(base+'index.html?lang=ru&tool=1:0');
+ await p.locator('#mb-calc-toolbar button[data-mb-calc-view=inputs]').waitFor();
+ assert.equal(await live.isVisible(),false);
+ assert.equal(await p.locator('#mb-calc-toolbar button[data-mb-calc-view=results]').isVisible(),true);
  // All supported locales expose the cumulative animation and model-only reference level.
  await p.setViewportSize({width:320,height:844});
  for(const lang of ['en','ru','uk','fr','es','ar','hi','pa','ur','tl','zh-CN','zh-TW']){
-  await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await animationTab.click();await steps.waitFor();
+  await p.goto(base+'index.html?lang='+lang+'&tool=0:1');await live.waitFor();await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true'&&!document.querySelector('.mb-emt-live-play').disabled);
+  assert.ok((await livePlay.innerText()).trim(),lang+' flow CTA');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,lang+' calculator overflow');
+  await livePlay.click();await steps.waitFor();
   assert.ok((await animationTab.innerText()).trim());
   assert.equal(await p.locator('body').getAttribute('data-mb-calc-view'),'animation');
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
@@ -533,14 +583,12 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  assert.equal(focusWide.view,'grid');assert.ok(focusWide.main<=focusWide.overview+1,JSON.stringify(focusWide));
  await focusTrigger.click();await focusDialog.waitFor({state:'detached'});
  await p.locator('#mb-calc-toolbar button[data-mb-calc-view=work]').click();
- const layout=await steps.evaluate(n=>{
-  const box=n.getBoundingClientRect(),canvas=n.querySelector('.mb-emt-canvas').getBoundingClientRect(),transport=n.querySelector('.mb-emt-transport').getBoundingClientRect();
-  return {display:getComputedStyle(n).display,boxWidth:box.width,canvasWidth:canvas.width,canvasBottom:canvas.bottom,transportTop:transport.top,transportWidth:transport.width};
- });
- assert.equal(layout.display,'flex');
- assert.ok(layout.canvasWidth>=Math.min(400,layout.boxWidth-30),JSON.stringify(layout));
- assert.ok(layout.transportTop>=layout.canvasBottom-1);
- assert.ok(layout.transportWidth>=layout.boxWidth-32);
+ await live.waitFor();assert.equal(await steps.isVisible(),false);
+ assert.equal(await live.locator('svg').isVisible(),true);
+ const layout=await live.evaluate(n=>({form:document.querySelector('#form').getBoundingClientRect().toJSON(),out:document.querySelector('#out').getBoundingClientRect().toJSON(),card:n.getBoundingClientRect().toJSON(),scroll:getComputedStyle(document.querySelector('#form')).overflowY}));
+ assert.ok(layout.form.right<=layout.out.left+1,JSON.stringify(layout));
+ assert.ok(layout.card.width>=300&&layout.card.width<=layout.form.width,JSON.stringify(layout));
+ assert.equal(layout.scroll,'visible');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await ctx.close();
  console.log('All 11 pages share the same light and dark chrome and surface colors; appearance preference persists across pages.');
