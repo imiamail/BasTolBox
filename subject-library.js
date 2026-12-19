@@ -32,13 +32,84 @@ function goBack(){if(!mainApp){try{if(document.referrer&&new URL(document.referr
 const dock=el("nav");dock.id="mb-bottom-dock";dock.setAttribute("aria-label","Site navigation");const dockRow=el("div");dock.append(dockRow);
 const dialog=el("dialog");dialog.id="mb-section-sheet";dialog.setAttribute("aria-labelledby","mb-sheet-title");
 function close(){if(dialog.open)dialog.close()}
-function showSheet(){const t=words();dialog.replaceChildren();const head=el("div","mb-sheet-head"),title=el("h2","",""+t[11]);title.id="mb-sheet-title";const x=el("button","",t[4]);x.type="button";x.onclick=close;head.append(title,x);dialog.append(head,themeSettings());
- const grid=el("div","mb-sheet-grid");const add=(text,act,current=false,id="")=>{const b=el("button","",text);b.type="button";if(id)b.dataset.sheetSection=id;if(current)b.setAttribute("aria-current","page");b.onclick=()=>{close();act()};grid.append(b)};
- if(mainApp){for(const b of qa("#nav button")){const id=b.dataset.v11Nav;add(b.textContent.trim(),()=>b.click(),b.classList.contains("on"),id||"apprenticeship")}}
- else{for(const id of Object.keys(names))add(tr(names[id],true),()=>goSubject(id));add("EMT",()=>goSubject("emt"));add("Calculators",()=>goSubject("calc"));add("Field Guides",()=>location.href=localRoute("field-guides.html"));add("Apprenticeship",()=>location.href=localRoute("apprenticeship.html"))}
+const sectionLabels={
+ security:"Building security|Безопасность зданий|Безпека будівель|Sécurité des bâtiments|Seguridad de edificios|أمن المباني|भवन सुरक्षा|ਇਮਾਰਤ ਸੁਰੱਖਿਆ|عمارت کی حفاظت|Seguridad ng gusali|楼宇安防|樓宇安防",
+ safe:"Site safety|Охрана труда|Охорона праці|Sécurité au travail|Seguridad laboral|السلامة المهنية|कार्यस्थल सुरक्षा|ਕੰਮ ਦੀ ਸੁਰੱਖਿਆ|کام کی حفاظت|Kaligtasan sa trabaho|施工安全|施工安全",
+ emt:"EMT",calc:"Calculators|Калькуляторы|Калькулятори|Calculatrices|Calculadoras|الحاسبات|कैलकुलेटर|ਕੈਲਕੁਲੇਟਰ|کیلکولیٹر|Mga kalkulator|计算器|計算機",
+ guides:"Field guides|Практические руководства|Практичні посібники|Guides de terrain|Guías de campo|أدلة ميدانية|फील्ड गाइड|ਫੀਲਡ ਗਾਈਡ|فیلڈ گائیڈ|Mga gabay|现场指南|現場指南",
+ work:"Work & trade|Работа и профессия|Робота й професія|Métiers|Trabajo y oficio|العمل والمهنة|काम और पेशा|ਕੰਮ ਅਤੇ ਪੇਸ਼ਾ|کام اور پیشہ|Trabaho at propesyon|职业与工作|職業與工作",
+ apprenticeship:"Apprenticeship|Ученичество|Учнівство|Apprentissage|Aprendizaje|التدريب المهني|प्रशिक्षुता|ਅਪ੍ਰੈਂਟਿਸਸ਼ਿਪ|شاگردی|Pag-aaral ng trabaho|学徒培训|學徒培訓",
+ contact:"About & sources|О проекте и источники|Про проєкт і джерела|À propos et sources|Acerca de y fuentes|عن المشروع والمصادر|परिचय और स्रोत|ਜਾਣਕਾਰੀ ਤੇ ਸਰੋਤ|تعارف اور ذرائع|Tungkol at sanggunian|关于与来源|關於與來源",
+ markup:"Plan markup|Разметка планов|Розмітка планів|Annotation de plans|Anotar planos|تعليقات المخططات|प्लान पर अंकन|ਨਕਸ਼ੇ ਉੱਤੇ ਨਿਸ਼ਾਨ|نقشے پر نشان|Markahan ang plano|图纸标注|圖紙標註",
+ fittings:"Fittings|Фитинги|Фітинги|Raccords|Accesorios|الوصلات|फिटिंग|ਫਿਟਿੰਗਾਂ|فٹنگز|Mga fitting|管件|管件",
+ search:"Find a section|Найти раздел|Знайти розділ|Trouver une rubrique|Buscar sección|ابحث عن قسم|अनुभाग खोजें|ਭਾਗ ਲੱਭੋ|سیکشن تلاش کریں|Maghanap ng seksyon|查找栏目|尋找分類",
+ empty:"No matching sections|Разделы не найдены|Розділи не знайдено|Aucune rubrique|Sin resultados|لا نتائج|कोई परिणाम नहीं|ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ|کوئی نتیجہ نہیں|Walang resulta|未找到栏目|找不到分類"
+};
+Object.assign(icons,{
+ emt:"M4 20V10a6 6 0 0 1 6-6h10v4H10a2 2 0 0 0-2 2v10z",
+ calc:"M5 2h14v20H5zM8 6h8M9 11h.1m5.9 0h.1M9 15h.1m5.9 0h.1M9 19h.1m5.9 0h.1",
+ guides:"M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5q-5-3-10 1v14",
+ security:"M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6",
+ safe:"M3 16h18v3H3zM5 16v-3a7 7 0 0 1 14 0v3M10 5v6m4-6v6",
+ work:"M3 7h18v13H3zM8 7V4h8v3M3 12h18m-10 0v2h2v-2",
+ apprenticeship:"M2 8l10-5 10 5-10 5zM6 10v6q6 6 12 0v-6M22 8v8",
+ contact:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6m0-10v.5",
+ markup:"M12 4H3v17h17v-9M8 16l1-4L19 2l3 3-10 10z",
+ fittings:"M4 7h16v10H4zM2 5h3v14H2zM19 5h3v14h-3zM10 7v10m4-10v10",
+ "interactive-lab":"M4 21V5l10-3v19M14 9h6v12M2 21h20M8 8v1m2 3v1m-2 3v1",
+ "installation-studio":"M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5",
+ "hvac-academy":"M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3",
+ "technical-courses":icons.guides||"M3 4h18v13H3zM8 21h8m-4-4v4",
+ "field-workspace":"M4 5h16v16H4zM9 3h6v4H9zM8 13l3 3 5-6",
+ search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"
+});
+const pageSection={"field-guides.html":"guides","apprenticeship.html":"apprenticeship","professional.html":"field-workspace","hvac-academy.html":"hvac-academy","learning-studio.html":"technical-courses","installation-studio.html":"installation-studio","virtual-building.html":"interactive-lab","field-markup.html":"markup","about-project.html":"contact","fittings.html":"fittings"};
+function showSheet(){
+ const t=words(),current=mainApp?activeNav():pageSection[location.pathname.split("/").pop()];
+ const header=el("div","mb-directory-head"),head=el("div","mb-sheet-head"),title=el("h2","",t[11]),x=el("button","",t[4]);
+ title.id="mb-sheet-title";x.type="button";x.onclick=close;head.append(title,x);
+ const field=el("label","mb-directory-search"),input=el("input"),empty=el("p","mb-directory-empty",tr(sectionLabels.empty));
+ input.type="search";input.autocomplete="off";input.placeholder=tr(sectionLabels.search);input.setAttribute("aria-label",input.placeholder);
+ field.append(svg("search",19),input);header.append(head,field);empty.setAttribute("role","status");empty.hidden=true;
+ const grid=el("div","mb-sheet-grid"),settings=themeSettings();
+ dialog.replaceChildren(header,grid);
+ const add=(text,act,active=false,id="")=>{
+  const b=el("button");b.type="button";b.dataset.sheetSection=id;
+  b.append(svg(icons[id]?id:"sections",20),el("span","",text));
+  if(active||current===id)b.setAttribute("aria-current","page");
+  b.onclick=()=>{close();act()};grid.append(b)
+ };
+ for(const id of ["auto","electric","emt","calc","network","fiber","security","safe","guides","work","apprenticeship","contact"]){
+  const original=mainApp?(id==="apprenticeship"?q("#nav [data-apprenticeship]"):findNav(id)):null;
+  const route={"apprenticeship":"apprenticeship.html","guides":"field-guides.html","contact":"about-project.html"}[id];
+  add(tr(names[id]||sectionLabels[id]),()=>original?original.click():route?location.href=localRoute(route):goSubject(id),original?.classList.contains("on"),id)
+ }
+ for(const id of ["markup","fittings"])add(tr(sectionLabels[id]),()=>location.href=localRoute(id==="markup"?"field-markup.html":"fittings.html"),false,id);
  const hp=window.MB_HVAC;const langIndex=hp?Math.max(0,hp.langs.indexOf(lng())):0;const pathsCopy={ru:["HVAC и автоматизация","Технические курсы","Рабочая зона"],uk:["HVAC та автоматизація","Технічні курси","Робоча зона"],fr:["HVAC et automatisation","Cours techniques","Espace terrain"],es:["HVAC y automatización","Cursos técnicos","Espacio de campo"],ar:["التكييف والأتمتة","دورات تقنية","مساحة العمل"],hi:["HVAC और स्वचालन","तकनीकी पाठ्यक्रम","कार्य क्षेत्र"],pa:["HVAC ਅਤੇ ਆਟੋਮੇਸ਼ਨ","ਤਕਨੀਕੀ ਕੋਰਸ","ਕੰਮ ਖੇਤਰ"],ur:["HVAC اور آٹومیشن","تکنیکی کورس","کام کی جگہ"],tl:["HVAC at automation","Teknikal na kurso","Field workspace"],"zh-CN":["暖通与自控","技术课程","现场工作区"],"zh-TW":["暖通與自控","技術課程","現場工作區"]};const pathNames=pathsCopy[lng()]||["HVAC / BAS Academy","Technical courses","Field workspace"];add(hp?.labels.hvac[langIndex]||pathNames[0],()=>location.href="hvac-academy.html?lang="+encodeURIComponent(lng()),false,"hvac-academy");add(hp?.labels.study[langIndex]||pathNames[1],()=>location.href="learning-studio.html?lang="+encodeURIComponent(lng()),false,"technical-courses");add(hp?.labels.field[langIndex]||pathNames[2],()=>location.href="professional.html?lang="+encodeURIComponent(lng())+"#trouble",false,"field-workspace");const studioLang=Math.max(0,["en","ru","uk","fr","es","ar","hi","pa","ur","tl","zh-CN","zh-TW"].indexOf(lng()));add(["Interactive Lab · Virtual Building","Учебная лаборатория · Виртуальное здание (Interactive Lab)","Навчальна лабораторія · Віртуальна будівля (Interactive Lab)","Laboratoire interactif · Bâtiment virtuel","Laboratorio interactivo · Edificio virtual","المختبر التفاعلي · المبنى الافتراضي","इंटरैक्टिव लैब · वर्चुअल बिल्डिंग","ਇੰਟਰਐਕਟਿਵ ਲੈਬ · ਵਰਚੁਅਲ ਬਿਲਡਿੰਗ","انٹرایکٹو لیب · ورچوئل عمارت","Interactive Lab · Virtual Building","交互实验室 · 虚拟建筑","互動實驗室 · 虛擬建築"][studioLang],()=>location.href=localRoute("virtual-building.html"),false,"interactive-lab");add(["Installation Studio","Монтажная студия (Installation Studio)","Монтажна студія (Installation Studio)","Atelier de montage","Estudio de instalación","استوديو التركيب","इंस्टॉलेशन स्टूडियो","ਇੰਸਟਾਲੇਸ਼ਨ ਸਟੂਡੀਓ","انسٹالیشن اسٹوڈیو","Installation Studio","安装工作室","安裝工作室"][studioLang],()=>location.href=localRoute("installation-studio.html"),false,"installation-studio");dialog.append(grid);
  const subs=mainApp?qa("#v11-subnav:not([hidden]) [data-v11-sub]"):[];if(subs.length){dialog.append(el("h3","",t[6]));const g=el("div","mb-sheet-grid");for(const b of subs){if(b.dataset.v11Sub==="fiber"&&findNav("fiber"))continue;const item=el("button","",b.textContent.trim());item.type="button";if(b.classList.contains("on"))item.setAttribute("aria-current","page");item.onclick=()=>{close();b.click()};g.append(item)}dialog.append(g)}
+ dialog.append(empty,settings);
+ const normalize=s=>s.toLowerCase().replace(/ё/g,"е").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+ const entries=qa(".mb-sheet-grid button",dialog).map(b=>{
+  const id=b.dataset.sheetSection||"";
+  return [b,normalize([b.textContent,id,names[id],sectionLabels[id],id==="emt"?"bend offset гибка труба емт":id==="markup"?"drawing чертеж фото":id==="interactive-lab"?"3d здание building":""].join(" "))]
+ });
+ const groups=qa(".mb-sheet-grid",dialog);
+ input.oninput=()=>{
+  const query=normalize(input.value),parts=query.split(/\s+/);
+  for(const [b,s] of entries)b.hidden=!parts.every(part=>s.includes(part));
+  for(const g of groups){
+   g.hidden=!q("button:not([hidden])",g);
+   if(g.previousElementSibling?.matches("h3"))g.previousElementSibling.hidden=g.hidden;
+  }
+  empty.hidden=groups.some(g=>!g.hidden);settings.hidden=!!query;dialog.scrollTop=0;
+ };
+ input.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==="Escape"&&input.value){e.preventDefault();input.value="";input.oninput()}
+  if(e.key==="Enter"){e.preventDefault();const results=entries.filter(([b])=>!b.hidden);if(results.length===1)results[0][0].click();else results[0]?.[0].focus()}
+ };
  if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
 }
 /* Liquid Glass language sheet: delegates to the existing page language picker. */
 const dockLanguages={en:["🇨🇦","English","Language"],fr:["🇫🇷","Français","Langue"],es:["🇪🇸","Español","Idioma"],"zh-CN":["🇨🇳","简体中文","语言"],"zh-TW":["🇹🇼","繁體中文","語言"],pa:["🇮🇳","ਪੰਜਾਬੀ","ਭਾਸ਼ਾ"],tl:["🇵🇭","Filipino","Wika"],ar:["🇸🇦","العربية","اللغة"],hi:["🇮🇳","हिन्दी","भाषा"],ur:["🇵🇰","اردو","زبان"],ru:["🇷🇺","Русский","Язык"],uk:["🇺🇦","Українська","Мова"]};
@@ -119,10 +190,10 @@ function showLanguageSheet(){
   list.append(b);
  }
  languageSheet.replaceChildren(head,list);
- if(!languageSheet.open)languageSheet.showModal();
+ if(!languageSheet.open)languageSheet.showModal();languageSheet.scrollTop=0;
 }
 languageSheet.addEventListener("click",e=>{if(e.target!==languageSheet)return;const r=languageSheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)languageSheet.close()});
-function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["language",languageLabel(),showLanguageSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"auto"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
+function renderDock(){const t=words();if(dock.dataset.lang===lng())return;dock.dataset.lang=lng();dockRow.replaceChildren();[["back",t[0],goBack],["home",t[1],goHome],["sections",t[2],showSheet],["language",languageLabel(),showLanguageSheet],["top",t[3],()=>window.scrollTo({top:0,behavior:"auto"})]].forEach(([id,label,fn])=>{const b=el("button");b.type="button";b.dataset.dock=id;if(id==="sections"||id==="language"){b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-controls",id==="sections"?dialog.id:languageSheet.id)}b.setAttribute("aria-label",label);b.append(svg(id),el("span","",label));b.onclick=fn;dockRow.append(b)})}
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 document.body.classList.add("mb-dock-active");document.body.append(dock,dialog,languageSheet);
 const systemTheme=matchMedia("(prefers-color-scheme: dark)");
