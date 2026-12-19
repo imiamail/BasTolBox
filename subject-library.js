@@ -824,16 +824,52 @@ if(file==="virtual-building.html"){
  hi:["मोड","पूरा मोड़","चरणबद्ध","अगला चरण"],pa:["ਮੋਡ","ਪੂਰਾ ਮੋੜ","ਕਦਮਵਾਰ","ਅਗਲਾ ਪੜਾਅ"],ur:["موڈ","مکمل موڑ","مرحلہ وار","اگلا مرحلہ"],
  tl:["Mode","Buong liko","Bawat hakbang","Susunod na yugto"],"zh-CN":["模式","完整弯曲","分步","下一阶段"],"zh-TW":["模式","完整彎曲","分步","下一階段"]
  };
+ const practiceCopy={
+ en:["Practice","Choose the next bend using the current calculation. This is a model exercise, not a field qualification.","Choose…","Check","Correct","Expected","Next bend","Exercise complete","Incorrect checks","Start again"],
+ ru:["Практика","Выбери следующий изгиб по текущему расчёту. Это учебная проверка, не подтверждение навыка на объекте.","Выбери…","Проверить","Верно","Нужно","Следующий изгиб","Упражнение пройдено","Проверок с ошибками","Начать заново"],
+ uk:["Практика","Обери наступний згин за поточним розрахунком. Це навчальна перевірка, не підтвердження навички на об’єкті.","Обери…","Перевірити","Правильно","Потрібно","Наступний згин","Вправу пройдено","Перевірок з помилками","Почати знову"],
+ fr:["Pratique","Choisis le prochain pli selon le calcul actuel. Exercice sur modèle, pas une qualification sur chantier.","Choisir…","Vérifier","Correct","Attendu","Pli suivant","Exercice terminé","Essais incorrects","Recommencer"],
+ es:["Práctica","Elige la siguiente curva según el cálculo actual. Es un ejercicio del modelo, no una certificación de obra.","Elegir…","Comprobar","Correcto","Esperado","Siguiente curva","Ejercicio completado","Intentos incorrectos","Empezar de nuevo"],
+ ar:["تدريب","اختر الثنية التالية باستخدام الحساب الحالي. هذا تدريب على نموذج وليس تأهيلًا للعمل الميداني.","اختر…","تحقق","صحيح","المطلوب","الثنية التالية","اكتمل التدريب","المحاولات الخاطئة","ابدأ من جديد"],
+ hi:["अभ्यास","वर्तमान गणना के अनुसार अगला मोड़ चुनें। यह मॉडल अभ्यास है, कार्यस्थल की योग्यता नहीं।","चुनें…","जाँचें","सही","अपेक्षित","अगला मोड़","अभ्यास पूरा","गलत प्रयास","फिर शुरू करें"],
+ pa:["ਅਭਿਆਸ","ਮੌਜੂਦਾ ਗਣਨਾ ਅਨੁਸਾਰ ਅਗਲਾ ਮੋੜ ਚੁਣੋ। ਇਹ ਮਾਡਲ ਅਭਿਆਸ ਹੈ, ਕੰਮ ਦੀ ਯੋਗਤਾ ਨਹੀਂ।","ਚੁਣੋ…","ਜਾਂਚੋ","ਸਹੀ","ਲੋੜੀਂਦਾ","ਅਗਲਾ ਮੋੜ","ਅਭਿਆਸ ਪੂਰਾ","ਗਲਤ ਕੋਸ਼ਿਸ਼ਾਂ","ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ"],
+ ur:["مشق","موجودہ حساب کے مطابق اگلا موڑ منتخب کریں۔ یہ ماڈل کی مشق ہے، عملی کام کی اہلیت نہیں۔","منتخب کریں…","جانچیں","درست","مطلوبہ","اگلا موڑ","مشق مکمل","غلط کوششیں","دوبارہ شروع کریں"],
+ tl:["Pagsasanay","Piliin ang susunod na liko gamit ang kasalukuyang kalkulasyon. Modelong pagsasanay ito, hindi sertipikasyon sa trabaho.","Pumili…","Suriin","Tama","Inaasahan","Susunod na liko","Tapos ang pagsasanay","Maling pagsubok","Magsimula ulit"],
+ "zh-CN":["练习","根据当前计算选择下一次弯曲。这是模型练习，并非现场操作资格认证。","请选择…","检查","正确","应选","下一次弯曲","练习完成","错误尝试","重新开始"],
+ "zh-TW":["練習","根據目前計算選擇下一次彎曲。這是模型練習，並非現場操作資格認證。","請選擇…","檢查","正確","應選","下一次彎曲","練習完成","錯誤嘗試","重新開始"]
+ };
+ // The exercise uses the same ordered steps as the lesson; never infer
+ // unspecified hook orientations or invent a manufacturer calibration.
+ function practicePlan(steps,i){
+  const a=steps[i];if(!a)return [];
+  const angle=v=>String(Number(v.toFixed(2))),mark=String(a.mark),target=angle(a.angle);
+  const marks=steps.filter(s=>s.si===a.si).sort((a,b)=>a.mark-b.mark).map(s=>({value:String(s.mark),distance:s.value}));
+  const angles=[...new Set([target,"10","15","22.5","30","45","60","90","120","180"])].sort((x,y)=>Math.abs(Number(x)-Number(target))-Math.abs(Number(y)-Number(target))).slice(0,5).sort((x,y)=>Number(x)-Number(y));
+  const options=(values)=>[...new Set(values.map(String))].map(value=>({value}));
+  const fields=[{id:"mark",answer:mark,options:marks},{id:"index",answer:String(a.symbol),options:options(["↑","★","⌒",a.symbol])},{id:"angle",answer:target,options:options(angles)}];
+  if(a.hook===1||a.hook===-1)fields.push({id:"hook",answer:String(a.hook),options:options([-1,1])});
+  if(a.roll)fields.push({id:"roll",answer:String(a.roll),options:options([0,90,180,a.roll]).sort((x,y)=>Number(x.value)-Number(y.value))});
+  return fields;
+ }
  const presentationCopy={
  en:["Full screen","Close full screen"],ru:["На весь экран","Закрыть"],uk:["На весь екран","Закрити"],
  fr:["Plein écran","Fermer"],es:["Pantalla completa","Cerrar"],ar:["ملء الشاشة","إغلاق"],
  hi:["पूर्ण स्क्रीन","बंद करें"],pa:["ਪੂਰੀ ਸਕ੍ਰੀਨ","ਬੰਦ ਕਰੋ"],ur:["پوری اسکرین","بند کریں"],
  tl:["Buong screen","Isara"],"zh-CN":["全屏","关闭"],"zh-TW":["全螢幕","關閉"]
  };
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1,guidedMode=false,activePresentation=null;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1,guidedMode=false,activePresentation=null,activePractice=null;
  // Reparent the same trainer rather than cloning or reinitializing its timeline.
  // A native modal isolates the rest of the site and handles focus on mobile Safari.
+ function closePractice(returnFocus=true){
+  const current=activePractice;if(!current)return;activePractice=null;
+  const {dialog,button,scroll}=current;
+  if(dialog.open)dialog.close();dialog.remove();
+  document.documentElement.classList.remove("mb-emt-practice-open");
+  button.setAttribute("aria-expanded","false");
+  if(returnFocus&&button.isConnected){if(!activePresentation)window.scrollTo({left:scroll.x,top:scroll.y,behavior:"auto"});button.focus({preventScroll:true})}
+ }
  function closePresentation(restore=true,returnFocus=true){
+  if(activePractice)closePractice(false);
   const current=activePresentation;if(!current)return;activePresentation=null;
   const {dialog,anchor,node,button,labels,scroll}=current;
   if(dialog.open)dialog.close();
@@ -879,7 +915,86 @@ if(file==="virtual-building.html"){
   presentationButton.className="mb-emt-presentation-toggle";presentationButton.dataset.emtPresentation="";
   presentationButton.setAttribute("aria-haspopup","dialog");presentationButton.setAttribute("aria-expanded","false");
   const presentationSupported=typeof HTMLDialogElement!=="undefined"&&typeof HTMLDialogElement.prototype.showModal==="function";
-  presentationButton.hidden=!presentationSupported;heading.append(presentationButton);
+  presentationButton.hidden=!presentationSupported;
+  const practiceLabels=practiceCopy[locale]||practiceCopy.en,practiceButton=btn(practiceLabels[0],openPractice),headingActions=E("div","mb-emt-heading-actions");
+  practiceButton.className="mb-emt-practice-toggle";practiceButton.dataset.emtPractice="";
+  practiceButton.setAttribute("aria-haspopup","dialog");practiceButton.setAttribute("aria-expanded","false");practiceButton.hidden=!presentationSupported;
+  headingActions.append(practiceButton,presentationButton);heading.append(headingActions);
+  function openPractice(){
+   if(!presentationSupported||activePractice||!panel?.isConnected)return;
+   stop();syncTransport();
+   const dialog=E("dialog","mb-emt-practice"),card=E("div","mb-emt-practice-card"),top=E("div","mb-emt-practice-head"),title=E("h2","",practiceLabels[0]),close=btn(presentationLabels[1],()=>closePractice());
+   dialog.id="mb-emt-practice";title.id="mb-emt-practice-title";dialog.setAttribute("aria-labelledby",title.id);close.dataset.practiceClose="";
+   top.append(title,close);const intro=E("p","mb-emt-practice-intro",practiceLabels[1]),progress=E("div","mb-emt-practice-progress"),count=E("strong",""),mistakes=E("span",""),bar=E("progress","");
+   bar.max=steps.length;bar.setAttribute("aria-label",profileLabels[1]);progress.append(count,mistakes,bar);
+   const figure=E("div","mb-emt-practice-figure"),art=E("canvas","mb-emt-practice-art");art.width=720;art.height=252;art.setAttribute("role","img");
+   const legend=E("div","mb-emt-practice-legend"),nowLabel=E("span","",overviewLabels[0]),targetLabel=E("span","",overviewLabels[1]),datum=E("span","mb-emt-practice-datum");legend.append(nowLabel,targetLabel,datum);figure.append(art,legend);
+   const fields=E("div","mb-emt-practice-fields"),feedback=E("p","mb-emt-practice-feedback"),actions=E("div","mb-emt-practice-actions"),check=btn(practiceLabels[3],submit),advance=btn(practiceLabels[6],nextTask);
+   check.dataset.practiceCheck="";advance.dataset.practiceNext="";feedback.setAttribute("role","status");actions.append(check,advance);
+   const disclaimer=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:""));
+   card.append(top,intro,progress,figure,fields,feedback,actions,disclaimer);dialog.append(card);document.body.append(dialog);
+   activePractice={dialog,button:practiceButton,scroll:{x:window.scrollX,y:window.scrollY}};
+   document.documentElement.classList.add("mb-emt-practice-open");practiceButton.setAttribute("aria-expanded","true");
+   dialog.addEventListener("cancel",event=>{event.preventDefault();if(activePractice?.dialog===dialog)closePractice()});
+   dialog.addEventListener("close",()=>{if(activePractice?.dialog===dialog)closePractice()});
+   let index=0,wrong=0,passed=false,rows=[];
+   const fieldLabel={mark:labels[4],index:terms[5],angle:labels[5],hook:terms[6],roll:terms[7]};
+   const optionText=(f,o)=>f.id==="mark"?"M"+o.value+" · "+frac(o.distance):f.id==="angle"||f.id==="roll"?o.value+"°":f.id==="hook"?(o.value==="-1"?"←":"→"):o.value;
+   function updateProgress(){
+    const done=Math.min(steps.length,index+(passed?1:0));count.textContent=profileLabels[1]+" · "+done+" / "+steps.length;mistakes.textContent=practiceLabels[8]+": "+wrong;
+    bar.value=done;dialog.dataset.completed=String(done);dialog.dataset.incorrect=String(wrong);dialog.dataset.task=String(index);
+   }
+   function paintPractice(){
+    const a=steps[Math.min(index,steps.length-1)],p=makeProfile(steps,Math.min(index,steps.length-1),j,roll),actual=p.shape(index,passed?1:0),target=p.shape(steps.length,1);
+    datum.textContent=terms[a.sheet.base];
+    let g=null;try{g=art.getContext("2d")}catch{}if(!g)return;
+    const css=getComputedStyle(card),bg=css.getPropertyValue("--app-raised").trim()||"#f5f8f9",ink=css.getPropertyValue("--app-ink").trim()||"#172d37",accent=css.getPropertyValue("--app-accent").trim()||"#12675e";
+    g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,360,126);g.fillStyle=bg;g.fillRect(0,0,360,126);g.lineCap="round";g.lineJoin="round";
+    const line=(pts,color,w,dash=[])=>{g.beginPath();g.setLineDash(dash);pts.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.strokeStyle=color;g.lineWidth=w;g.stroke();g.setLineDash([])};
+    const text=(v,x,y,color=ink)=>{g.font="650 10px system-ui";g.textAlign="center";g.fillStyle=color;g.fillText(v,x,y)};
+    const origin=a.sheet.right?335:25,dir=a.sheet.right?-1:1,max=Math.max(...a.sheet.a,1)*1.08;
+    line([[17,30],[343,30]],"#637983",12);line([[17,28],[343,28]],"#c5d5da",5);line([[origin,19],[origin,41]],ink,1.5);text("0″",origin,52);
+    let lastLabel=-Infinity;const ordered=a.sheet.a.map((value,i)=>({x:origin+dir*310*value/max,m:(a.sheet.start||1)+i})).sort((a,b)=>a.x-b.x);
+    ordered.forEach(({x,m},i)=>{line([[x,23],[x,37]],ink,1.5);if(x-lastLabel>=26&&(i===ordered.length-1||ordered.at(-1).x-x>=26||i===0)){text("M"+m,Math.max(14,Math.min(346,x)),14);lastLabel=x}});
+    const [x0,y0,x1,y1]=p.bounds,scale=Math.min(310/Math.max(.001,x1-x0),52/Math.max(.001,y1-y0)),fit=([x,y])=>[180+(x-(x0+x1)/2)*scale,94+(y-(y0+y1)/2)*scale];
+    line(target.points.map(fit),ink,2,[5,4]);line(actual.points.map(fit),accent,4);
+    art.setAttribute("aria-label",overviewLabels.join(" / ")+" · "+profileLabels[1]+" "+Math.min(index+(passed?1:0),steps.length)+"/"+steps.length);
+   }
+   function renderTask(){
+    passed=false;feedback.textContent="";feedback.dataset.state="";fields.replaceChildren();rows=[];advance.hidden=true;check.hidden=false;figure.hidden=false;
+    if(index===steps.length){
+     fields.hidden=true;check.hidden=true;advance.hidden=false;advance.textContent=practiceLabels[9];feedback.textContent=practiceLabels[7];feedback.dataset.state="correct";paintPractice();updateProgress();return;
+    }
+    fields.hidden=false;advance.textContent=practiceLabels[6];
+    for(const f of practicePlan(steps,index)){
+     const label=E("label","mb-emt-practice-field"),name=E("span","",fieldLabel[f.id]+(f.id==="mark"&&j===9?" · "+(steps[index].si?"B":"A"):"")),select=E("select",""),hint=E("small","mb-emt-practice-hint");
+     select.dataset.practiceField=f.id;const placeholder=E("option","",practiceLabels[2]);placeholder.value="";placeholder.disabled=true;placeholder.selected=true;select.append(placeholder);
+     for(const o of f.options){const item=E("option","",optionText(f,o));item.value=o.value;select.append(item)}
+     select.onchange=()=>{label.removeAttribute("data-result");select.removeAttribute("aria-invalid");hint.textContent="";feedback.textContent="";feedback.dataset.state="";check.disabled=rows.some(r=>!r.select.value)};
+     label.append(name,select,hint);fields.append(label);rows.push({f,label,select,hint});
+    }
+    check.disabled=true;paintPractice();updateProgress();
+   }
+   function submit(){
+    if(passed||rows.some(r=>!r.select.value))return;
+    passed=rows.every(r=>r.select.value===r.f.answer);
+    for(const {f,label,select,hint} of rows){
+     const ok=select.value===f.answer;label.dataset.result=ok?"correct":"incorrect";
+     if(ok)select.removeAttribute("aria-invalid");else select.setAttribute("aria-invalid","true");
+     hint.textContent=ok?"✓ "+practiceLabels[4]:practiceLabels[5]+": "+optionText(f,f.options.find(o=>o.value===f.answer));
+     select.disabled=passed;
+    }
+    if(passed){feedback.textContent="✓ "+practiceLabels[4];feedback.dataset.state="correct";check.hidden=true;advance.hidden=false;paintPractice();advance.focus({preventScroll:true})}
+    else{wrong++;feedback.textContent=practiceLabels[5]+": "+rows.filter(r=>r.select.value!==r.f.answer).map(r=>fieldLabel[r.f.id]).join(" · ");feedback.dataset.state="incorrect"}
+    updateProgress();
+   }
+   function nextTask(){
+    if(index===steps.length){index=0;wrong=0}
+    else if(passed)index++;else return;
+    renderTask();if(!fields.hidden)rows[0]?.select.focus({preventScroll:true});
+   }
+   try{dialog.showModal();renderTask();close.focus({preventScroll:true})}catch{closePractice()}
+  }
   function openPresentation(previousScroll){
    if(!presentationSupported||activePresentation||!panel?.isConnected||panel.parentNode!==out)return;
    const node=panel,dialog=E("dialog","mb-emt-presentation"),anchor=document.createComment("emt presentation anchor");
@@ -924,7 +1039,7 @@ if(file==="virtual-building.html"){
   try{overviewCtx=overviewCanvas.getContext("2d")}catch{}
   if(!ctx){
    const fallback={en:"Animation is unavailable in this browser. Open Results for the diagram and marks.",ru:"Анимация недоступна в этом браузере. Откройте «Результат» для схемы и меток.",uk:"Анімація недоступна в цьому браузері. Відкрийте результати для схеми та міток.",fr:"Animation indisponible dans ce navigateur. Consultez les résultats pour le schéma et les repères.",es:"Animación no disponible en este navegador. Consulta los resultados para el dibujo y las marcas.",ar:"الحركة غير متاحة في هذا المتصفح. افتح النتائج لعرض الرسم والعلامات.",hi:"इस ब्राउज़र में एनीमेशन उपलब्ध नहीं है। चित्र और निशान के लिए परिणाम खोलें।",pa:"ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਨੀਮੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ। ਚਿੱਤਰ ਅਤੇ ਨਿਸ਼ਾਨ ਲਈ ਨਤੀਜੇ ਖੋਲ੍ਹੋ।",ur:"اس براؤزر میں اینیمیشن دستیاب نہیں۔ خاکہ اور نشان دیکھنے کے لیے نتائج کھولیں۔",tl:"Hindi available ang animasyon sa browser na ito. Buksan ang resulta para sa guhit at marka.","zh-CN":"此浏览器不支持动画。请打开结果查看图示和标记。","zh-TW":"此瀏覽器不支援動畫。請開啟結果查看圖示及標記。"};
-   presentationButton.hidden=true;panel.replaceChildren(heading,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
+   presentationButton.hidden=true;practiceButton.hidden=true;panel.replaceChildren(heading,E("p","mb-emt-render-error",fallback[locale]||fallback.en));return
   }
   let profile=null,spatialFrame=null,overviewFrame=null,timeline=null,currentTime=0;const overviewCache=new Map();
   const redraw=()=>{if(profile)renderAt(currentTime)};

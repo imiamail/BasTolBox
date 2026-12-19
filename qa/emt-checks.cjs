@@ -261,3 +261,27 @@ for(const [tool,steps,indices,phi] of [
  for(let i=1;i<indices.length;i++){const end=overview.scene(a,indices[i-1],1,1),begin=overview.scene(a,indices[i],0,0);assert.equal(end.points.length,begin.points.length);for(const [j,q] of end.points.entries())approx(length(q,begin.points[j]),0);}
 }
 console.log('Whole-pipe overview: stable framing, selected marks, distinct axial roll, finished geometry, independent pipes and 60-hit bounds passed.');
+
+// Practice uses the calculator's step order and known values, without guessing
+// unspecified hook orientation or marking method.
+const practiceStart=profileSource.indexOf(' function practicePlan(');
+const practiceEnd=profileSource.indexOf(' const presentationCopy=',practiceStart);
+const practicePlan=require('node:vm').runInNewContext('('+profileSource.slice(practiceStart,practiceEnd).trim()+')');
+const exercise=[{mark:2,si:0,value:25.5,angle:30,symbol:"↑",hook:1,roll:0},{mark:1,si:0,value:13.5,angle:30,symbol:"↑",hook:1,roll:180},{mark:2,si:1,value:24,angle:22.5,symbol:"⌒",hook:0,roll:0}];
+for(let i=0;i<exercise.length;i++){
+ const tasks=practicePlan(exercise,i);
+ assert.ok(tasks.every(t=>t.options.some(o=>o.value===t.answer)));
+ assert.equal(tasks.find(t=>t.id==='mark').answer,String(exercise[i].mark));
+ assert.equal(tasks.find(t=>t.id==='index').answer,exercise[i].symbol);
+ assert.equal(tasks.find(t=>t.id==='angle').answer,String(exercise[i].angle));
+ assert.equal(tasks.some(t=>t.id==='hook'),Boolean(exercise[i].hook));
+ assert.equal(tasks.some(t=>t.id==='roll'),Boolean(exercise[i].roll));
+ assert.ok(tasks.find(t=>t.id==='mark').options.every(o=>exercise.some(s=>s.si===exercise[i].si&&String(s.mark)===o.value)));
+}
+assert.deepEqual(Array.from(practicePlan(exercise,0)[0].options,o=>o.value),["1","2"]);
+assert.equal(practicePlan(exercise,1).find(t=>t.id==='roll').answer,"180");
+assert.equal(practicePlan(exercise,3).length,0);
+const sixty=Array.from({length:60},(_,i)=>({mark:i+1,si:0,value:i*2,angle:1.5,symbol:"⌒"}));
+assert.equal(practicePlan(sixty,59)[0].options.length,60);
+assert.equal(practicePlan(sixty,59).find(t=>t.id==='angle').answer,"1.5");
+console.log('EMT practice: actual bend order, pipe groups, known indices, exact angles, optional orientation and 60-hit coverage passed.');
