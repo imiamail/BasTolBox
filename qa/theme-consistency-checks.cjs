@@ -440,6 +440,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
  // Multi-view calculators retain the additional end/initial-bend drawing in the results.
  for(const tool of ['6','8']){
   await p.goto(base+'index.html?lang=ru&tool=0:'+tool);await live.waitFor();
+  if(tool==='8')await p.locator('#f4').fill('5'); // Kicked 90 requires the measured shoe radius.
   await p.waitForFunction(()=>document.querySelector('#mb-emt-live-preview')?.dataset.ready==='true');
   assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').count(),2);
   assert.equal(await p.locator('#out > .cb-panel > .cb-drawing').nth(1).isVisible(),true);
