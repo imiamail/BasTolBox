@@ -162,6 +162,19 @@ const techniqueEnd=profileSource.indexOf(' // Timeline time is independent',tech
 const technique=require('node:vm').runInNewContext(profileSource.slice(techniqueStart,techniqueEnd).trim().replace(/;$/,''));
 const tt=timelineFactory(true,'technique'),tn=timelineFactory(false,'technique');
 assert.equal(tt.duration,6500);assert.equal(tn.duration,5500);
+for(const [t,expected,phases] of [[tt,[999,2199,3299,5499,6500],['roll','align','stance','bend','complete']],[tn,[1199,2299,4499,5500],['align','stance','bend','complete']]]){
+ assert.deepEqual(Array.from(t.guideStops),expected);
+ let time=0;
+ for(let i=0;i<expected.length;i++){
+  time=t.nextStop(time);assert.equal(time,expected[i]);assert.equal(t.sample(time).phase,phases[i]);
+  if(phases[i]==='align')assert.equal(t.sample(time).alignment,1);
+  if(phases[i]==='stance')assert.ok(t.sample(time).stance>.999);
+  if(phases[i]==='bend')assert.ok(t.sample(time).p>.999);
+ }
+ assert.equal(t.nextStop(time),t.duration);
+}
+assert.deepEqual(Array.from(t3.guideStops),[t3.duration]);
+console.log('Guided playback: exact stage gates, correct optional rotation, and finite finish passed.');
 assert.deepEqual(Object.keys(tt.starts),['roll','align','stance','bend','complete']);
 for(const [name,time] of Object.entries(tt.starts))assert.equal(tt.sample(time).phase,name);
 assert.equal(tt.sample(tt.starts.stance).stance,0);

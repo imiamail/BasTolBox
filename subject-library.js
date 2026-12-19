@@ -811,16 +811,26 @@ if(file==="virtual-building.html"){
   const starts={roll:0,align:rotate,stance:rotate+align,bend:pre,complete:duration};
   // Completed/released bends stay complete on a view switch; setup phases restart.
   const from=(t,other)=>{const old=other.sample(t);return old.t===0||old.t<other.pre?0:old.p===1?duration:pre+Math.min(bend,(old.t-other.pre)/other.bend*bend)};
-  return {rotate,align,stance,bend,release,pre,endBend,duration,starts,sample,from};
+  // Pause one millisecond before leaving the completed visual stage: the
+  // seated index, planted boot and target angle remain visible until Continue.
+  const guideStops=tech?[...(rotate?[rotate]:[]),rotate+align,pre,endBend].map(v=>v-1).concat(duration):[duration];
+  const nextStop=t=>guideStops.find(v=>v>t)??duration;
+  return {rotate,align,stance,bend,release,pre,endBend,duration,starts,sample,from,guideStops,nextStop};
  }
  const E=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n};
+ const guidedCopy={
+ en:["Mode","Full bend","Stepwise","Next stage"],ru:["Режим","Весь изгиб","По этапам","След. этап"],uk:["Режим","Весь згин","По етапах","Наст. етап"],
+ fr:["Mode","Continu","Par étapes","Étape suivante"],es:["Modo","Continuo","Por etapas","Siguiente etapa"],ar:["الوضع","ثني كامل","خطوة بخطوة","المرحلة التالية"],
+ hi:["मोड","पूरा मोड़","चरणबद्ध","अगला चरण"],pa:["ਮੋਡ","ਪੂਰਾ ਮੋੜ","ਕਦਮਵਾਰ","ਅਗਲਾ ਪੜਾਅ"],ur:["موڈ","مکمل موڑ","مرحلہ وار","اگلا مرحلہ"],
+ tl:["Mode","Buong liko","Bawat hakbang","Susunod na yugto"],"zh-CN":["模式","完整弯曲","分步","下一阶段"],"zh-TW":["模式","完整彎曲","分步","下一階段"]
+ };
  const presentationCopy={
  en:["Full screen","Close full screen"],ru:["На весь экран","Закрыть"],uk:["На весь екран","Закрити"],
  fr:["Plein écran","Fermer"],es:["Pantalla completa","Cerrar"],ar:["ملء الشاشة","إغلاق"],
  hi:["पूर्ण स्क्रीन","बंद करें"],pa:["ਪੂਰੀ ਸਕ੍ਰੀਨ","ਬੰਦ ਕਰੋ"],ur:["پوری اسکرین","بند کریں"],
  tl:["Buong screen","Isara"],"zh-CN":["全屏","关闭"],"zh-TW":["全螢幕","關閉"]
  };
- let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1,activePresentation=null;
+ let panel=null,frame=0,key="",selected=0,queued=false,viewMode="technique",lastTool=-1,lastTime=0,playbackRate=1,guidedMode=false,activePresentation=null;
  // Reparent the same trainer rather than cloning or reinitializing its timeline.
  // A native modal isolates the rest of the site and handles focus on mobile Safari.
  function closePresentation(restore=true,returnFocus=true){
@@ -852,7 +862,7 @@ if(file==="virtual-building.html"){
   stop();closePresentation(false,false);panel?.remove();if(key!==sig)selected=0;key=sig;selected=Math.min(selected,steps.length-1);
   panel=E("section","mb-emt-steps");panel.dataset.signature=full;panel.id="mb-emt-steps";
   const head=E("h3","",labels[0]),select=E("select",""),controls=E("div","mb-emt-step-controls"),facts=E("div","mb-emt-facts"),canvas=E("canvas","mb-emt-canvas"),status=E("output","mb-emt-angle"),warning=E("p","mb-emt-caption",profileLabels[2]+(j===8?" "+profileLabels[3]:"")),buttons=E("div","mb-emt-step-buttons");
-  const heading=E("div","mb-emt-heading"),presentationLabels=presentationCopy[locale]||presentationCopy.en;
+  const heading=E("div","mb-emt-heading"),presentationLabels=presentationCopy[locale]||presentationCopy.en,guideLabels=guidedCopy[locale]||guidedCopy.en;
   head.id="mb-emt-lesson-heading";heading.append(head);
   const overviewCanvas=E("canvas","mb-emt-overview");overviewCanvas.width=720;overviewCanvas.height=248;overviewCanvas.hidden=true;overviewCanvas.setAttribute("role","img");
   const level=E("div","mb-emt-level"),levelLabel=E("span","",levelCopy[locale]||levelCopy.en),vial=E("span","mb-emt-vial"),bubble=E("span","mb-emt-bubble"),levelValue=E("span","mb-emt-level-value");
@@ -885,7 +895,9 @@ if(file==="virtual-building.html"){
   }
   const prev=btn(labels[2],()=>show(selected-1)),play=btn(labels[1],togglePlayback),next=btn(labels[3],()=>show(selected+1));play.dataset.emtPlay="";
   prev.dataset.emtNeighbor="previous";next.dataset.emtNeighbor="next";
-  const speed=btn("",cycleSpeed),speedLabel=E("span","mb-emt-speed-label",playbackLabels[1]),speedValue=E("strong","mb-emt-speed-value");speed.dataset.emtSpeed="";speed.append(speedLabel,speedValue);timelineRow.append(speed);
+  const speed=btn("",cycleSpeed),speedLabel=E("span","mb-emt-speed-label",playbackLabels[1]),speedValue=E("strong","mb-emt-speed-value");speed.dataset.emtSpeed="";speed.append(speedLabel,speedValue);
+  const guide=btn("",()=>{stop();guidedMode=!guidedMode;syncTransport()}),guideLabel=E("span","mb-emt-speed-label",guideLabels[0]),guideValue=E("strong","mb-emt-guide-value");
+  guide.dataset.emtGuided="";guide.append(guideLabel,guideValue);timelineRow.append(speed,guide);
   scrub.oninput=()=>seek(Number(scrub.value)/1000*timeline.duration);
   // Start moving the slider by stopping playback; native touch/keyboard controls remain available.
   scrub.addEventListener("pointerdown",()=>{if(frame){stop();syncTransport()}});
@@ -899,7 +911,7 @@ if(file==="virtual-building.html"){
    const active=viewMode==="3d",teaching=viewMode==="technique",a=steps[selected],unsupported=a.angle>90;
    tech.disabled=unsupported;tech.title=unsupported?techniqueLabels[17]:"";
    for(const [button,mode] of [[tech,"technique"],[two,"2d"],[three,"3d"]])button.setAttribute("aria-pressed",String(viewMode===mode));
-   modes.dataset.mode=viewMode;cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active&&!teaching&&!unsupported;phases.hidden=!active&&!teaching;instruction.hidden=!teaching;level.hidden=teaching;
+   modes.dataset.mode=viewMode;guide.hidden=!teaching;timelineRow.dataset.guidedAvailable=String(teaching);cameraBar.hidden=!active;focus.hidden=!active;modelHint.hidden=!active&&!teaching&&!unsupported;phases.hidden=!active&&!teaching;instruction.hidden=!teaching;level.hidden=teaching;
    modelHint.textContent=teaching?techniqueLabels[9]+(!a.hook?" "+techniqueLabels[10]:""):active?spatialLabels[8]:unsupported?techniqueLabels[17]:"";
    focus.textContent=camera.focus?spatialLabels[1]:spatialLabels[0];focus.setAttribute("aria-pressed",String(camera.focus));canvas.dataset.mode=viewMode;
    overviewCanvas.hidden=!(teaching&&overviewFrame&&overviewCtx);
@@ -921,7 +933,13 @@ if(file==="virtual-building.html"){
    const fraction=currentTime/timeline.duration,progress=Math.round(fraction*100);
    const value=String(progress*10);if(scrub.value!==value)scrub.value=value;if(timeText.textContent!==progress+"%")timeText.firstChild.nodeValue=progress+"%";
    const state=frame?"playing":currentTime===timeline.duration?"complete":currentTime>0?"paused":"ready";
-   const playText=state==="playing"?playbackLabels[2]:state==="complete"?playbackLabels[4]:state==="paused"?playbackLabels[3]:labels[1];if(play.dataset.state!==state){play.dataset.state=state;play.textContent=playText}
+   const guided=guidedMode&&viewMode==="technique",stageStop=guided&&!frame&&currentTime<timeline.duration&&timeline.guideStops.includes(currentTime);
+   const playText=state==="playing"?playbackLabels[2]:state==="complete"?playbackLabels[4]:stageStop?guideLabels[3]:state==="paused"?playbackLabels[3]:labels[1];
+   if(play.dataset.state!==state)play.dataset.state=state;
+   if(play.textContent!==playText)play.textContent=playText;
+   const guideText=guideLabels[guidedMode?2:1];if(guideValue.textContent!==guideText)guideValue.textContent=guideText;
+   guide.setAttribute("aria-pressed",String(guidedMode));guide.setAttribute("aria-label",guideLabels[0]+" · "+guideText);
+   canvas.dataset.guided=String(guided);canvas.dataset.stageStop=String(stageStop);
    const rateText=playbackRate+"×";if(speedValue.textContent!==rateText){speedValue.textContent=rateText;speed.setAttribute("aria-label",playbackLabels[1]+" · "+rateText);speed.title=playbackLabels[1]}
    canvas.dataset.time=String(Math.round(currentTime));canvas.dataset.duration=String(timeline.duration);canvas.dataset.playbackRate=String(playbackRate);
   }
@@ -1040,17 +1058,17 @@ if(file==="virtual-building.html"){
   }
   function togglePlayback(){
    if(frame){stop();syncTransport();return}
-   if(matchMedia("(prefers-reduced-motion: reduce)").matches){seek(timeline.duration);return}
    if(currentTime===timeline.duration)renderAt(0);
+   if(matchMedia("(prefers-reduced-motion: reduce)").matches){seek(guidedMode&&viewMode==="technique"?timeline.nextStop(currentTime):timeline.duration);return}
    startPlayback();
   }
   function startPlayback(){
    if(currentTime===timeline.duration)return;
-   const start=performance.now(),base=currentTime,rate=playbackRate;let last=-Infinity;
+   const start=performance.now(),base=currentTime,rate=playbackRate,limit=guidedMode&&viewMode==="technique"?timeline.nextStop(base):timeline.duration;let last=-Infinity;
    function loop(now){
     if(!canvas.isConnected){frame=0;return}
-    const t=Math.min(timeline.duration,base+Math.max(0,now-start)*rate);
-    if(t===timeline.duration){frame=0;renderAt(t);return}
+    const t=Math.min(limit,base+Math.max(0,now-start)*rate);
+    if(t===limit){frame=0;renderAt(t);return}
     // Bound expensive software mesh rendering to ~35 fps on mobile; final frame is never skipped.
     if(now-last>=28){last=now;renderAt(t)}
     frame=requestAnimationFrame(loop);
