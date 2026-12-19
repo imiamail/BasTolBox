@@ -812,7 +812,7 @@ html body.mb-dock-active :is(#mb-section-sheet .mb-sheet-head,#mb-language-sheet
  width:auto;flex:none;margin:0;padding:8px 12px;border-radius:var(--ui-control);min-height:44px;font:650 13px/1.25 var(--ui-font)
 }
 html body.mb-dock-active #mb-section-sheet .mb-directory-search{position:relative;display:block;margin:0}
-html body.mb-dock-active #mb-section-sheet .mb-directory-search svg{position:absolute;inset-inline-start:13px;top:13px;pointer-events:none;color:var(--app-muted)}
+html body.mb-dock-active #mb-section-sheet .mb-directory-search svg{width:19px;height:19px;margin:0;position:absolute;inset-inline-start:13px;top:13px;pointer-events:none;color:var(--app-muted)}
 html body.mb-dock-active #mb-section-sheet input[type=search]{display:block;width:100%;height:46px;margin:0;padding:8px 12px;padding-inline-start:40px;box-sizing:border-box;border:1px solid var(--app-line);border-radius:var(--ui-control);font:400 16px/1.3 var(--ui-font);background:var(--app-raised)!important}
 html body.mb-dock-active #mb-section-sheet input::placeholder{color:var(--app-muted);opacity:1}
 html body.mb-dock-active #mb-section-sheet [hidden]{display:none!important}
@@ -846,3 +846,4 @@ html body.mb-dock-active #mb-section-sheet .mb-directory-empty{margin:14px 0;tex
  html body.mb-dock-active :is(#mb-language-sheet,#mb-section-sheet)[open]{animation:mb-directory-in .16s ease-out}
  @keyframes mb-directory-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 }
+html body.mb-dock-active :is(#mb-section-sheet,#mb-language-sheet) :is(.mb-sheet-grid,.mb-language-grid,.mb-theme-options,.mb-sheet-head,.mb-language-head,.mb-directory-head,.mb-directory-search,button){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
